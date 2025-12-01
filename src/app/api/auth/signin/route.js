@@ -10,7 +10,7 @@ export async function POST(req) {
 
     if (!mobile || !password) {
       return NextResponse.json(
-        { error: "Mobile & password required" },
+        { error: "মোবাইল এবং পাসওয়ার্ড প্রয়োজন!" },
         { status: 400 }
       );
     }
@@ -19,7 +19,7 @@ export async function POST(req) {
     const user = await db.collection("users").findOne({ mobile });
     if (!user) {
       return NextResponse.json(
-        { error: "Invalid credentials" },
+        { error: "ব্যবহারকারী পাওয়া যায়নি" },
         { status: 401 }
       );
     }
@@ -27,7 +27,7 @@ export async function POST(req) {
     const valid = await comparePassword(password, user.password);
     if (!valid) {
       return NextResponse.json(
-        { error: "Invalid credentials" },
+        { error: "ভুল পাসওয়ার্ড" },
         { status: 401 }
       );
     }

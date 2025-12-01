@@ -17,7 +17,7 @@ export async function POST(req) {
     // Check if already registered
     const exists = await users.findOne({ mobile });
     if (exists) {
-      return NextResponse.json({ error: "Mobile already registered" }, { status: 409 });
+      return NextResponse.json({ error: "মোবাইল নম্বর ইতিমধ্যে নিবন্ধিত" }, { status: 409 });
     }
 
     // Hash password
