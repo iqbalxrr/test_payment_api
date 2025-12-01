@@ -1,9 +1,8 @@
 
-
-
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/hooks/useAuth";
+import NavberBottom from "@/components/NavbarBottom";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -29,6 +28,8 @@ export default function RootLayout({ children }) {
 
         <AuthProvider>
         {children}
+
+        <NavberBottom />
         </AuthProvider>
       </body>
     </html>

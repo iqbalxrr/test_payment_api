@@ -8,7 +8,10 @@ export async function POST(req) {
     const { mobile, password, referCode } = body;
 
     if (!mobile || !password) {
-      return NextResponse.json({ error: "Mobile & password required" }, { status: 400 });
+      return NextResponse.json(
+        { error: "Mobile & password required" },
+        { status: 400 }
+      );
     }
 
     const { db } = await getDB();
@@ -17,7 +20,10 @@ export async function POST(req) {
     // Check if already registered
     const exists = await users.findOne({ mobile });
     if (exists) {
-      return NextResponse.json({ error: "মোবাইল নম্বর ইতিমধ্যে নিবন্ধিত" }, { status: 409 });
+      return NextResponse.json(
+        { error: "মোবাইল নম্বর ইতিমধ্যে নিবন্ধিত" },
+        { status: 409 }
+      );
     }
 
     // Hash password
@@ -32,6 +38,15 @@ export async function POST(req) {
 
     if (referCode) {
       const level1 = await users.findOne({ referCode });
+
+      // wrong refer code
+      if (!level1) {
+        // ❌ Wrong referral code
+        return NextResponse.json(
+          { error: "রেফার কোড সঠিক নয়" },
+          { status: 400 }
+        );
+      }
 
       if (level1) {
         referBy = level1._id; // Level 1
@@ -48,7 +63,7 @@ export async function POST(req) {
     }
 
     // Generate new refer code
-    const newReferCode = "REF" + Math.floor(Math.random() * 1000000);
+    const newReferCode = "AMD" + Math.floor(Math.random() * 1000000);
 
     // Create new user
     const newUser = {
