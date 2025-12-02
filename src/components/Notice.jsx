@@ -8,7 +8,7 @@ const Notice = () => {
     return (
         <main className=" max-w-lg mx-auto bg-gray-900">
             <div className="w-full px-4 ">
-                <div className="bg-yellow-400 p-0.5 rounded-full">
+                <div className="bg-[#ff5500] p-0.5 rounded-full">
                     <div className="bg-black rounded-full flex items-center">
                         
                         <div className="flex shrink-0 p-0.5 ml-1">

@@ -9,7 +9,7 @@ const NavberBottom = () => {
 
     const navItems = [
         { href: "/", label: "হোম", icon: FiHome },
-        { href: "/products", label: "পণ্য", icon: FiBox },
+        { href: "/packages", label: "পণ্য", icon: FiBox },
         { href: "/team", label: "টিম", icon: FiUsers },
         { href: "/my-profile", label: "আমার", icon: FiUser },
     ];
