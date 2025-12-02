@@ -1,8 +1,7 @@
-
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/hooks/useAuth";
-import NavberBottom from "@/components/NavbarBottom";
+import BottomNavWrapper from "@/components/BottomNavWrapper";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -25,11 +24,11 @@ export default function RootLayout({ children }) {
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-
         <AuthProvider>
-        {children}
+          {children}
 
-        <NavberBottom />
+        
+          <BottomNavWrapper />
         </AuthProvider>
       </body>
     </html>

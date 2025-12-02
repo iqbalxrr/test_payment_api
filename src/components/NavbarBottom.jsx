@@ -20,7 +20,7 @@ const NavberBottom = () => {
                 {navItems.map((item) => {
                     const isActive = pathname === item.href;
                     return (
-                        <Link key={item.href} href={item.href} className={`flex flex-col items-center transition-colors ${isActive ? 'text-green-400' : 'text-gray-400 hover:text-white'}`}>
+                        <Link key={item.href} href={item.href} className={`flex flex-col items-center transition-colors ${isActive ? 'text-[#2899ff]' : 'text-gray-400 hover:text-white'}`}>
                             <item.icon size={30} />
                             <span className="text-xs mt-1">{item.label}</span>
                         </Link>

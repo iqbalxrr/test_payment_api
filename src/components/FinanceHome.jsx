@@ -53,7 +53,7 @@ const FinanceHome = () => {
 
 
                 {/* Finance Header */}
-                <div className="flex justify-between items-center border-b border-orange-600 pb-1">
+                <div className="flex justify-between items-center border-b border-[#2899ff] pb-1">
                     <div className="flex items-center gap-2">
                         {/* <FiActivity size={24} className="text-yellow-300" /> */}
                         <h1 className="text-xl font-semibold">বিনিয়োগ স্ট্যাটাস</h1>
@@ -67,23 +67,23 @@ const FinanceHome = () => {
                 <div className="flex justify-between  items-center  ">
                     <div>
                         <p className="text-sm text-blue-200">বর্তমান ব্যালেন্স</p>
-                        <p className="text-3xl font-bold text-[#ff5500] mt-1">
+                        <p className="text-3xl font-bold text-[#2899ff] mt-1">
                             BDT {userBalance.toFixed(2)}
                         </p>
                     </div>
 
-                    <div className="h-16 pl-0 w-px bg-orange-600"></div>
+                    <div className="h-16 pl-0 w-px bg-[#2899ff]"></div>
 
                     <div>
                         <p className="text-sm text-blue-200">সক্রিয় বিনিয়োগ</p>
-                        <p className="text-3xl font-bold text-[#ff5500] mt-1">{investmentCount}</p>
+                        <p className="text-3xl font-bold text-[#2899ff] mt-1">{investmentCount}</p>
                     </div>
                 </div>
 
                 {/* Today Income */}
                 <div className="bg-black text-blue-50 rounded-lg p-4 flex justify-between items-center">
                     <p className="font-semibold">আজকের আয়:</p>
-                    <p className="font-bold text-lg text-green-600">BDT 0.00</p>
+                    <p className="font-bold text-lg text-[#2899ff]">BDT 0.00</p>
                 </div>
 
               

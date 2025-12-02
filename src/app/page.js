@@ -14,7 +14,7 @@ export default function Home() {
   const [openModal, setOpenModal] = useState(false);
 
   return (
-    <div>
+    <div className="">
       {openModal && <CheckInModal closeModal={() => setOpenModal(false)} />}
 
       <PopupWelcome />

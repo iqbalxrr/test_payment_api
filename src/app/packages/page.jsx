@@ -39,13 +39,7 @@ export default function PackagesPage() {
     <div className="max-w-lg mx-auto pb-20 bg-gray-900">
       {/* 🔥 Header Added */}
       <header className="sticky top-0 z-50 pt-1 bg-slate-800/80 backdrop-blur-sm text-center shadow-lg">
-        <Image
-          src="/amd.png"
-          alt="Aramco Logo"
-          width={120}
-          height={40}
-          className="mx-auto"
-        />
+        <h1 className="text-2xl font-bold text-white py-3">প্যাকেজসমূহ</h1>
       </header>
 
       <div className="p-5 grid grid-cols-1  gap-6">
@@ -63,13 +57,13 @@ export default function PackagesPage() {
                   className="object-cover opacity-90"
                 />
               )}
-              <div className="absolute bottom-2 left-2 bg-[#ff5500] px-3 py-1 text-sm font-bold rounded-md">
+              <div className="absolute bottom-2 left-2 bg-[#2899ff] px-3 py-1 text-sm font-bold rounded-md">
                 {pkg.name}
               </div>
             </div>
 
             <div className="p-4">
-              <p className="text-lg font-bold text-[#ff9900]">
+              <p className="text-lg font-bold text-[#2899ff]">
                 {pkg.amount} ৳
               </p>
 
@@ -87,7 +81,7 @@ export default function PackagesPage() {
 
               <button
                 onClick={() => handlePurchase(pkg._id)}
-                className="w-full mt-4 flex items-center justify-center gap-2 bg-[#ff5500] hover:bg-[#ff3300] text-white py-2 rounded-xl shadow-md font-semibold"
+                className="w-full mt-4 flex items-center justify-center gap-2 bg-[#2899ff] hover:bg-[#1a6fcc] text-white py-2 rounded-xl shadow-md font-semibold"
               >
                 <FiShoppingCart size={18} /> কিনুন
               </button>

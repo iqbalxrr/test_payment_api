@@ -75,6 +75,11 @@ export async function POST(req) {
       referBy3,
       balance: 0,
       depositCount: 0,
+      depositTotal: 0,
+      earningsTotal: 0,
+      level1Income: 0,
+      level2Income: 0,
+      level3Income: 0,
       tasksCompleted: [],
       createdAt: new Date(),
     };

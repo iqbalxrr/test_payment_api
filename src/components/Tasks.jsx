@@ -39,12 +39,12 @@ const TaskCard = ({ target, reward, currentProgress, completed }) => {
             <div className="flex justify-between items-center mt-4">
                 <FaTrophy 
                     size={50} 
-                    className={`${completed ? "text-green-300" : "text-[#ff5500]"}`} 
+                    className={`${completed ? "text-green-300" : "text-[#2899ff]"}`} 
                 />
                 <div className="text-right">
                     <p className="text-sm text-gray-400">মিশনের পুরস্কার</p>
                     <p className={`text-2xl font-bold 
-                        ${completed ? "text-green-300" : "text-[#ff5500]"}`}>
+                        ${completed ? "text-green-300" : "text-[#2899ff]"}`}>
                         ৳{reward.toLocaleString('en-IN')}
                     </p>
                     {completed && (
@@ -60,7 +60,7 @@ const TaskCard = ({ target, reward, currentProgress, completed }) => {
                     <div 
                         style={{ width: `${progressPercentage}%` }} 
                         className={`h-full rounded-full transition-all duration-500 
-                        ${completed ? "bg-green-400" : "bg-[#ff5500]"}`}
+                        ${completed ? "bg-green-400" : "bg-[#2899ff]"}`}
                     ></div>
                 </div>
 
