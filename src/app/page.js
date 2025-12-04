@@ -1,6 +1,7 @@
 "use client";
 import CheckInModal from "@/components/CheckInModal";
 import GiftButton from "@/components/GiftButton";
+
 import FinanceHome from "@/components/FinanceHome";
 import HeroSlider from "@/components/HeroSlider";
 import LiveActivity from "@/components/LiveActivity";
@@ -14,9 +15,11 @@ export default function Home() {
   const [openModal, setOpenModal] = useState(false);
 
   return (
-    <div className="max-w-lg mx-auto">
-      {/* ---------------- HEADER ---------------- */}
-      <header className="sticky top-0 z-50 pt-1 bg-gray-900/80 backdrop-blur-3xl text-center shadow-lg">
+    <div className="">
+      {openModal && <CheckInModal closeModal={() => setOpenModal(false)} />}
+
+        {/* ---------------- HEADER ---------------- */}
+      <header className="sticky top-0 z-50 pt-1 max-w-lg mx-auto bg-gray-900/80 backdrop-blur-sm text-center shadow-lg">
         <Image
           src="/amd.png"
           alt="Logo"

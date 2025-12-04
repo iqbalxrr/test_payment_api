@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Swal from "sweetalert2";
 import { useAuth } from "@/hooks/useAuth";
 
@@ -17,25 +17,18 @@ import {
   FiDollarSign,
   FiCopy,
 } from "react-icons/fi";
+import DotsLoader from "@/components/Loader";
 
-/* ----------------------------------------------------
-   SWEETALERT TOAST
----------------------------------------------------- */
+/* ---------- Sweet Alert Toast ---------- */
 const Toast = Swal.mixin({
   toast: true,
   position: "top",
   showConfirmButton: false,
   timer: 3000,
   timerProgressBar: true,
-  didOpen: (toast) => {
-    toast.onmouseenter = Swal.stopTimer;
-    toast.onmouseleave = Swal.resumeTimer;
-  },
 });
 
-/* ----------------------------------------------------
-   SERVICE ITEM COMPONENT
----------------------------------------------------- */
+/* ---------- Service Button Item ---------- */
 const ServiceItem = ({ icon, label, href, onClick }) => {
   const Wrapper = onClick ? "button" : Link;
   const props = onClick ? { onClick } : { href };
@@ -54,54 +47,53 @@ const ServiceItem = ({ icon, label, href, onClick }) => {
   );
 };
 
-/* ----------------------------------------------------
-   INFO CARD COMPONENT
----------------------------------------------------- */
-const InfoCard = ({ label, value, iconSrc, colSpan = false }) => (
-  <div
-    className={`backdrop-blur-sm rounded-xl p-4 flex flex-col items-center justify-center text-center ${
-      colSpan ? "col-span-2" : ""
-    }`}
-  >
+/* ---------- Card ---------- */
+const InfoCard = ({ label, value, iconSrc }) => (
+  <div className="backdrop-blur-sm rounded-xl p-4 flex flex-col items-center justify-center text-center">
     <Image src={iconSrc} alt={label} width={40} height={40} className="mb-2" />
     <p className="text-sm text-gray-300">{label}</p>
     <p className="font-bold text-xl mt-1">{value}</p>
   </div>
 );
 
-/* ----------------------------------------------------
-   MAIN PROFILE COMPONENT
----------------------------------------------------- */
-const MyProfile = () => {
-  const { user, logout } = useAuth();
+export default function MyProfile() {
+  const { user, logout, loading } = useAuth();
   const [copied, setCopied] = useState(false);
 
-  /* ---------- Logout Handler ---------- */
+  /* ---------- Loading ---------- */
+  if (loading) return <DotsLoader/>;
+
+  /* ---------- Auto Redirect ---------- */
+  useEffect(() => {
+    if (!loading && !user) {
+      window.location.href = "/signin";
+    }
+  }, [loading, user]);
+
+  if (!user) return null;
+
+  /* ---------- Logout ---------- */
   const handleLogout = () => {
     logout();
-
     Toast.fire({
       icon: "success",
       title: `লগআউট সফল হয়েছে!`,
     });
-
     window.location.href = "/signin";
   };
 
-  /* ---------- Copy Refer ID ---------- */
+  /* ---------- Copy Refer Code ---------- */
   const copyReferId = () => {
     navigator.clipboard.writeText(user?.referCode || "");
     setCopied(true);
-    setTimeout(() => setCopied(false), 1500);
+    setTimeout(() => setCopied(false), 1000);
   };
 
-  /* ---------- Wallet Data ---------- */
   const walletData = {
     mainWallet: user?.balance || 0,
     businessWallet: user?.depositTotal || 0,
   };
 
-  /* ---------- User Data ---------- */
   const userData = {
     bonusIncome: user?.dailyCheckinIncome || 0,
     totalRecharge: user?.depositTotal || 0,
@@ -109,7 +101,6 @@ const MyProfile = () => {
     productIncome: user?.earningsTotal || 0,
   };
 
-  /* ---------- Services List ---------- */
   const serviceItems = [
     {
       icon: <FiDollarSign className="text-blue-400" size={24} />,
@@ -143,9 +134,6 @@ const MyProfile = () => {
     },
   ];
 
-  /* ----------------------------------------------------
-      JSX START
-  ---------------------------------------------------- */
   return (
     <div className="bg-[#101828] max-w-lg mx-auto pb-24">
       {/* ---------------- HEADER ---------------- */}
@@ -171,7 +159,6 @@ const MyProfile = () => {
           />
 
           <div>
-            {/* Refer Code */}
             <div className="flex items-center gap-2">
               <p className="text-gray-300">আমন্ত্রণ কোড: {user?.referCode}</p>
 
@@ -187,7 +174,6 @@ const MyProfile = () => {
               )}
             </div>
 
-            {/* Mobile Number */}
             <div className="flex items-center gap-2 mt-1">
               <span className="bg-red-600 text-white text-xs font-bold px-2 py-0.5 rounded">
                 মোবা:
@@ -227,11 +213,8 @@ const MyProfile = () => {
               />
             </div>
           </div>
-          <div className="border-t border-white/20 my-4"></div>
-
 
           <div className="grid grid-cols-3 gap-4 text-center">
-            {/* ব্যাঙ্ক যোগ */}
             <Link
               href="/add-bank"
               className="flex flex-col items-center p-2 rounded-lg hover:bg-white/10 transition-colors"
@@ -242,7 +225,6 @@ const MyProfile = () => {
               <span className="text-xs font-semibold">ব্যাঙ্ক যোগ</span>
             </Link>
 
-            {/* উত্তোলন */}
             <Link
               href="/withdraw"
               className="flex flex-col items-center p-2 rounded-lg hover:bg-white/10 transition-colors"
@@ -253,7 +235,6 @@ const MyProfile = () => {
               <span className="text-xs font-semibold">উত্তোলন</span>
             </Link>
 
-            {/* রেকর্ড */}
             <Link
               href="/record-history"
               className="flex flex-col items-center p-2 rounded-lg hover:bg-white/10 transition-colors"
@@ -327,6 +308,4 @@ const MyProfile = () => {
       </main>
     </div>
   );
-};
-
-export default MyProfile;
+}

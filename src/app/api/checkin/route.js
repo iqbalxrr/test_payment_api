@@ -32,12 +32,12 @@ export async function POST(req) {
     // Already checked today?
     if (user.lastCheckin === today) {
       return NextResponse.json(
-        { error: "Already checked in today" },
+        { error: "আজকে Claim হয়ে গেছে!" },
         { status: 400 }
       );
     }
 
-    const bonus = 10;
+    const bonus = 12;
 
     // Update user: balance + dailyCheckinIncome + lastCheckin
     await db.collection("users").updateOne(

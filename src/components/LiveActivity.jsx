@@ -73,7 +73,7 @@ const LiveActivity = () => {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 10 }}
               transition={{ duration: 0.3 }}
-              className="flex items-center justify-between bg-gray-800 p-3 rounded-lg border border-gray-700"
+              className="flex items-center justify-between  p-3 rounded-lg "
             >
               <div>
                 <p className="text-gray-200 text-sm">{item.number}</p>
