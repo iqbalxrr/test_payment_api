@@ -25,7 +25,14 @@ export async function GET(req) {
     // Fetch user for referCode
     const userData = await users.findOne(
       { _id: userId },
-      { projection: { referCode: 1, level1Income: 1, level2Income: 1, level3Income: 1 } }
+      {
+        projection: {
+          referCode: 1,
+          level1Income: 1,
+          level2Income: 1,
+          level3Income: 1,
+        },
+      }
     );
 
     if (!userData) {
@@ -33,7 +40,8 @@ export async function GET(req) {
     }
 
     // BASE URL
-    const baseURL = process.env.NEXT_PUBLIC_BASE_URL || "https://yourdomain.com";
+    const baseURL =
+      process.env.NEXT_PUBLIC_BASE_URL || "https://yourdomain.com";
 
     const referralLink = `${baseURL}/ref/${userData.referCode}`;
 
@@ -43,9 +51,9 @@ export async function GET(req) {
       .project({ mobile: 1, createdAt: 1 })
       .toArray();
 
-    level1 = level1.map(u => ({
+    level1 = level1.map((u) => ({
       ...u,
-      mobile: maskMobile(u.mobile)
+      mobile: maskMobile(u.mobile),
     }));
 
     // --- LEVEL 2 ---
@@ -54,9 +62,9 @@ export async function GET(req) {
       .project({ mobile: 1, createdAt: 1 })
       .toArray();
 
-    level2 = level2.map(u => ({
+    level2 = level2.map((u) => ({
       ...u,
-      mobile: maskMobile(u.mobile)
+      mobile: maskMobile(u.mobile),
     }));
 
     // --- LEVEL 3 ---
@@ -65,9 +73,9 @@ export async function GET(req) {
       .project({ mobile: 1, createdAt: 1 })
       .toArray();
 
-    level3 = level3.map(u => ({
+    level3 = level3.map((u) => ({
       ...u,
-      mobile: maskMobile(u.mobile)
+      mobile: maskMobile(u.mobile),
     }));
 
     return NextResponse.json({
@@ -90,7 +98,6 @@ export async function GET(req) {
         level3Income: userData.level3Income || 0,
       },
     });
-
   } catch (err) {
     return NextResponse.json(
       { error: "Server Error", details: err.message },

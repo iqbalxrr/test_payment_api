@@ -110,7 +110,7 @@ export default function SignUpPage() {
 
                 // 🔥 Cookie backend থেকে আসবে → redirect
                 setTimeout(() => {
-                    window.location.href = "/dashboard";
+                    window.location.href = "/";
                 }, 800);
             }
 

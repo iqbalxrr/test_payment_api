@@ -85,11 +85,11 @@ const TaskSection = () => {
     }, []);
 
 
-    if (!user && !isLoading) {
-        return (
-            <div className="text-white text-center mt-10"> ব্যবহারকারীর তথ্য পাওয়া যায়নি!</div>
-        );
-    }
+    // if (!user && !isLoading) {
+    //     return (
+    //         <div className="text-white text-center mt-10"> ব্যবহারকারীর তথ্য পাওয়া যায়নি!</div>
+    //     );
+    // }
 
     const currentProgress = user?.level1DepositCount || 0;
 

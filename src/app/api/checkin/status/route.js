@@ -1,5 +1,3 @@
-
-
 import { NextResponse } from "next/server";
 import getDB from "@/lib/mongodb";
 import { verifyToken } from "@/lib/auth";
@@ -17,13 +15,12 @@ export async function GET(req) {
     const today = new Date().toISOString().split("T")[0];
     const { db } = await getDB();
 
-    const checkin = await db.collection("checkins").findOne({
-      userId,
-      date: today,
-    });
+    const user = await db.collection("users").findOne({ _id: userId });
+
+    if (!user) return NextResponse.json({ checked: false });
 
     return NextResponse.json({
-      checked: !!checkin,
+      checked: user.lastCheckin === today,
     });
 
   } catch (err) {

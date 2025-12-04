@@ -2,7 +2,12 @@
 
 import DotsLoader from "@/components/Loader";
 import { useState, useEffect } from "react";
-import { FiUsers, FiDollarSign, FiChevronLeft, FiChevronRight } from "react-icons/fi";
+import {
+  FiUsers,
+  FiDollarSign,
+  FiChevronLeft,
+  FiChevronRight,
+} from "react-icons/fi";
 import Swal from "sweetalert2";
 
 // SweetAlert2 Toast
@@ -47,6 +52,12 @@ export default function MyTeam() {
         setListLoading(true);
 
         const res = await fetch("/api/team");
+
+        if (res.status === 401) {
+          // unauthorized
+          window.location.href = "/signin";
+          return;
+        }
         const data = await res.json();
 
         if (!data.ok) {
@@ -114,7 +125,9 @@ export default function MyTeam() {
 
   const activeLevelData = teamData.levels.find((l) => l.level === activeTab);
 
-  const totalPages = Math.ceil(activeLevelData.memberList.length / itemsPerPage);
+  const totalPages = Math.ceil(
+    activeLevelData.memberList.length / itemsPerPage
+  );
   const startIndex = (currentPage[activeTab] - 1) * itemsPerPage;
   const currentMembers = activeLevelData.memberList.slice(
     startIndex,
@@ -123,7 +136,8 @@ export default function MyTeam() {
 
   // Pagination Component (react-icons)
   const Pagination = ({ level }) => {
-    const totalMembers = teamData.levels.find((l) => l.level === level).memberList.length;
+    const totalMembers = teamData.levels.find((l) => l.level === level)
+      .memberList.length;
     const totalPages = Math.ceil(totalMembers / itemsPerPage);
 
     if (totalMembers <= itemsPerPage) return null;
@@ -166,7 +180,6 @@ export default function MyTeam() {
   return (
     <div className="min-h-screen max-w-lg mx-auto bg-gray-900 text-white p-4 pb-24">
       <div className="">
-
         <div className="text-center mb-8 pt-4">
           <h1 className="text-3xl font-bold">আমার দল</h1>
         </div>
@@ -312,13 +325,13 @@ export default function MyTeam() {
           <ul className="space-y-3">
             <li>
               <h3 className="font-bold">লেভেল ১ – ২৫%</h3>
-              <p className="text-sm">সরাসরি রেফার করা সদস্য থেকে ২৫% কমিশন।  </p>
+              <p className="text-sm">সরাসরি রেফার করা সদস্য থেকে ২৫% কমিশন। </p>
             </li>
 
             <li>
               <h3 className="font-bold">লেভেল ২ – ১%</h3>
               <p className="text-sm">
-                আপনার রেফার করা ইউজার যাকে রেফার করবে — তার থেকে ১%। 
+                আপনার রেফার করা ইউজার যাকে রেফার করবে — তার থেকে ১%।
               </p>
             </li>
 

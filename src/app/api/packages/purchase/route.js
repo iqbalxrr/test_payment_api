@@ -1,3 +1,4 @@
+// File: /api/packages/purchase/route.js
 import { NextResponse } from "next/server";
 import getDB from "@/lib/mongodb";
 import { ObjectId } from "mongodb";
@@ -7,15 +8,12 @@ export async function POST(req) {
   try {
     const token = req.cookies.get("token")?.value;
 
-    // ⛔ Must use absolute redirect
     if (!token)
-      return NextResponse.redirect(new URL("/login", req.url));
+      return NextResponse.redirect(new URL("/signin", req.url));
 
     const decoded = verifyToken(token);
-
     if (!decoded)
-      return NextResponse.redirect(new URL("/login", req.url));
-
+      return NextResponse.redirect(new URL("/signin", req.url));
     const { packageId } = await req.json();
     const { db } = await getDB();
 
@@ -23,35 +21,35 @@ export async function POST(req) {
     const packages = db.collection("packages");
     const orders = db.collection("orders");
 
-    // Load user
     const user = await users.findOne({ _id: new ObjectId(decoded.userId) });
-
-    // 🚨 First deposit not done → must go to deposit
-    if (!user.depositTotal || user.depositTotal <= 0) {
-      return NextResponse.redirect(new URL("/deposit", req.url));
-    }
-
-    // Load package
     const pkg = await packages.findOne({ _id: new ObjectId(packageId) });
 
-    if (!pkg)
-      return NextResponse.json(
-        { error: "Package not found" },
-        { status: 404 }
+    // First Deposit Required
+    if (!user.depositTotal || user.depositTotal <= 0) {
+      return NextResponse.redirect(
+        new URL(`/deposit?packageId=${packageId}&amount=${pkg.amount}`, req.url)
       );
-
-    // 🔁 Balance check
-    if (user.balance < pkg.amount) {
-      return NextResponse.redirect(new URL("/deposit", req.url));
     }
 
-    // 💰 Deduct balance
+    
+
+    if (!pkg)
+      return NextResponse.json({ error: "Package not found" }, { status: 404 });
+
+    // Balance Check
+    if (user.balance < pkg.amount) {
+      return NextResponse.redirect(
+        new URL(`/deposit?packageId=${pkg._id}&amount=${pkg.amount}`, req.url)
+      );
+    }
+
+    // Deduct Balance
     await users.updateOne(
       { _id: user._id },
       { $inc: { balance: -pkg.amount } }
     );
 
-    // 🧾 Create order
+    // Create Order
     const order = {
       userId: user._id,
       packageId: pkg._id,
@@ -60,7 +58,7 @@ export async function POST(req) {
       validDays: pkg.validDays,
       totalIncome: pkg.totalIncome,
       createdAt: new Date(),
-      nextPayout: new Date(Date.now() + 24 * 60 * 60 * 1000),
+      nextPayout: new Date(Date.now() + 86400000),
       status: "active",
     };
 

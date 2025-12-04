@@ -3,6 +3,7 @@
 import { FiEye, FiActivity } from 'react-icons/fi';
 import Image from 'next/image';
 import Link from 'next/link'; // Link import করা হলো
+import { useAuth } from '@/hooks/useAuth';
 
 const NavItem = ({ imgSrc, label, href }) => {
     return (
@@ -23,8 +24,10 @@ const NavItem = ({ imgSrc, label, href }) => {
 };
 
 const FinanceHome = () => {
-    const userBalance = 2400;
-    const investmentCount = 500;
+
+    const {user} = useAuth();
+    const userBalance = user?.balance || 0;
+    const investmentCount = user?.depositTotal || 0;
 
     const menuItems = [
         { imgSrc: "/withdraw2.png", label: "উত্তোলন", href: "/withdraw" },
@@ -53,7 +56,7 @@ const FinanceHome = () => {
 
 
                 {/* Finance Header */}
-                <div className="flex justify-between items-center border-b border-[#2899ff] pb-1">
+                <div className="flex justify-between items-center border-b px-1 border-[#2899ff] pb-1">
                     <div className="flex items-center gap-2">
                         {/* <FiActivity size={24} className="text-yellow-300" /> */}
                         <h1 className="text-xl font-semibold">বিনিয়োগ স্ট্যাটাস</h1>
@@ -64,7 +67,7 @@ const FinanceHome = () => {
                 </div>
 
                 {/* Balance Section */}
-                <div className="flex justify-between  items-center  ">
+                <div className="flex justify-around items-center  ">
                     <div>
                         <p className="text-sm text-blue-200">বর্তমান ব্যালেন্স</p>
                         <p className="text-3xl font-bold text-[#2899ff] mt-1">
@@ -72,11 +75,11 @@ const FinanceHome = () => {
                         </p>
                     </div>
 
-                    <div className="h-16 pl-0 w-px bg-[#2899ff]"></div>
+                    <div className="h-16 pl-0 w-px  bg-[#2899ff]"></div>
 
                     <div>
                         <p className="text-sm text-blue-200">সক্রিয় বিনিয়োগ</p>
-                        <p className="text-3xl font-bold text-[#2899ff] mt-1">{investmentCount}</p>
+                        <p className="text-3xl font-bold text-[#2899ff] mt-1">  BDT {investmentCount.toFixed(2)}</p>
                     </div>
                 </div>
 

@@ -65,7 +65,7 @@ export default function LoginPage() {
             });
 
             setTimeout(() => {
-                window.location.href = "/dashboard";
+                window.location.href = "/";
             }, 900);
 
         } catch (err) {

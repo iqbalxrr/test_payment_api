@@ -1,4 +1,4 @@
-
+// File: /api/deposit/request/route.js
 import { NextResponse } from "next/server";
 import getDB from "@/lib/mongodb";
 import { verifyToken } from "@/lib/auth";
@@ -12,8 +12,10 @@ export async function POST(req) {
     const decoded = verifyToken(token);
     if (!decoded) return NextResponse.json({ error: "Invalid token" }, { status: 401 });
 
-    const { amount, trxId, method } = await req.json();
-    if (!amount || amount <= 0) return NextResponse.json({ error: "Invalid amount" }, { status: 400 });
+    const { amount, trxId, method, packageId } = await req.json();
+
+    if (!amount || amount <= 0)
+      return NextResponse.json({ error: "Invalid amount" }, { status: 400 });
 
     const { db } = await getDB();
     const deposits = db.collection("deposits");
@@ -23,11 +25,15 @@ export async function POST(req) {
       amount,
       trxId,
       method,
+      packageId,
       status: "pending",
-      createdAt: new Date()
+      createdAt: new Date(),
     });
 
-    return NextResponse.json({ ok: true, message: "Deposit request submitted! Wait for admin approval." });
+    return NextResponse.json({
+      ok: true,
+      message: "Deposit request submitted!",
+    });
 
   } catch (err) {
     return NextResponse.json({ error: "Server Error", details: err.message }, { status: 500 });
