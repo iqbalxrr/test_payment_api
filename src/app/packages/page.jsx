@@ -38,7 +38,7 @@ export default function PackagesPage() {
   return (
     <div className="max-w-lg mx-auto pb-20 bg-gray-900">
       {/* 🔥 Header Added */}
-      <header className="sticky top-0 z-50 pt-1 bg-slate-800/80 backdrop-blur-sm text-center shadow-lg">
+      <header className="sticky top-0 z-50 pt-1 bg-gray-900/80 backdrop-blur-sm text-center shadow-lg">
         <h1 className="text-2xl font-bold text-white py-3">প্যাকেজসমূহ</h1>
       </header>
 

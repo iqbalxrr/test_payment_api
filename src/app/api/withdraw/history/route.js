@@ -1,15 +1,11 @@
-
 import { NextResponse } from "next/server";
 import getDB from "@/lib/mongodb";
 import { verifyToken } from "@/lib/auth";
 import { ObjectId } from "mongodb";
-import { cookies } from "next/headers";
 
-export async function GET() {
+export async function GET(req) {
   try {
-    const cookieStore = cookies();
-    const token = cookieStore.get("token")?.value;
-
+    const token = req.cookies.get("token")?.value;
     if (!token) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
@@ -21,14 +17,15 @@ export async function GET() {
 
     const { db } = await getDB();
 
+    const userId = new ObjectId(payload.userId);
+
     const list = await db
       .collection("withdraws")
-      .find({ userId: new ObjectId(payload.userId) })
+      .find({ userId })
       .sort({ createdAt: -1 })
       .toArray();
 
     return NextResponse.json({ ok: true, list });
-
   } catch (err) {
     return NextResponse.json({ error: err.message }, { status: 500 });
   }

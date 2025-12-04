@@ -148,9 +148,8 @@ const MyProfile = () => {
   ---------------------------------------------------- */
   return (
     <div className="bg-[#101828] max-w-lg mx-auto pb-24">
-
       {/* ---------------- HEADER ---------------- */}
-      <header className="sticky top-0 z-50 pt-1 bg-gray-900 backdrop-blur-sm text-center shadow-lg">
+      <header className="sticky top-0 z-50 pt-1 bg-gray-900/80 backdrop-blur-sm text-center shadow-lg">
         <Image
           src="/amd.png"
           alt="Logo"
@@ -228,43 +227,70 @@ const MyProfile = () => {
               />
             </div>
           </div>
-
           <div className="border-t border-white/20 my-4"></div>
 
+
           <div className="grid grid-cols-3 gap-4 text-center">
-            <button className="flex flex-col items-center p-2 rounded-lg hover:bg-white/10 transition-colors">
+            {/* ব্যাঙ্ক যোগ */}
+            <Link
+              href="/add-bank"
+              className="flex flex-col items-center p-2 rounded-lg hover:bg-white/10 transition-colors"
+            >
               <div className="bg-white/20 p-3 rounded-full mb-1">
                 <Image src="/depojit1.png" width={24} height={24} alt="" />
               </div>
-              <span className="text-xs font-semibold"> ব্যাঙ্ক যোগ </span>
-            </button>
+              <span className="text-xs font-semibold">ব্যাঙ্ক যোগ</span>
+            </Link>
 
-            <button className="flex flex-col items-center p-2 rounded-lg hover:bg-white/10 transition-colors">
+            {/* উত্তোলন */}
+            <Link
+              href="/withdraw"
+              className="flex flex-col items-center p-2 rounded-lg hover:bg-white/10 transition-colors"
+            >
               <div className="bg-white/20 p-3 rounded-full mb-1">
                 <Image src="/member2.png" width={24} height={24} alt="" />
               </div>
               <span className="text-xs font-semibold">উত্তোলন</span>
-            </button>
+            </Link>
 
-            <button className="flex flex-col items-center p-2 rounded-lg hover:bg-white/10 transition-colors">
+            {/* রেকর্ড */}
+            <Link
+              href="/record-history"
+              className="flex flex-col items-center p-2 rounded-lg hover:bg-white/10 transition-colors"
+            >
               <div className="bg-white/20 p-3 rounded-full mb-1">
                 <Image src="/lift3.png" width={24} height={24} alt="" />
               </div>
               <span className="text-xs font-semibold">রেকর্ড</span>
-            </button>
+            </Link>
           </div>
         </div>
       </div>
 
       {/* ---------------- MAIN SECTION ---------------- */}
       <main className="p-4 space-y-8">
-
         {/* Info Cards */}
         <div className="grid grid-cols-2 text-[#2899ff] *:bg-[#1c1917]/70 *:border-l-4 gap-4">
-          <InfoCard iconSrc="/id1.png" label="বোনাস আয়" value={`৳ ${userData.bonusIncome}`} />
-          <InfoCard iconSrc="/report3.png" label="সমস্ত রিচার্জ" value={`৳ ${userData.totalRecharge}`} />
-          <InfoCard iconSrc="/cash-register4.png" label="প্রত্যাহারযোগ্য" value={`৳ ${userData.withdrawable}`} />
-          <InfoCard iconSrc="/arn.png" label="পণ্যের আয়" value={`৳ ${userData.productIncome}`} />
+          <InfoCard
+            iconSrc="/id1.png"
+            label="বোনাস আয়"
+            value={`৳ ${userData.bonusIncome}`}
+          />
+          <InfoCard
+            iconSrc="/report3.png"
+            label="সমস্ত রিচার্জ"
+            value={`৳ ${userData.totalRecharge}`}
+          />
+          <InfoCard
+            iconSrc="/cash-register4.png"
+            label="প্রত্যাহারযোগ্য"
+            value={`৳ ${userData.withdrawable}`}
+          />
+          <InfoCard
+            iconSrc="/arn.png"
+            label="পণ্যের আয়"
+            value={`৳ ${userData.productIncome}`}
+          />
         </div>
 
         {/* Services */}
@@ -281,7 +307,12 @@ const MyProfile = () => {
 
             <div className="space-y-3 text-[#2899ff] *:bg-gray-800/70 *:border-l-4">
               {serviceItems.map((item, i) => (
-                <ServiceItem key={i} icon={item.icon} label={item.label} href={item.href} />
+                <ServiceItem
+                  key={i}
+                  icon={item.icon}
+                  label={item.label}
+                  href={item.href}
+                />
               ))}
 
               {/* Logout */}
@@ -294,7 +325,6 @@ const MyProfile = () => {
           </div>
         </div>
       </main>
-
     </div>
   );
 };
