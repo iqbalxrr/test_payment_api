@@ -14,7 +14,7 @@ export function AuthProvider({ children }) {
       try {
         const res = await fetch("/api/auth/me", {
           method: "GET",
-          credentials: "include", // important for HTTP-only cookies
+          credentials: "include",
         });
 
         if (res.ok) {
@@ -30,14 +30,21 @@ export function AuthProvider({ children }) {
       }
     }
 
-
     fetchUser();
   }, []);
 
-  // Logout function
+  // 🟢 UI Refresh function
+  const refreshUser = async () => {
+    const res = await fetch("/api/auth/me", {
+      credentials: "include",
+    });
+    const data = await res.json();
+    if (data.ok) setUser(data.user);
+  };
+
+  // Logout
   const logout = async () => {
     try {
-      // call logout API to clear cookie
       await fetch("/api/auth/logout", {
         method: "POST",
         credentials: "include",
@@ -50,13 +57,20 @@ export function AuthProvider({ children }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, logout }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        loading,
+        logout,
+        refreshUser, // 🔥 Added refreshUser here
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );
 }
 
-// Hook to use auth
+// Hook
 export function useAuth() {
   return useContext(AuthContext);
 }

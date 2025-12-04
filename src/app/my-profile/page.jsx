@@ -60,9 +60,6 @@ export default function MyProfile() {
   const { user, logout, loading } = useAuth();
   const [copied, setCopied] = useState(false);
 
-  /* ---------- Loading ---------- */
-  if (loading) return <DotsLoader/>;
-
   /* ---------- Auto Redirect ---------- */
   useEffect(() => {
     if (!loading && !user) {
@@ -70,6 +67,8 @@ export default function MyProfile() {
     }
   }, [loading, user]);
 
+  /* ---------- Now place conditional return AFTER all hooks ---------- */
+  if (loading) return <DotsLoader />;
   if (!user) return null;
 
   /* ---------- Logout ---------- */
@@ -109,7 +108,7 @@ export default function MyProfile() {
     },
     {
       icon: <FiCreditCard className="text-blue-400" size={24} />,
-      label: "ব্যাঙ্ক কার্ড",
+      label: "ব্যাংক কার্ড",
       href: "/bank-card",
     },
     {
@@ -214,7 +213,7 @@ export default function MyProfile() {
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-4 text-center">
+          <div className="grid grid-cols-4 gap-4 text-center">
             <Link
               href="/add-bank"
               className="flex flex-col items-center p-2 rounded-lg hover:bg-white/10 transition-colors"
@@ -222,7 +221,7 @@ export default function MyProfile() {
               <div className="bg-white/20 p-3 rounded-full mb-1">
                 <Image src="/depojit1.png" width={24} height={24} alt="" />
               </div>
-              <span className="text-xs font-semibold">ব্যাঙ্ক যোগ</span>
+              <span className="text-xs font-semibold">ব্যাংক যোগ</span>
             </Link>
 
             <Link
@@ -233,6 +232,16 @@ export default function MyProfile() {
                 <Image src="/member2.png" width={24} height={24} alt="" />
               </div>
               <span className="text-xs font-semibold">উত্তোলন</span>
+            </Link>
+
+            <Link
+              href="/my-order"
+              className="flex flex-col items-center p-2 rounded-lg hover:bg-white/10 transition-colors"
+            >
+              <div className="bg-white/20 p-3 rounded-full mb-1">
+                <Image src="/member2.png" width={24} height={24} alt="" />
+              </div>
+              <span className="text-xs font-semibold"> আমার পণ্য  </span>
             </Link>
 
             <Link

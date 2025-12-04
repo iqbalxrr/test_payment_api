@@ -1,4 +1,3 @@
-
 import { NextResponse } from "next/server";
 import getDB from "@/lib/mongodb";
 import { ObjectId } from "mongodb";
@@ -11,46 +10,52 @@ export async function GET() {
 
     const now = new Date();
 
-    const activeOrders = await orders.find({ status: "active" }).toArray();
+    // Get all active orders
+    const activeOrders = await orders
+      .find({ status: "active", validDays: { $gt: 0 } })
+      .toArray();
 
     for (const order of activeOrders) {
-
-      // যদি payout এর সময় হয়ে থাকে
+      // Check if payout time is reached
       if (new Date(order.nextPayout) <= now) {
-
-        // Add daily income to user
+        // 1️⃣ UPDATE USER BALANCE + EARNED
         await users.updateOne(
           { _id: new ObjectId(order.userId) },
-          { $inc: { balance: order.dailyIncome } }
+          {
+            $inc: {
+              balance: order.dailyIncome,
+              earnedIncome: order.dailyIncome,
+            },
+          }
         );
 
-        // Update order next payout
+        // 2️⃣ UPDATE ORDER: next payout + validDays + totalIncome
+        const newValidDays = order.validDays - 1;
+
         await orders.updateOne(
           { _id: order._id },
           {
             $set: {
-              nextPayout: new Date(Date.now() + 24 * 60 * 60 * 1000)
+              nextPayout: new Date(Date.now() + 24 * 60 * 60 * 1000),
+              status: newValidDays <= 0 ? "expired" : "active",
             },
             $inc: {
               validDays: -1,
-              totalIncome: -order.dailyIncome
-            }
+              totalIncome: -order.dailyIncome,
+            },
           }
         );
-
-        // Valid days finish হলে expire
-        if (order.validDays - 1 <= 0) {
-          await orders.updateOne(
-            { _id: order._id },
-            { $set: { status: "expired" } }
-          );
-        }
       }
     }
 
-    return NextResponse.json({ ok: true, message: "Daily income processed" });
-
+    return NextResponse.json({
+      ok: true,
+      message: "Daily income executed successfully",
+    });
   } catch (err) {
-    return NextResponse.json({ error: err.message }, { status: 500 });
+    return NextResponse.json(
+      { ok: false, error: err.message },
+      { status: 500 }
+    );
   }
 }

@@ -8,12 +8,11 @@ export async function POST(req) {
   try {
     const token = req.cookies.get("token")?.value;
 
-    if (!token)
-      return NextResponse.redirect(new URL("/signin", req.url));
+    if (!token) return NextResponse.redirect(new URL("/signin", req.url));
 
     const decoded = verifyToken(token);
-    if (!decoded)
-      return NextResponse.redirect(new URL("/signin", req.url));
+    if (!decoded) return NextResponse.redirect(new URL("/signin", req.url));
+
     const { packageId } = await req.json();
     const { db } = await getDB();
 
@@ -24,17 +23,15 @@ export async function POST(req) {
     const user = await users.findOne({ _id: new ObjectId(decoded.userId) });
     const pkg = await packages.findOne({ _id: new ObjectId(packageId) });
 
+    if (!pkg)
+      return NextResponse.json({ error: "Package not found" }, { status: 404 });
+
     // First Deposit Required
     if (!user.depositTotal || user.depositTotal <= 0) {
       return NextResponse.redirect(
         new URL(`/deposit?packageId=${packageId}&amount=${pkg.amount}`, req.url)
       );
     }
-
-    
-
-    if (!pkg)
-      return NextResponse.json({ error: "Package not found" }, { status: 404 });
 
     // Balance Check
     if (user.balance < pkg.amount) {
@@ -65,7 +62,6 @@ export async function POST(req) {
     await orders.insertOne(order);
 
     return NextResponse.json({ ok: true, order });
-
   } catch (err) {
     return NextResponse.json({ error: err.message }, { status: 500 });
   }

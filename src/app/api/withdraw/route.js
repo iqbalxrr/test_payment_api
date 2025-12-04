@@ -2,16 +2,17 @@ import { NextResponse } from "next/server";
 import getDB from "@/lib/mongodb";
 import { verifyToken } from "@/lib/auth";
 import { ObjectId } from "mongodb";
-import { cookies } from "next/headers";
 
 export async function POST(req) {
   try {
-    const cookieStore = cookies();
-    const token = cookieStore.get("token")?.value;
-
-    if (!token) {
+  
+    const token = req.cookies.get("token")?.value;
+    if (!token)
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+
+    const decoded = verifyToken(token);
+    if (!decoded)
+      return NextResponse.json({ error: "Invalid token" }, { status: 401 });
 
     const payload = verifyToken(token);
     if (!payload) {
@@ -21,7 +22,7 @@ export async function POST(req) {
     const { amount, method, account } = await req.json();
 
     if (!amount || !method || !account) {
-      return NextResponse.json({ error: "All fields are required" }, { status: 400 });
+      return NextResponse.json({ error: "সব তথ্য দিতে হবে" }, { status: 400 });
     }
 
     if (amount < 150 || amount > 20000) {
@@ -36,21 +37,15 @@ export async function POST(req) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
 
-    if (user.balance < amount) {
-      return NextResponse.json({ error: "Insufficient balance" }, { status: 400 });
-    }
-
     const fee = Math.ceil(amount * 0.1);
     const finalAmount = amount - fee;
 
-    // Deduct balance
     await users.updateOne(
       { _id: user._id },
       { $inc: { balance: -amount } }
     );
 
-    // Insert record
-    const withdrawData = {
+    await db.collection("withdraws").insertOne({
       userId: user._id,
       amount,
       fee,
@@ -59,11 +54,9 @@ export async function POST(req) {
       account,
       status: "pending",
       createdAt: new Date()
-    };
+    });
 
-    const result = await db.collection("withdraws").insertOne(withdrawData);
-
-    return NextResponse.json({ ok: true, withdrawId: result.insertedId });
+    return NextResponse.json({ ok: true });
 
   } catch (err) {
     return NextResponse.json({ error: err.message }, { status: 500 });
