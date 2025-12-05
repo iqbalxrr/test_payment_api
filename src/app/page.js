@@ -15,11 +15,11 @@ export default function Home() {
   const [openModal, setOpenModal] = useState(false);
 
   return (
-    <div className="">
+    <div className=" bg-color max-w-lg mx-auto min-h-screen">
       {openModal && <CheckInModal closeModal={() => setOpenModal(false)} />}
 
         {/* ---------------- HEADER ---------------- */}
-      <header className="sticky top-0 z-50 pt-1 max-w-lg mx-auto bg-gray-900/80 backdrop-blur-sm text-center shadow-lg">
+      <header className="sticky top-0 z-50 pt-1 max-w-lg mx-auto bg-gray-900/60 backdrop-blur-sm text-center shadow-lg">
         <Image
           src="/amd.png"
           alt="Logo"

@@ -1,8 +1,9 @@
 "use client";
 import { useState } from "react";
-import { FiCreditCard, FiList } from "react-icons/fi";
+import { FiCreditCard, FiList, FiLock, FiDollarSign, FiAlertTriangle, FiCheckCircle, FiActivity } from "react-icons/fi";
 import Link from "next/link";
 import { useAuth } from "@/hooks/useAuth";
+import Image from "next/image";
 
 import Swal from "sweetalert2";
 
@@ -20,137 +21,192 @@ const Toast = Swal.mixin({
 
 export default function Withdraw() {
   const [amount, setAmount] = useState("");
-  const { user , refreshUser } = useAuth();
+  const { user, refreshUser } = useAuth();
 
-  const bankName = user?.bindCard?.bankName || "Set করা হয়নি";
-  const bankNumber = user?.bindCard?.number || "Set করা হয়নি";
+  const bankName = user?.bindCard?.bankName || "Set করা হয়নি";
+  const bankNumber = user?.bindCard?.number || "Set করা হয়নি";
+  const isCardSet = user?.bindCard?.number ? true : false;
 
   const min = 150;
   const max = 20000;
 
- const handleWithdraw = async () => {
-  const amt = Number(amount);
+  const handleWithdraw = async () => {
+    const amt = Number(amount);
 
-  if (!amt) return Toast.fire({ icon: "error", title: "পরিমান লিখুন!" });
+    if (!amt) return Toast.fire({ icon: "error", title: "পরিমান লিখুন!" });
+    if (!isCardSet) return Toast.fire({ icon: "error", title: "আগে ব্যাংক কার্ড যুক্ত করুন!" });
 
-  if (amt < min)
-    return Toast.fire({ icon: "error", title: `সর্বনিম্ন ${min} টাকা` });
+    if (amt < min)
+      return Toast.fire({ icon: "error", title: `সর্বনিম্ন ${min} টাকা` });
 
-  if (amt > max)
-    return Toast.fire({ icon: "error", title: `সর্বোচ্চ ${max} টাকা` });
+    if (amt > max)
+      return Toast.fire({ icon: "error", title: `সর্বোচ্চ ${max} টাকা` });
 
-  const withdrawAmount = amt;
-  const method = bankName;
-  const account = bankNumber;
+    const withdrawAmount = amt;
+    const method = bankName;
+    const account = bankNumber;
 
-  const res = await fetch("/api/withdraw", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    credentials: "include",
-    body: JSON.stringify({
-      amount: withdrawAmount,
-      method,
-      account,
-    }),
-  });
+    try {
+        const res = await fetch("/api/withdraw", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+            amount: withdrawAmount,
+            method,
+            account,
+        }),
+        });
 
-  const data = await res.json();
+        const data = await res.json();
 
-  if (!res.ok) {
-    return Toast.fire({
-      icon: "error",
-      title: data.error,
-    });
-  }
-  
-  
+        if (!res.ok) {
+        return Toast.fire({
+            icon: "error",
+            title: data.error || "Failed",
+        });
+        }
 
-  Toast.fire({
-    icon: "success",
-    title: "উত্তোলনের আবেদন সফলভাবে জমা হয়েছে!",
-  });
+        Toast.fire({
+        icon: "success",
+        title: "উত্তোলনের আবেদন সফলভাবে জমা হয়েছে!",
+        });
 
-  setAmount(""); 
-  await refreshUser();
-};
+        setAmount("");
+        await refreshUser();
+    } catch (error) {
+        Toast.fire({ icon: "error", title: "Something went wrong!" });
+    }
+  };
+
   return (
-    <div className="max-w-lg mx-auto">
-      <header className="sticky top-0 z-50 py-4 bg-gray-900/80 backdrop-blur-sm text-center shadow-lg">
-        <p className="text-lg font-semibold">প্রত্যাহার</p>
-      </header>
+    <div className="min-h-screen   font-sans relative overflow-x-hidden text-white">
+       
+       <div className="max-w-lg mx-auto bg-color pb-24 relative z-10">
+        {/* HEADER */}
+        <header className="sticky top-0 z-50 py-4 bg-[#080a14]/80 backdrop-blur-xl border-b border-white/10 shadow-lg text-center">
+            <h1 className="text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-cyan-500 tracking-wider">
+               টাকা উত্তোলন
+            </h1>
+        </header>
 
-      <div className="max-w-lg mx-auto bg-gray-900 min-h-screen p-4 text-white space-y-4">
-        <div className="text-center border border-gray-700 rounded-xl p-4 bg-gray-800 shadow">
-          <p className="text-gray-300">প্রত্যাহারযোগ্য ব্যালেন্স</p>
-          <p className="text-3xl font-bold text-green-400">
-            {" "}
-            ৳ {user?.balance}.00
-          </p>
+        <div className="p-5 space-y-6">
+            
+            {/* BALANCE CARD (HUD Style) */}
+            <div className="relative rounded-3xl p-[1px] bg-gradient-to-br from-green-500/50 via-cyan-500/50 to-blue-500/50">
+                <div className="bg-[#10121b] rounded-[23px] p-6 relative overflow-hidden text-center">
+                    <div className="absolute top-0 right-0 w-32 h-32 bg-green-500/10 blur-[40px] rounded-full"></div>
+                    
+                    <p className="text-gray-400 font-bold uppercase text-xs tracking-widest mb-2 flex items-center justify-center gap-2">
+                        <FiActivity className="text-green-400" /> বর্তমান ব্যালেন্স
+                    </p>
+                    <div className="flex items-center justify-center gap-1">
+                        <span className="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-white via-green-100 to-cyan-200">
+                             ৳ {user?.balance?.toLocaleString("en-IN")}.00
+                        </span>
+                    </div>
+                    <div className="mt-4 flex justify-center">
+                        <Link href="/record-history" className="flex items-center gap-2 text-xs font-bold text-gray-500 hover:text-cyan-400 transition bg-white/5 px-3 py-1 rounded-full border border-white/10">
+                            <FiList /> হিস্টোরি দেখুন
+                        </Link>
+                    </div>
+                </div>
+            </div>
+
+            {/* BANK INFO (Read Only) */}
+            <div className="space-y-3">
+                <div className="flex justify-between items-center text-sm font-bold text-gray-300 px-1">
+                    <span>ব্যাংক তথ্য</span>
+                    {!isCardSet && <span className="text-red-400 text-xs animate-pulse">কার্ড সেট করা নেই!</span>}
+                </div>
+
+                <div className="bg-[#12141e] border border-white/10 rounded-xl p-4 relative group">
+                    <div className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-600">
+                        <FiLock size={20} />
+                    </div>
+                    <p className="text-xs text-gray-500 uppercase font-bold mb-1">ব্যাংক নাম</p>
+                    <p className={`font-bold text-lg ${!isCardSet ? 'text-red-400' : 'text-cyan-400'}`}>
+                        {bankName}
+                    </p>
+                </div>
+
+                <div className="bg-[#12141e] border border-white/10 rounded-xl p-4 relative group">
+                    <div className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-600">
+                        <FiLock size={20} />
+                    </div>
+                    <p className="text-xs text-gray-500 uppercase font-bold mb-1">একাউন্ট নাম্বার</p>
+                    <p className={`font-mono font-bold text-lg ${!isCardSet ? 'text-red-400' : 'text-gray-200'}`}>
+                        {bankNumber}
+                    </p>
+                </div>
+
+                {!isCardSet && (
+                    <Link
+                        href="/add-bank"
+                        className="flex items-center justify-center gap-2 w-full py-3 rounded-xl border border-dashed border-cyan-500/50 text-cyan-400 bg-cyan-500/10 hover:bg-cyan-500/20 transition font-bold"
+                    >
+                        <FiCreditCard /> ব্যাংক কার্ড যুক্ত করুন
+                    </Link>
+                )}
+            </div>
+
+            {/* AMOUNT INPUT */}
+            <div className="space-y-2 pt-2">
+                 <label className="text-sm font-bold text-gray-300 px-1">উত্তোলনের পরিমান</label>
+                 <div className="relative">
+                    <div className="absolute left-4 top-1/2 -translate-y-1/2 text-green-500">
+                        <FiDollarSign size={20} />
+                    </div>
+                    <input
+                        value={amount}
+                        onChange={(e) => setAmount(e.target.value)}
+                        className="w-full pl-12 pr-4 py-4 rounded-xl bg-[#0f111a] border border-white/10 text-white font-bold text-lg placeholder-gray-600 focus:outline-none focus:border-green-500/50 focus:ring-1 focus:ring-green-500/50 transition-all shadow-inner"
+                        placeholder={`৳ ${min} - ${max}`}
+                        type="number"
+                    />
+                 </div>
+            </div>
+
+            {/* WITHDRAW BUTTON */}
+            <button
+                onClick={handleWithdraw}
+                className="relative w-full group/btn overflow-hidden rounded-xl bg-gradient-to-r from-green-600 to-emerald-600 p-[1px] shadow-[0_0_20px_rgba(16,185,129,0.3)] hover:shadow-[0_0_30px_rgba(16,185,129,0.5)] transition-all duration-300 mt-4"
+            >
+                <div className="relative h-full w-full bg-gradient-to-r from-green-600 to-emerald-600 rounded-xl flex items-center justify-center py-4 transition-all group-hover/btn:bg-opacity-90">
+                    <span className="font-bold text-white text-lg tracking-wide flex items-center gap-2">
+                         টাকা উত্তোলন করুন <FiCheckCircle />
+                    </span>
+                </div>
+                {/* Shine Animation */}
+                <div className="absolute top-0 -left-[100%] h-full w-full bg-gradient-to-r from-transparent via-white/30 to-transparent transition-all duration-700 group-hover/btn:left-[100%]"></div>
+            </button>
+
+
+            {/* RULES SECTION (Tech Style) */}
+            <div className="bg-[#151825] border border-white/5 rounded-2xl p-5 mt-8">
+                <div className="flex items-center gap-2 mb-4 border-b border-white/5 pb-2">
+                    <FiAlertTriangle className="text-yellow-500" />
+                    <h3 className="font-bold text-gray-200">প্রত্যাহার নীতিমালা</h3>
+                </div>
+                <ul className="space-y-3">
+                    {[
+                        "সময়: সকাল ০৯:০০ - সন্ধ্যা ০৬:০০ টা",
+                        `সর্বনিম্ন উত্তোলন: ৳${min}`,
+                        `সর্বোচ্চ উত্তোলন: ৳${max}`,
+                        "প্রত্যেক ট্রান্স্যাকশনে ফি ১০%",
+                        "দৈনিক সর্বোচ্চ ৩ বার উত্তোলন সম্ভব",
+                        "ভুল তথ্য দিলে লেনদেন বাতিল হতে পারে"
+                    ].map((rule, i) => (
+                        <li key={i} className="flex items-start gap-3 text-sm text-gray-400">
+                            <div className="w-1.5 h-1.5 rounded-full bg-cyan-500 mt-1.5 shrink-0"></div>
+                            {rule}
+                        </li>
+                    ))}
+                </ul>
+            </div>
+
         </div>
-
-        <div>
-          <p className="mb-1 text-gray-300">আপনার ব্যাংক নাম</p>
-          <input
-            value={bankName}
-            disabled
-            className="w-full p-3 rounded-lg bg-gray-700 border border-gray-600 text-gray-300 cursor-not-allowed"
-          />
-        </div>
-
-        <div>
-          <p className="mb-1 text-gray-300">ব্যাংক নাম্বার</p>
-          <input
-            value={bankNumber}
-            disabled
-            className="w-full p-3 rounded-lg bg-gray-700 border border-gray-600 text-gray-300 cursor-not-allowed"
-          />
-        </div>
-
-        <div>
-          <p className="mb-1 text-gray-300">টাকার পরিমান</p>
-          <input
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-            className="w-full p-3 rounded-lg bg-gray-800 border border-gray-700 outline-none text-white"
-            placeholder="৳ লিখুন (যেমনঃ 500)"
-            type="number"
-          />
-        </div>
-
-        <button
-          onClick={handleWithdraw}
-          className="w-full py-3 rounded-lg bg-green-600 hover:bg-green-500 text-white font-bold"
-        >
-          প্রত্যাহার করুন
-        </button>
-
-        <Link
-          href="/add-bank"
-          className="w-full py-3 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold flex justify-center items-center gap-2"
-        >
-          <FiCreditCard size={18} /> ব্যাংক কার্ড বাঁধা
-        </Link>
-
-        {/* RULES */}
-        <div className="p-4 rounded-xl border border-gray-700 bg-gray-800">
-          <p className="font-bold text-gray-200 mb-2">📌 প্রত্যাহার নীতিমালা</p>
-          <ul className="text-sm text-gray-300 space-y-1">
-            <li>১. সময় 09:00 AM – 6:00 PM</li>
-            <li>২. সর্বনিম্ন উত্তোলন 150 টাকা</li>
-            <li>৩. সর্বোচ্চ উত্তোলন 20,000 টাকা</li>
-            <li>৪. প্রত্যেক ট্রান্স্যাকশনে ফি 10%</li>
-            <li>৫. দৈনিক সর্বোচ্চ ৩ বার</li>
-            <li>৬. ভুল তথ্য দিলে লেনদেন ব্যর্থ হতে পারে</li>
-          </ul>
-        </div>
-
-        <Link
-          href="/record-history"
-          className="flex justify-center w-full py-3 rounded-lg bg-gray-700 hover:bg-gray-600 text-white font-semibold items-center gap-2"
-        >
-          <FiList /> প্রত্যাহার রেকর্ড
-        </Link>
-      </div>
+       </div>
     </div>
   );
 }

@@ -7,6 +7,9 @@ import {
   FiDollarSign,
   FiChevronLeft,
   FiChevronRight,
+  FiCopy,
+  FiAward,
+  FiActivity
 } from "react-icons/fi";
 import Swal from "sweetalert2";
 
@@ -27,7 +30,6 @@ const itemsPerPage = 10;
 
 export default function MyTeam() {
   const [activeTab, setActiveTab] = useState(1);
-
   const [teamData, setTeamData] = useState(null);
   const [listLoading, setListLoading] = useState(true);
 
@@ -41,20 +43,17 @@ export default function MyTeam() {
     navigator.clipboard.writeText(text);
     Toast.fire({
       icon: "success",
-      title: `${type} কপি হয়েছে!`,
+      title: `${type} কপি হয়েছে!`,
     });
   };
 
-  // LOAD TEAM DATA
   useEffect(() => {
     async function loadTeam() {
       try {
         setListLoading(true);
-
         const res = await fetch("/api/team");
 
         if (res.status === 401) {
-          // unauthorized
           window.location.href = "/signin";
           return;
         }
@@ -66,17 +65,13 @@ export default function MyTeam() {
           setTeamData({
             totalMembers:
               data?.counts.level1 + data?.counts.level2 + data?.counts.level3,
-
             totalIncome:
               (data?.income.level1Income || 0) +
               (data?.income.level2Income || 0) +
               (data?.income.level3Income || 0),
-
             referralCode: data?.referCode,
             referralLink: data?.referralLink,
-
             income: data.income,
-
             levels: [
               {
                 level: 1,
@@ -111,30 +106,25 @@ export default function MyTeam() {
         setListLoading(false);
       }
     }
-
     loadTeam();
   }, []);
 
   if (!teamData) {
     return (
-      <div className="min-h-screen flex items-center justify-center text-gray-300">
+      <div className="min-h-screen flex items-center justify-center bg-[#080a14]">
         <DotsLoader />
       </div>
     );
   }
 
   const activeLevelData = teamData.levels.find((l) => l.level === activeTab);
-
-  const totalPages = Math.ceil(
-    activeLevelData.memberList.length / itemsPerPage
-  );
+  const totalPages = Math.ceil(activeLevelData.memberList.length / itemsPerPage);
   const startIndex = (currentPage[activeTab] - 1) * itemsPerPage;
   const currentMembers = activeLevelData.memberList.slice(
     startIndex,
     startIndex + itemsPerPage
   );
 
-  // Pagination Component (react-icons)
   const Pagination = ({ level }) => {
     const totalMembers = teamData.levels.find((l) => l.level === level)
       .memberList.length;
@@ -143,32 +133,30 @@ export default function MyTeam() {
     if (totalMembers <= itemsPerPage) return null;
 
     return (
-      <div className="flex items-center justify-center gap-4 mt-4">
-        {/* Prev Button */}
+      <div className="flex items-center justify-center gap-4 mt-6">
         <button
           onClick={() =>
             currentPage[level] > 1 &&
             setCurrentPage({ ...currentPage, [level]: currentPage[level] - 1 })
           }
-          className={`p-2 rounded-full bg-gray-800 ${
-            currentPage[level] === 1 && "opacity-40 cursor-not-allowed"
+          className={`p-2 rounded-full border border-cyan-500/30 bg-cyan-500/10 text-cyan-400 hover:bg-cyan-500/20 transition-all ${
+            currentPage[level] === 1 && "opacity-30 cursor-not-allowed"
           }`}
         >
           <FiChevronLeft size={20} />
         </button>
 
-        <span className="px-3 py-1 text-sm bg-gray-800 rounded">
+        <span className="px-4 py-1 text-sm font-bold bg-[#080a14] border border-gray-700 rounded-full text-white shadow-inner">
           {currentPage[level]} / {totalPages}
         </span>
 
-        {/* Next Button */}
         <button
           onClick={() =>
             currentPage[level] < totalPages &&
             setCurrentPage({ ...currentPage, [level]: currentPage[level] + 1 })
           }
-          className={`p-2 rounded-full bg-gray-800 ${
-            currentPage[level] === totalPages && "opacity-40 cursor-not-allowed"
+          className={`p-2 rounded-full border border-cyan-500/30 bg-cyan-500/10 text-cyan-400 hover:bg-cyan-500/20 transition-all ${
+            currentPage[level] === totalPages && "opacity-30 cursor-not-allowed"
           }`}
         >
           <FiChevronRight size={20} />
@@ -178,170 +166,197 @@ export default function MyTeam() {
   };
 
   return (
-    <div className="min-h-screen max-w-lg mx-auto bg-gray-900 text-white p-4 pb-24">
-      <div className="">
-        <div className="text-center mb-8 pt-4">
-          <h1 className="text-3xl font-bold">আমার দল</h1>
-        </div>
+    <div className="min-h-screen text-white font-sans relative overflow-x-hidden">
+      
 
-        {/* STATIC UI */}
-        <div className="grid grid-cols-2 gap-4 mb-8">
-          <div className="bg-[#1c1917]/70 border-l-4 border-[#2899ff] rounded-lg p-4 text-center">
-            <FiUsers className="mx-auto text-[#2899ff] mb-2" size={28} />
-            <p className="text-3xl font-bold">{teamData.totalMembers}</p>
-            <p className="text-sm text-gray-400">মোট সদস্য</p>
-          </div>
+      <div className="max-w-lg mx-auto bg-color pb-30 relative z-10">
+        {/* HEADER */}
+        <header className="sticky top-0 z-50 bg-color backdrop-blur-xl border-b border-white/10 shadow-lg py-4 mb-6">
+             <h1 className="text-center text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-600 drop-shadow-lg">
+                আমার টিম
+             </h1>
+        </header>
 
-          <div className="bg-[#1c1917]/70 border-l-4 border-[#2899ff] rounded-lg p-4 text-center">
-            <FiDollarSign className="mx-auto text-[#2899ff] mb-2" size={28} />
-            <p className="text-3xl font-bold">
-              ৳{teamData.totalIncome.toLocaleString("en-IN")}
-            </p>
-            <p className="text-sm text-gray-400">মোট আয়</p>
-          </div>
-        </div>
+        <div className="px-5 space-y-6">
+            {/* TOP STATS CARDS */}
+            <div className="grid grid-cols-2 gap-4">
+              <div className="relative group rounded-2xl p-[1px] bg-gradient-to-br from-cyan-500 to-blue-600">
+                <div className="bg-[#10121b] rounded-2xl p-4 h-full flex flex-col items-center justify-center text-center relative overflow-hidden">
+                   <div className="absolute top-0 right-0 w-16 h-16 bg-cyan-500/10 rounded-bl-full"></div>
+                   <div className="p-3 rounded-full bg-cyan-500/10 mb-2">
+                      <FiUsers className="text-cyan-400 text-xl" />
+                   </div>
+                   <p className="text-3xl font-black text-white">{teamData.totalMembers}</p>
+                   <p className="text-xs text-gray-400 font-bold uppercase tracking-wider">মোট সদস্য</p>
+                </div>
+              </div>
 
-        {/* Income */}
-        <div className="grid grid-cols-3 gap-3 mb-8">
-          {["level1Income", "level2Income", "level3Income"].map((inc, idx) => (
-            <div
-              key={idx}
-              className="bg-[#1c1917]/70 border-l-4 border-[#2899ff] rounded-lg p-3 text-center"
-            >
-              <p className="text-sm text-gray-400">লেভেল {idx + 1}</p>
-              <p className="text-lg font-bold">
-                ৳{(teamData.income[inc] || 0).toLocaleString("en-IN")}
-              </p>
-            </div>
-          ))}
-        </div>
-
-        {/* Invite */}
-        <div className="bg-[#1c1917]/70 border-l-4 border-[#2899ff] rounded-lg p-6 mb-8 space-y-4">
-          <h2 className="text-xl font-bold text-center text-[#2899ff]">
-            আমন্ত্রণ করুন এবং উপার্জন করুন
-          </h2>
-
-          <div className="space-y-3">
-            <div className="flex justify-between items-center bg-gray-800/50 p-3 rounded-md">
-              <span className="text-gray-400">
-                কোড:
-                <span className="font-bold ml-1">{teamData.referralCode}</span>
-              </span>
-              <button
-                onClick={() => copyToClipboard(teamData.referralCode, "কোড")}
-                className="bg-green-500 hover:bg-green-600 px-3 py-1 text-sm rounded-md"
-              >
-                কপি
-              </button>
-            </div>
-
-            <div className="flex justify-between items-center bg-gray-800/50 p-3 rounded-md">
-              <span className="text-gray-400 truncate">
-                লিঙ্ক:
-                <span className="font-bold ml-1">{teamData.referralLink}</span>
-              </span>
-              <button
-                onClick={() => copyToClipboard(teamData.referralLink, "লিঙ্ক")}
-                className="bg-green-500 hover:bg-green-600 px-3 py-1 text-sm rounded-md"
-              >
-                কপি
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* LEVEL TABS */}
-        <div className="bg-[#1c1917]/70 border-l-4 border-[#2899ff] rounded-lg p-6 mb-8">
-          <div className="flex justify-center bg-gray-800/50 p-1 rounded-full mb-6 max-w-xs mx-auto">
-            {teamData.levels.map((level) => (
-              <button
-                key={level.level}
-                onClick={() => {
-                  setActiveTab(level.level);
-                  setCurrentPage({ ...currentPage, [level.level]: 1 });
-                }}
-                className={`w-full py-2 text-sm rounded-full transition-all ${
-                  activeTab === level.level
-                    ? "bg-[#2899ff] text-white shadow-md"
-                    : "text-gray-400 hover:bg-gray-700/50"
-                }`}
-              >
-                দল {level.level}
-              </button>
-            ))}
-          </div>
-
-          {/* LIST */}
-          <div className="bg-gray-800/50  p-4 rounded-lg min-h-[150px]">
-            <div className="flex justify-between mb-4">
-              <h4 className="font-semibold text-[#2899ff]">সদস্য তালিকা</h4>
-
-              <div className="text-right">
-                <p className="font-bold">
-                  {activeLevelData.members}
-                  <span className="text-sm text-gray-400 ml-1">জন</span>
-                </p>
-                <p className="text-xs text-gray-400">
-                  কমিশন: {activeLevelData.commission}%
-                </p>
+              <div className="relative group rounded-2xl p-[1px] bg-gradient-to-br from-purple-500 to-pink-600">
+                <div className="bg-[#10121b] rounded-2xl p-4 h-full flex flex-col items-center justify-center text-center relative overflow-hidden">
+                   <div className="absolute top-0 right-0 w-16 h-16 bg-purple-500/10 rounded-bl-full"></div>
+                   <div className="p-3 rounded-full bg-purple-500/10 mb-2">
+                      <FiDollarSign className="text-purple-400 text-xl" />
+                   </div>
+                   <p className="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 to-orange-500">
+                     ৳{teamData.totalIncome.toLocaleString("en-IN")}
+                   </p>
+                   <p className="text-xs text-gray-400 font-bold uppercase tracking-wider">মোট আয়</p>
+                </div>
               </div>
             </div>
 
-            {listLoading ? (
-              <div className="flex items-center justify-center py-6">
-                <DotsLoader />
+            {/* INCOME BREAKDOWN */}
+            <div className="grid grid-cols-3 gap-3">
+              {["level1Income", "level2Income", "level3Income"].map((inc, idx) => (
+                <div
+                  key={idx}
+                  className="bg-[#151825] border border-white/5 rounded-xl p-3 text-center hover:border-cyan-500/30 transition-colors shadow-lg"
+                >
+                  <p className="text-[10px] text-gray-400 font-bold uppercase mb-1">লেভেল {idx + 1}</p>
+                  <p className="text-sm font-bold text-cyan-100">
+                    ৳{(teamData.income[inc] || 0).toLocaleString("en-IN")}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            {/* INVITE SECTION - High Focus */}
+            <div className="relative rounded-3xl overflow-hidden shadow-[0_0_30px_rgba(124,58,237,0.15)] group">
+              <div className="absolute inset-0 bg-gradient-to-r from-violet-900/40 to-fuchsia-900/40"></div>
+              <div className="absolute -inset-[1px] bg-gradient-to-r from-violet-500 via-fuchsia-500 to-pink-500 opacity-50 blur-sm"></div>
+              
+              <div className="relative bg-[#0f111a] m-[1px] rounded-[22px] p-6 space-y-4">
+                  <h2 className="text-lg font-bold text-center text-white flex items-center justify-center gap-2">
+                     <FiAward className="text-yellow-400" /> আমন্ত্রণ জানান এবং আয় করুন
+                  </h2>
+
+                  <div className="space-y-3">
+                    {/* Code Box */}
+                    <div className="flex items-center justify-between bg-[#080a14] border border-gray-800 p-3 rounded-xl">
+                       <div className="flex flex-col">
+                          <span className="text-[10px] text-gray-500 font-bold uppercase">রেফার কোড</span>
+                          <span className="text-lg font-mono font-bold text-green-400 tracking-wider">{teamData.referralCode}</span>
+                       </div>
+                       <button
+                         onClick={() => copyToClipboard(teamData.referralCode, "কোড")}
+                         className="p-2 bg-gray-800 hover:bg-gray-700 text-white rounded-lg transition-colors"
+                       >
+                         <FiCopy />
+                       </button>
+                    </div>
+
+                    {/* Link Box */}
+                    <div className="flex items-center justify-between bg-[#080a14] border border-gray-800 p-3 rounded-xl">
+                       <div className="flex flex-col w-[80%]">
+                          <span className="text-[10px] text-gray-500 font-bold uppercase">রেফার লিংক</span>
+                          <span className="text-xs text-gray-300 truncate font-mono">{teamData.referralLink}</span>
+                       </div>
+                       <button
+                         onClick={() => copyToClipboard(teamData.referralLink, "লিংক")}
+                         className="p-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg transition-colors shadow-[0_0_15px_rgba(37,99,235,0.4)]"
+                       >
+                         <FiCopy />
+                       </button>
+                    </div>
+                  </div>
               </div>
-            ) : currentMembers.length > 0 ? (
-              <>
-                <ul className="space-y-2 text-gray-300 max-h-64 overflow-y-auto pr-2">
-                  {currentMembers.map((member, i) => (
-                    <li
-                      key={i}
-                      className="flex justify-between bg-gray-900/50 p-2 rounded-md text-sm"
+            </div>
+
+            {/* TEAM LIST SECTION */}
+            <div className="bg-[#131520] border border-white/5 rounded-3xl p-5 shadow-2xl relative overflow-hidden">
+                <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-cyan-500 to-transparent opacity-50"></div>
+                
+                {/* Tabs */}
+                <div className="flex bg-[#080a14] p-1.5 rounded-xl mb-6 border border-white/5">
+                    {teamData.levels.map((level) => (
+                    <button
+                        key={level.level}
+                        onClick={() => {
+                          setActiveTab(level.level);
+                          setCurrentPage({ ...currentPage, [level.level]: 1 });
+                        }}
+                        className={`flex-1 py-2.5 text-xs font-bold uppercase tracking-wide rounded-lg transition-all duration-300 ${
+                        activeTab === level.level
+                            ? "bg-gradient-to-r from-cyan-600 to-blue-600 text-white shadow-lg"
+                            : "text-gray-500 hover:text-gray-300"
+                        }`}
                     >
-                      <span>মোবাইল:</span>
-                      <span className="font-mono">{member.phone}</span>
-                    </li>
-                  ))}
-                </ul>
+                        লেভেল {level.level}
+                    </button>
+                    ))}
+                </div>
 
-                <Pagination level={activeTab} />
-              </>
-            ) : (
-              <p className="text-gray-400 text-sm text-center py-4">
-                এই লেভেলে কোনো সদস্য নেই।
-              </p>
-            )}
-          </div>
-        </div>
+                {/* List Header */}
+                <div className="flex justify-between items-end mb-4 px-1">
+                   <h4 className="font-bold text-white flex items-center gap-2">
+                     <FiActivity className="text-cyan-400" /> সদস্য তালিকা
+                   </h4>
+                   <div className="text-right">
+                      <p className="text-2xl font-black text-white leading-none">{activeLevelData.members}</p>
+                      <p className="text-[10px] text-gray-400 uppercase">কমিশন: <span className="text-green-400">{activeLevelData.commission}%</span></p>
+                   </div>
+                </div>
 
-        {/* RULES */}
-        <div className="bg-[#1c1917]/70 border border-[#2899ff]/80 rounded-lg p-6 space-y-4 text-gray-300">
-          <h2 className="text-xl font-bold mb-4 text-center text-[#2899ff]">
-            রেফারেল কমিশনের নিয়ম
-          </h2>
+                {/* List Body */}
+                <div className="min-h-[200px]">
+                    {listLoading ? (
+                        <div className="flex items-center justify-center h-40">
+                            <DotsLoader />
+                        </div>
+                    ) : currentMembers.length > 0 ? (
+                        <>
+                           <ul className="space-y-2.5">
+                              {currentMembers.map((member, i) => (
+                                <li
+                                    key={i}
+                                    className="flex justify-between items-center bg-[#080a14] border border-gray-800/50 p-3 rounded-xl hover:border-cyan-500/30 transition-colors group"
+                                >
+                                    <div className="flex items-center gap-3">
+                                       <div className="w-8 h-8 rounded-full bg-gradient-to-br from-gray-700 to-gray-900 flex items-center justify-center text-xs font-bold text-gray-400 group-hover:text-white transition-colors">
+                                          {startIndex + i + 1}
+                                       </div>
+                                       <span className="text-gray-400 text-xs">ইউজার আইডি</span>
+                                    </div>
+                                    <span className="font-mono font-bold text-cyan-100 tracking-wider">
+                                       {member.phone}
+                                    </span>
+                                </li>
+                              ))}
+                           </ul>
+                           <Pagination level={activeTab} />
+                        </>
+                    ) : (
+                        <div className="flex flex-col items-center justify-center h-40 text-gray-500 space-y-2 opacity-50">
+                            <FiUsers size={32} />
+                            <p className="text-sm">এই লেভেলে কোনো সদস্য নেই</p>
+                        </div>
+                    )}
+                </div>
+            </div>
 
-          <ul className="space-y-3">
-            <li>
-              <h3 className="font-bold">লেভেল ১ – ২৫%</h3>
-              <p className="text-sm">সরাসরি রেফার করা সদস্য থেকে ২৫% কমিশন। </p>
-            </li>
-
-            <li>
-              <h3 className="font-bold">লেভেল ২ – ১%</h3>
-              <p className="text-sm">
-                আপনার রেফার করা ইউজার যাকে রেফার করবে — তার থেকে ১%।
-              </p>
-            </li>
-
-            <li>
-              <h3 className="font-bold">লেভেল ৩ – ১%</h3>
-              <p className="text-sm">
-                লেভেল ২-এর রেফারকৃত সদস্য থেকে ১% কমিশন।
-              </p>
-            </li>
-          </ul>
+            {/* RULES SECTION */}
+            <div className="bg-[#151825] border border-white/5 rounded-2xl p-6">
+                <h2 className="text-lg font-bold text-center text-gray-200 mb-6 border-b border-gray-700/50 pb-3">
+                   রেফারেল কমিশনের নিয়ম
+                </h2>
+                <div className="space-y-4">
+                   {[
+                     { l: '১', p: '২৫', d: 'সরাসরি রেফার করা সদস্য থেকে ২৫% কমিশন।' },
+                     { l: '২', p: '১', d: 'আপনার রেফার করা ইউজার যাকে রেফার করবে — তার থেকে ১%।' },
+                     { l: '৩', p: '১', d: 'লেভেল ২-এর রেফারকৃত সদস্য থেকে ১% কমিশন।' }
+                   ].map((rule, idx) => (
+                     <div key={idx} className="flex gap-4 items-start">
+                        <div className="shrink-0 w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-500/20 to-blue-500/20 flex items-center justify-center border border-cyan-500/30 font-bold text-cyan-400 text-sm">
+                           L{rule.l}
+                        </div>
+                        <div>
+                           <h3 className="font-bold text-gray-200 text-sm">লেভেল {rule.l} – <span className="text-green-400">{rule.p}%</span></h3>
+                           <p className="text-xs text-gray-400 mt-1 leading-relaxed">{rule.d}</p>
+                        </div>
+                     </div>
+                   ))}
+                </div>
+            </div>
         </div>
       </div>
     </div>

@@ -59,12 +59,12 @@ const LiveActivity = () => {
   }, []);
 
   return (
-    <div className="bg-gray-900 max-w-lg mx-auto p-5">
-      <h2 className="text-xl font-bold text-white mb-3">
+    <div className=" p-5">
+      <h2 className="text-xl font-bold  pb-2  text-white mb-3">
         লাইভ বিনিয়োগ ও উত্তোলন
       </h2>
 
-      <div className="space-y-3 max-h-80 overflow-hidden">
+      <div className="space-y-0 max-h-80 overflow-hidden">
         <AnimatePresence>
           {activities.map((item) => (
             <motion.div

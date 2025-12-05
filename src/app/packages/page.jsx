@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { FiShoppingCart } from "react-icons/fi";
+import { FiShoppingCart, FiZap, FiClock, FiTrendingUp } from "react-icons/fi";
+import { BiSolidOffer } from "react-icons/bi";
 
 export default function PackagesPage() {
   const [packages, setPackages] = useState([]);
@@ -9,10 +10,15 @@ export default function PackagesPage() {
 
   useEffect(() => {
     async function load() {
-      const res = await fetch("/api/packages/list");
-      const data = await res.json();
-      setPackages(data?.packages || []);
-      setLoading(false);
+      try {
+        const res = await fetch("/api/packages/list");
+        const data = await res.json();
+        setPackages(data?.packages || []);
+      } catch (error) {
+        console.error("Failed to load packages", error);
+      } finally {
+        setLoading(false);
+      }
     }
     load();
   }, []);
@@ -38,94 +44,117 @@ export default function PackagesPage() {
   };
 
   return (
-    <div className="max-w-lg mx-auto pb-20 bg-gray-900">
+    <div className="min-h-screen max-w-lg mx-auto bg-color  pb-24 font-sans relative overflow-x-hidden">
       {/* HEADER */}
-      <header className="sticky top-0 z-50 pt-1 bg-slate-800/80 backdrop-blur-sm text-center shadow-lg">
-        <h1 className="text-2xl font-bold text-white py-3">প্যাকেজসমূহ</h1>
+      <header className="sticky top-0 z-50 bg-[#080a14]/70 backdrop-blur-xl border-b border-white/10 shadow-2xl">
+        <div className="max-w-lg mx-auto py-4 text-center">
+          <h1 className="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-600 drop-shadow-lg">
+           প্যাকেজসমূহ
+          </h1>
+        </div>
       </header>
 
-      <div className="p-5 grid grid-cols-2 gap-5">
+      <div className="relative z-10 max-w-lg mx-auto p-5 space-y-8 mt-2">
         {loading
-          ? [...Array(4)].map((_, i) => (
-              <div key={i} className="relative pt-8 animate-pulse">
-                <div className="absolute -top-5 -left-6 w-20 h-20 bg-gray-800 rounded-full border-4 border-gray-900"></div>
-                <div className="bg-[#0f0f0f] rounded-2xl border border-zinc-800 overflow-hidden">
-                  <div className="w-full h-60 bg-gray-800"></div>
-                  <div className="p-4 space-y-2">
-                    <div className="h-5 w-1/3 bg-gray-700 rounded"></div>
-                    <div className="h-4 w-3/4 bg-gray-700 rounded"></div>
-                    <div className="h-4 w-2/3 bg-gray-700 rounded"></div>
-                    <div className="h-10 w-full bg-gray-700 rounded-xl"></div>
-                  </div>
-                </div>
-              </div>
+          ? [...Array(3)].map((_, i) => (
+              <div key={i} className="rounded-3xl bg-[#131522] border border-white/5 p-6 animate-pulse h-80"></div>
             ))
           : packages.map((pkg) => (
-              <div key={pkg._id} className="relative pt-8">
-                {/* Badge */}
-                <div className="absolute -top-5 -left-5 w-20 h-20 bg-[#151616] rounded-full flex items-center justify-center p-1 border-4 border-gray-900 shadow-lg z-10">
-                  <div className="relative w-full h-full">
-                    <Image
-                      src={pkg?.image || "/prosesor2.jpeg"}
-                      alt="Badge"
-                      fill
-                      className="object-contain rounded-full"
-                    />
-                  </div>
-                </div>
+              <div
+                key={pkg._id}
+                className="group relative rounded-3xl transition-all duration-300 hover:-translate-y-2"
+              >
+                       
+                {/* Main Card Content */}
+                <div className="relative bg-[#0f111a] rounded-[22px] p-5 h-full overflow-hidden">
+                  
+                  {/* Decorative Background Elements */}
+                  <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-purple-500/10 to-transparent rounded-bl-full z-0"></div>
 
-                {/* CARD */}
-                <div className="relative text-white rounded-2xl shadow-xl overflow-hidden hover:scale-[1.02] transition-transform duration-300 cursor-pointer bg-[#0f0f0f] border border-zinc-800">
-                  {/* Image */}
-                  <div className="relative w-full h-60">
-                    {pkg.image && (
-                      <Image src={pkg.image} alt={pkg.name} fill className="object-cover" />
-                    )}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"></div>
-                  </div>
-
-                  {/* Text + Button */}
-                  <div className="absolute inset-0 p-4 flex flex-col justify-end">
-                    <p className="text-sm bg-[#F2440A] p-1 px-2 rounded-md font-bold w-fit">
-                      {pkg.name}
-                    </p>
-                    <p className="text-lg font-bold text-[#2899ff]">{pkg.amount} ৳</p>
-
-                    <div className="text-sm mt-2 text-gray-200 space-y-1">
-                      <p className="flex items-center gap-1">
-                        <Image src="/check-mark.png" width={16} height={16} alt="" />
-                        <span><b>দৈনিক আয়:</b> {pkg.dailyIncome} ৳</span>
-                      </p>
-
-                      <p className="flex items-center gap-1">
-                        <Image src="/check-mark.png" width={16} height={16} alt="" />
-                        <span><b>বিনিয়োগ চক্র:</b> {pkg.validDays} দিন</span>
-                      </p>
-
-                      <p className="flex items-center gap-1">
-                        <Image src="/check-mark.png" width={16} height={16} alt="" />
-                        <span><b>মোট আয়:</b> {pkg.totalIncome} ৳</span>
-                      </p>
+                  {/* Header: Image & Price */}
+                  <div className="flex items-center justify-between mb-6 relative z-10">
+                    <div className="flex items-center gap-4">
+                        <div className="relative w-16 h-16 rounded-full border-2 border-cyan-400/50 p-1 shadow-[0_0_15px_rgba(34,211,238,0.3)]">
+                            <Image
+                                src={pkg?.image || "/prosesor2.jpeg"}
+                                alt={pkg.name}
+                                fill
+                                className="object-cover rounded-full"
+                            />
+                        </div>
+                        <div>
+                            <div className="flex items-center gap-1 text-xs font-bold text-cyan-400 uppercase tracking-widest mb-1">
+                                <BiSolidOffer size={14} /> Limited Offer
+                            </div>
+                            <h3 className="text-lg font-bold text-white leading-tight">{pkg.name}</h3>
+                        </div>
                     </div>
-
-                    <button
-                      onClick={() => handlePurchase(pkg._id)}
-                      className="w-full mt-4 flex items-center justify-center gap-2 bg-[#2899ff] hover:bg-[#27A9F5] text-white py-2 rounded-xl shadow-md font-semibold"
-                    >
-                      <FiShoppingCart size={18} /> কিনুন
-                    </button>
-                  </div>
-
-                  {/* Corner Medal */}
-                  <div className="absolute bottom-0 right-0 w-12 h-12 p-2 bg-[#151616] rounded-tl-2xl shadow-lg border-t border-l border-gray-600">
-                    <div className="relative w-full h-full">
-                      <Image src="/bronze-medal1.png" alt="Logo" fill className="object-contain" />
+                    
+                    <div className="text-right">
+                        <p className="text-xs text-gray-400 font-medium">প্যাকেজ মূল্য</p>
+                        <h2 className="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-br from-yellow-300 to-orange-500 drop-shadow-sm">
+                           {pkg.amount}৳
+                        </h2>
                     </div>
                   </div>
+
+                  {/* Profit Stats Grid - High Contrast */}
+                  <div className="grid grid-cols-3 gap-3 mb-6 relative z-10">
+                    <div className="bg-[#1a1d2d] rounded-2xl p-3 border border-gray-800 flex flex-col items-center justify-center text-center shadow-lg hover:bg-[#202436] transition-colors">
+                        <div className="w-8 h-8 rounded-full bg-blue-500/20 flex items-center justify-center mb-2">
+                             <FiZap className="text-blue-400" />
+                        </div>
+                        <p className="text-[10px] text-gray-400 font-bold uppercase">দৈনিক আয়</p>
+                        <p className="text-sm font-bold text-blue-100">{pkg.dailyIncome} ৳</p>
+                    </div>
+
+                    <div className="bg-[#1a1d2d] rounded-2xl p-3 border border-gray-800 flex flex-col items-center justify-center text-center shadow-lg hover:bg-[#202436] transition-colors">
+                        <div className="w-8 h-8 rounded-full bg-purple-500/20 flex items-center justify-center mb-2">
+                             <FiClock className="text-purple-400" />
+                        </div>
+                        <p className="text-[10px] text-gray-400 font-bold uppercase">মেয়াদ</p>
+                        <p className="text-sm font-bold text-purple-100">{pkg.validDays} দিন</p>
+                    </div>
+
+                    <div className="bg-[#1a1d2d] rounded-2xl p-3 border border-gray-800 flex flex-col items-center justify-center text-center shadow-lg hover:bg-[#202436] transition-colors">
+                        <div className="w-8 h-8 rounded-full bg-green-500/20 flex items-center justify-center mb-2">
+                             <FiTrendingUp className="text-green-400" />
+                        </div>
+                        <p className="text-[10px] text-gray-400 font-bold uppercase">মোট লাভ</p>
+                        <p className="text-sm font-bold text-green-100">{pkg.totalIncome} ৳</p>
+                    </div>
+                  </div>
+
+                  {/* Action Button - Needs to be IRRESISTIBLE */}
+                  <button
+                    onClick={() => handlePurchase(pkg._id)}
+                    className="relative z-10 w-full group/btn overflow-hidden rounded-xl bg-gradient-to-r from-violet-600 via-fuchsia-600 to-pink-600 p-[1px] shadow-[0_0_20px_rgba(192,38,211,0.5)] hover:shadow-[0_0_30px_rgba(192,38,211,0.7)] transition-all duration-300"
+                  >
+                    <div className="relative h-full w-full bg-gradient-to-r from-violet-600 via-fuchsia-600 to-pink-600 rounded-xl flex items-center justify-center py-3.5 transition-all group-hover/btn:bg-opacity-90">
+                       <span className="font-bold text-white text-lg tracking-wide flex items-center gap-2">
+                         <FiShoppingCart className="animate-bounce" /> প্ল্যানটি কিনুন
+                       </span>
+                    </div>
+                    {/* Shine Animation */}
+                    <div className="absolute top-0 -left-[100%] h-full w-full bg-gradient-to-r from-transparent via-white/40 to-transparent transition-all duration-700 group-hover/btn:left-[100%]"></div>
+                  </button>
+
                 </div>
               </div>
             ))}
       </div>
+      
+      {/* Animation Styles */}
+      <style jsx global>{`
+        @keyframes gradient-xy {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        .animate-gradient-xy {
+            background-size: 200% 200%;
+            animation: gradient-xy 3s ease infinite;
+        }
+      `}</style>
     </div>
   );
 }

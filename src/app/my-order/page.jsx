@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import { FiLoader, FiPackage, FiBarChart2, FiClock, FiCalendar, FiDollarSign } from "react-icons/fi";
+import Link from "next/link";
 
 export default function MyPurchases() {
   const [orders, setOrders] = useState([]);
@@ -12,12 +14,17 @@ export default function MyPurchases() {
     fetch("/api/packages/myorders")
       .then((res) => res.json())
       .then((data) => {
-        if (data.ok) setOrders(data.orders);
+        // Ensure that order list is reversed to show newest first
+        if (data.ok) setOrders(data.orders.reverse()); 
         setLoading(false);
+      })
+      .catch(() => {
+        setLoading(false);
+        setOrders([]);
       });
   }, []);
 
-  // Countdown
+  // Countdown Logic
   const getTimeLeft = (nextPayout) => {
     const now = new Date();
     const payout = new Date(nextPayout);
@@ -41,79 +48,106 @@ export default function MyPurchases() {
   }, []);
 
   return (
-    <div className="max-w-lg mx-auto min-h-screen pb-20 bg-gray-900">
+    <div className=" font-sans relative overflow-x-hidden text-white">
 
-      {/* 🔥 Header */}
-      <header className="sticky top-0 z-50 pt-1 bg-slate-800/80 backdrop-blur-sm text-center shadow-lg">
-        <Image src="/amd.png" alt="Logo" width={120} height={40} className="mx-auto" />
-      </header>
+      <div className="max-w-lg mx-auto bg-color min-h-screen pb-24 relative z-10">
+        {/* HEADER */}
+        <header className="sticky top-0 z-50 py-4 bg-[#080a14]/80 backdrop-blur-xl border-b border-white/10 shadow-lg text-center">
+            <h1 className="text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-cyan-500 tracking-wider">
+               আমার প্যাকেজসমূহ
+            </h1>
+        </header>
 
-      <div className="p-4">
-
-        {loading && <p className="text-center text-gray-400 py-6">Loading...</p>}
-
-        {!loading && orders.length === 0 && (
-          <p className="text-center py-6 text-gray-400">কোনো প্যাকেজ কেনা হয়নি</p>
-        )}
-
-        {/* 🔥 Card Grid */}
-        <div className="grid grid-cols-2 gap-3">
-          {orders.map((o) => (
-            <div key={o._id} className="relative pt-6">
-
-              {/* 🔥 Badge */}
-              <div className="absolute -top-1 -left-3 w-15 h-15 bg-[#151616] rounded-full flex items-center justify-center p-1 border-4 border-gray-900 shadow-lg z-10">
-                <div className="relative w-full h-full">
-                  <Image
-                    src={o.package?.image || "/prosesor2.jpeg"}
-                    alt="Badge"
-                    fill
-                    className="object-contain rounded-full"
-                  />
-                </div>
-              </div>
-
-              {/* 🔥 Main Card */}
-              <div className="relative text-white rounded-2xl shadow-xl overflow-hidden hover:scale-[1.02] transition-transform duration-300 bg-[#0f0f0f] border border-zinc-800">
-
-                {/* Image */}
-                {o.package?.image && (
-                  <div className="relative w-full h-48">
-                    <Image src={o.package.image} alt="Package" fill className="object-cover" />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"></div>
-                  </div>
-                )}
-
-                {/* Body */}
-                <div className="absolute inset-0 p-2 flex flex-col justify-end">
-                  <p className="text-sm bg-[#f2440a] font-bold px-2 rounded-md w-fit">
-                    {o.package?.name || `Package #${o.packageId}`}
-                  </p>
-
-                  <p className="text-lg font-bold text-[#2899ff]">{o.amount} ৳</p>
-
-                  <div className="text-sm mt-2 text-gray-200 space-y-1">
-                    <p>💰 দৈনিক আয়: <b>{o.dailyIncome} ৳</b></p>
-                    <p>⌛ বাকি দিন: <b>{o.validDays}</b></p>
-                  </div>
-
-                  <div className="mt-2 text-[15px] font-semibold text-green-400">
-                    ⏳ পরবর্তী ইনকামঃ <br />{" "}
-                    <span className="text-xl font-bold">{getTimeLeft(o.nextPayout)}</span>
-                  </div>
-                </div>
-
-                {/* Corner Medal */}
-                <div className="absolute bottom-0 right-0 w-12 h-12 p-2 bg-[#151616] rounded-tl-2xl shadow-lg border-t border-l border-gray-600">
-                  <div className="relative w-full h-full">
-                    <Image src="/bronze-medal1.png" alt="Medal" fill className="object-contain" />
-                  </div>
-                </div>
-              </div>
+        <div className="p-5 space-y-4">
+          
+          {loading && (
+            <div className="text-center py-10">
+                <FiLoader size={30} className="animate-spin mx-auto text-cyan-400" />
+                <p className="text-gray-400 mt-3">ডাটা লোড হচ্ছে...</p>
             </div>
-          ))}
-        </div>
+          )}
 
+          {!loading && orders.length === 0 && (
+            <div className="text-center py-10 text-gray-500 opacity-80">
+                <FiPackage size={40} className="mx-auto mb-2" />
+                <p>আপনি এখনো কোনো প্যাকেজ কেনেননি।</p>
+                <Link href="/packages" className="text-cyan-400 font-bold mt-2 inline-block hover:underline">
+                    প্যাকেজ কিনতে এখানে ক্লিক করুন
+                </Link>
+            </div>
+          )}
+
+          {/* ACTIVE PACKAGE LIST */}
+          <div className="space-y-4">
+            {orders.map((o) => (
+              <div 
+                key={o._id} 
+                className="relative p-[1px] rounded-2xl 
+                           bg-gradient-to-br from-green-500/50 via-cyan-500/50 to-blue-500/50 
+                          transition-all duration-300"
+              >
+                <div className="bg-[#12141e] rounded-[15px] p-4 relative overflow-hidden">
+                    {/* Background Glow */}
+                    <div className="absolute top-0 left-0 w-24 h-24 bg-cyan-500/10 blur-[40px] rounded-full"></div>
+
+                    <div className="flex justify-between items-start mb-3">
+                        {/* Package Info */}
+                        <div>
+                            <p className="text-xs font-bold uppercase tracking-widest text-gray-500">
+                                অ্যাক্টিভ প্যাকেজ
+                            </p>
+                            <h2 className="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-green-300 to-cyan-300">
+                                {o.package?.name || `Package #${o.packageId}`}
+                            </h2>
+                        </div>
+                        
+                        {/* Image/Icon */}
+                        <div className="w-16 h-16 rounded-full overflow-hidden border border-white/20 shrink-0">
+                            {o.package?.image ? (
+                                <Image src={o.package?.image} alt="Package Icon" width={64} height={64} className="object-cover w-full h-full" />
+                            ) : (
+                                <div className="w-full h-full bg-gray-700 flex items-center justify-center">
+                                    <FiPackage size={24} className="text-white" />
+                                </div>
+                            )}
+                        </div>
+                    </div>
+
+                    {/* Stats Grid */}
+                    <div className="grid grid-cols-2 gap-3 border-t border-white/5 pt-3">
+                        <div className="bg-[#0f111a] p-3 rounded-lg border border-cyan-500/10">
+                            <p className="text-xs text-gray-400 flex items-center gap-1"><FiDollarSign className="text-green-400" /> বিনিয়োগ</p>
+                            <p className="text-lg font-bold text-cyan-400 font-mono">৳{o.amount}</p>
+                        </div>
+                        <div className="bg-[#0f111a] p-3 rounded-lg border border-green-500/10">
+                            <p className="text-xs text-gray-400 flex items-center gap-1"><FiBarChart2 className="text-green-400" /> দৈনিক আয়</p>
+                            <p className="text-lg font-bold text-green-400 font-mono">৳{o.dailyIncome}</p>
+                        </div>
+                        <div className="bg-[#0f111a] p-3 rounded-lg border border-purple-500/10 col-span-2">
+                            <p className="text-xs text-gray-400 flex items-center gap-1"><FiCalendar className="text-purple-400" /> মেয়াদ</p>
+                            <p className="text-lg font-bold text-purple-400">
+                                {o.validDays} দিন বাকি 
+                                <span className="text-sm text-gray-500 ml-2"> (মোট: {o.package?.validDays} দিন)</span>
+                            </p>
+                        </div>
+                    </div>
+
+                    {/* COUNTDOWN TIMER (The Neon Focal Point) */}
+                    <div className="mt-4 p-3 bg-black/40 rounded-lg text-center border border-white/5">
+                        <p className="text-sm font-semibold text-gray-400 flex items-center justify-center gap-2 mb-1">
+                            <FiClock className="text-yellow-400 animate-pulse" /> পরবর্তী ইনকাম সময়:
+                        </p>
+                        <span className="text-4xl md:text-5xl font-mono font-extrabold text-lime-400 drop-shadow-[0_0_12px_rgba(163,230,53,0.8)] leading-none">
+                            {getTimeLeft(o.nextPayout)}
+                        </span>
+                        <p className="text-xs text-gray-500 mt-1">ঘন্টা : মিনিট : সেকেন্ড</p>
+                    </div>
+
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   );

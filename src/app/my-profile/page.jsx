@@ -16,6 +16,9 @@ import {
   FiLogOut,
   FiDollarSign,
   FiCopy,
+  FiSettings,
+  FiActivity,
+  FiBox
 } from "react-icons/fi";
 import DotsLoader from "@/components/Loader";
 
@@ -29,30 +32,41 @@ const Toast = Swal.mixin({
 });
 
 /* ---------- Service Button Item ---------- */
-const ServiceItem = ({ icon, label, href, onClick }) => {
+const ServiceItem = ({ icon, label, href, onClick, isDestructive }) => {
   const Wrapper = onClick ? "button" : Link;
   const props = onClick ? { onClick } : { href };
 
   return (
     <Wrapper
       {...props}
-      className="w-full flex items-center justify-between p-4 rounded-lg hover:bg-slate-600/50 transition-colors"
+      className={`group w-full flex items-center justify-between p-4 rounded-xl border border-white/5 bg-[#12141e] hover:bg-[#1a1d2d] transition-all duration-300 ${
+        isDestructive ? "hover:border-red-500/50" : "hover:border-cyan-500/30"
+      }`}
     >
       <div className="flex items-center gap-4">
-        {icon}
-        <span className="text-white font-medium">{label}</span>
+        <div className={`p-2 rounded-full ${isDestructive ? "bg-red-500/10 text-red-500" : "bg-cyan-500/10 text-cyan-400 group-hover:text-white group-hover:bg-cyan-500/20"} transition-colors`}>
+           {icon}
+        </div>
+        <span className={`font-medium ${isDestructive ? "text-red-400" : "text-gray-300 group-hover:text-white"}`}>{label}</span>
       </div>
-      <FiChevronRight className="text-gray-400" />
+      <div className={`p-1 rounded-full ${isDestructive ? "bg-red-500/10" : "bg-white/5 group-hover:bg-cyan-500/20"}`}>
+         <FiChevronRight className={`${isDestructive ? "text-red-400" : "text-gray-500 group-hover:text-white"}`} />
+      </div>
     </Wrapper>
   );
 };
 
-/* ---------- Card ---------- */
+/* ---------- Card Component ---------- */
 const InfoCard = ({ label, value, iconSrc }) => (
-  <div className="backdrop-blur-sm rounded-xl p-4 flex flex-col items-center justify-center text-center">
-    <Image src={iconSrc} alt={label} width={40} height={40} className="mb-2" />
-    <p className="text-sm text-gray-300">{label}</p>
-    <p className="font-bold text-xl mt-1">{value}</p>
+  <div className="relative group overflow-hidden bg-[#12141e] border border-white/5 rounded-2xl p-4 flex flex-col items-center justify-center text-center hover:border-cyan-500/30 transition-all duration-300">
+    <div className="absolute top-0 right-0 w-16 h-16 bg-gradient-to-br from-cyan-500/10 to-transparent rounded-bl-full -mr-4 -mt-4"></div>
+    <div className="relative z-10 mb-2 p-2 bg-[#080a14] rounded-full border border-white/10 shadow-[0_0_15px_rgba(0,0,0,0.5)]">
+        <Image src={iconSrc} alt={label} width={28} height={28} className="object-contain" />
+    </div>
+    <p className="text-xs text-gray-400 font-bold uppercase tracking-wider mb-1">{label}</p>
+    <p className="text-lg font-black text-transparent bg-clip-text bg-gradient-to-r from-white to-gray-300 group-hover:from-cyan-300 group-hover:to-blue-300 transition-all">
+       {value}
+    </p>
   </div>
 );
 
@@ -67,8 +81,11 @@ export default function MyProfile() {
     }
   }, [loading, user]);
 
-  /* ---------- Now place conditional return AFTER all hooks ---------- */
-  if (loading) return <DotsLoader />;
+  if (loading) return (
+      <div className="min-h-screen flex items-center justify-center bg-[#080a14]">
+        <DotsLoader />
+      </div>
+  );
   if (!user) return null;
 
   /* ---------- Logout ---------- */
@@ -76,7 +93,7 @@ export default function MyProfile() {
     logout();
     Toast.fire({
       icon: "success",
-      title: `লগআউট সফল হয়েছে!`,
+      title: `লগআউট সফল হয়েছে!`,
     });
     window.location.href = "/signin";
   };
@@ -86,6 +103,7 @@ export default function MyProfile() {
     navigator.clipboard.writeText(user?.referCode || "");
     setCopied(true);
     setTimeout(() => setCopied(false), 1000);
+    Toast.fire({ icon: "success", title: "আইডি কপি হয়েছে!" });
   };
 
   const walletData = {
@@ -102,219 +120,159 @@ export default function MyProfile() {
 
   const serviceItems = [
     {
-      icon: <FiDollarSign className="text-blue-400" size={24} />,
+      icon: <FiDollarSign size={20} />,
       label: "টাকা তোলা",
       href: "/withdraw",
     },
     {
-      icon: <FiCreditCard className="text-blue-400" size={24} />,
+      icon: <FiCreditCard size={20} />,
       label: "ব্যাংক কার্ড",
       href: "/bank-card",
     },
     {
-      icon: <FiShare2 className="text-blue-400" size={24} />,
-      label: "শেয়ার করুন",
+      icon: <FiShare2 size={20} />,
+      label: "শেয়ার করুন",
       href: "/share",
     },
     {
-      icon: <FiInfo className="text-blue-400" size={24} />,
+      icon: <FiInfo size={20} />,
       label: "আমাদের সম্পর্কে",
       href: "/about",
     },
     {
-      icon: <FiMessageSquare className="text-blue-400" size={24} />,
+      icon: <FiMessageSquare size={20} />,
       label: "TEL সাহায্য",
       href: "/help",
     },
     {
-      icon: <FiSend className="text-blue-400" size={24} />,
+      icon: <FiSend size={20} />,
       label: "TEL চ্যানেল",
       href: "/channel",
     },
   ];
 
   return (
-    <div className="bg-[#101828] max-w-lg mx-auto pb-24">
-      {/* ---------------- HEADER ---------------- */}
-      <header className="sticky top-0 z-50 pt-1 bg-gray-900/80 backdrop-blur-sm text-center shadow-lg">
-        <Image
-          src="/amd.png"
-          alt="Logo"
-          width={120}
-          height={40}
-          className="mx-auto"
-        />
-      </header>
+    <div className="min-h-screen  pb-24 font-sans relative overflow-x-hidden text-white">
+     
 
-      {/* ---------------- USER INFO ---------------- */}
-      <div className="bg-slate-900 p-4">
-        <div className="flex items-center gap-4">
-          <Image
-            src={"/WomanUser.png"}
-            alt="User Avatar"
-            width={64}
-            height={64}
-            className="rounded-full border-2 border-[#2899ff]"
-          />
+      <div className="max-w-lg mx-auto bg-color relative z-10">
+        {/* ---------------- HEADER ---------------- */}
+        <header className="sticky top-0 z-50 py-3 bg-[#080a14]/80 backdrop-blur-xl border-b border-white/10 shadow-lg text-center">
+            <h1 className="text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500 tracking-wider">
+               প্রোফাইল
+            </h1>
+        </header>
 
-          <div>
-            <div className="flex items-center gap-2">
-              <p className="text-gray-300">আমন্ত্রণ কোড: {user?.referCode}</p>
+   
 
-              <button
-                onClick={copyReferId}
-                className="p-1 rounded bg-slate-700 hover:bg-slate-600 transition"
-              >
-                <FiCopy className="text-gray-300" size={16} />
-              </button>
+        {/* ---------------- WALLET SECTION (HERO) ---------------- */}
+        <div className="px-5 pt-4 mb-2">
+          <div className="rounded-3xl p-6 bg-gradient-to-br from-[#151825] to-[#0f1016] border border-white/10 shadow-[0_10px_40px_-10px_rgba(0,0,0,0.5)] relative overflow-hidden">
+            {/* Background Decorations */}
+            <div className="absolute top-0 right-0 w-40 h-40 bg-gradient-to-b from-blue-600/10 to-transparent rounded-bl-full"></div>
+            
+            <div className="relative z-10 space-y-6">
+                {/* Balance Display */}
+                <div className="flex justify-between items-start">
+                    <div>
+                        <p className="text-sm text-gray-400 font-medium mb-1 flex items-center gap-2">
+                             <FiActivity className="text-cyan-400" /> প্রধান ওয়ালেট
+                        </p>
+                        <h2 className="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-white via-cyan-100 to-blue-200">
+                             ৳{walletData.mainWallet.toLocaleString("en-IN")}
+                        </h2>
+                    </div>
+                    <div className="text-right">
+                         <p className="text-[10px] text-gray-500 font-bold uppercase mb-1">বিনিয়োগ ওয়ালেট</p>
+                         <p className="text-lg font-bold text-gray-300">৳{walletData.businessWallet.toLocaleString("en-IN")}</p>
+                    </div>
+                </div>
 
-              {copied && (
-                <span className="text-green-400 text-xs ml-1">Copied!</span>
-              )}
-            </div>
-
-            <div className="flex items-center gap-2 mt-1">
-              <span className="bg-red-600 text-white text-xs font-bold px-2 py-0.5 rounded">
-                মোবা:
-              </span>
-              <p className="text-gray-400 font-mono">{user?.mobile}</p>
+                {/* Quick Actions Grid */}
+                <div className="grid grid-cols-4 gap-2 pt-4 border-t border-white/5">
+                    {[
+                        { l: "ব্যাংক যোগ", i: "/depojit1.png", h: "/add-bank" },
+                        { l: "উত্তোলন", i: "/member2.png", h: "/withdraw" },
+                        { l: "পণ্য", i: "/lift3.png", h: "/my-order" }, // Changed icon concept
+                        { l: "রেকর্ড", i: "/report3.png", h: "/record-history" } // Changed icon concept
+                    ].map((item, idx) => (
+                        <Link key={idx} href={item.h} className="group flex flex-col items-center gap-2">
+                            <div className="w-12 h-12 rounded-2xl bg-[#1e2130] flex items-center justify-center border border-white/5 group-hover:border-cyan-500/50 group-hover:bg-[#252a3d] transition-all duration-300 shadow-lg">
+                                <Image src={item.i} width={24} height={24} alt="" className="group-hover:scale-110 transition-transform" />
+                            </div>
+                            <span className="text-[10px] text-gray-400 font-bold group-hover:text-cyan-400 transition-colors">{item.l}</span>
+                        </Link>
+                    ))}
+                </div>
             </div>
           </div>
         </div>
-      </div>
 
-      {/* ---------------- WALLET SECTION ---------------- */}
-      <div className="p-4">
-        <div className="rounded-2xl p-6 bg-[#1c1917]/70 border-l-4 border-[#2899ff] text-white shadow-lg">
-          <div className="flex justify-between items-center mb-6">
-            <div className="space-y-4">
-              <div>
-                <p className="text-sm text-white/80">প্রধান ওয়ালেট</p>
-                <p className="text-3xl font-bold">
-                  ৳{walletData.mainWallet.toLocaleString("en-IN")}
-                </p>
-              </div>
-
-              <div>
-                <p className="text-sm text-white/80">বিনিয়োগ ওয়ালেট</p>
-                <p className="text-3xl font-bold">
-                  ৳{walletData.businessWallet.toLocaleString("en-IN")}
-                </p>
-              </div>
-            </div>
-
-            <div className="w-24 h-24 relative">
-              <Image
-                src="/money-bag.png"
-                alt="Wallet Icon"
-                fill
-                style={{ objectFit: "contain" }}
-              />
-            </div>
+        {/* ---------------- MAIN SECTION ---------------- */}
+        <main className="p-5 space-y-8">
+          {/* Info Cards Grid */}
+          <div className="grid grid-cols-2 gap-4">
+            <InfoCard
+              iconSrc="/id1.png"
+              label="বোনাস আয়"
+              value={`৳ ${userData.bonusIncome}`}
+            />
+            <InfoCard
+              iconSrc="/report3.png"
+              label="মোট রিচার্জ"
+              value={`৳ ${userData.totalRecharge}`}
+            />
+            <InfoCard
+              iconSrc="/cash-register4.png"
+              label="প্রত্যাহারযোগ্য"
+              value={`৳ ${userData.withdrawable}`}
+            />
+            <InfoCard
+              iconSrc="/arn.png"
+              label="পণ্যের আয়"
+              value={`৳ ${userData.productIncome}`}
+            />
           </div>
 
-          <div className="grid grid-cols-4 gap-4 text-center">
-            <Link
-              href="/add-bank"
-              className="flex flex-col items-center p-2 rounded-lg hover:bg-white/10 transition-colors"
-            >
-              <div className="bg-white/20 p-3 rounded-full mb-1">
-                <Image src="/depojit1.png" width={24} height={24} alt="" />
-              </div>
-              <span className="text-xs font-semibold">ব্যাংক যোগ</span>
-            </Link>
+          {/* Services List */}
+          <div className="space-y-4">
+             <div className="flex items-center gap-3 mb-2 px-2">
+                 <FiBox className="text-purple-400" />
+                 <h2 className="text-lg font-bold text-white">আমার সেবা</h2>
+             </div>
+             
+             <div className="space-y-3">
+                {serviceItems.map((item, i) => (
+                  <ServiceItem
+                    key={i}
+                    icon={item.icon}
+                    label={item.label}
+                    href={item.href}
+                  />
+                ))}
 
-            <Link
-              href="/withdraw"
-              className="flex flex-col items-center p-2 rounded-lg hover:bg-white/10 transition-colors"
-            >
-              <div className="bg-white/20 p-3 rounded-full mb-1">
-                <Image src="/member2.png" width={24} height={24} alt="" />
-              </div>
-              <span className="text-xs font-semibold">উত্তোলন</span>
-            </Link>
-
-            <Link
-              href="/my-order"
-              className="flex flex-col items-center p-2 rounded-lg hover:bg-white/10 transition-colors"
-            >
-              <div className="bg-white/20 p-3 rounded-full mb-1">
-                <Image src="/member2.png" width={24} height={24} alt="" />
-              </div>
-              <span className="text-xs font-semibold"> আমার পণ্য  </span>
-            </Link>
-
-            <Link
-              href="/record-history"
-              className="flex flex-col items-center p-2 rounded-lg hover:bg-white/10 transition-colors"
-            >
-              <div className="bg-white/20 p-3 rounded-full mb-1">
-                <Image src="/lift3.png" width={24} height={24} alt="" />
-              </div>
-              <span className="text-xs font-semibold">রেকর্ড</span>
-            </Link>
-          </div>
-        </div>
-      </div>
-
-      {/* ---------------- MAIN SECTION ---------------- */}
-      <main className="p-4 space-y-8">
-        {/* Info Cards */}
-        <div className="grid grid-cols-2 text-[#2899ff] *:bg-[#1c1917]/70 *:border-l-4 gap-4">
-          <InfoCard
-            iconSrc="/id1.png"
-            label="বোনাস আয়"
-            value={`৳ ${userData.bonusIncome}`}
-          />
-          <InfoCard
-            iconSrc="/report3.png"
-            label="সমস্ত রিচার্জ"
-            value={`৳ ${userData.totalRecharge}`}
-          />
-          <InfoCard
-            iconSrc="/cash-register4.png"
-            label="প্রত্যাহারযোগ্য"
-            value={`৳ ${userData.withdrawable}`}
-          />
-          <InfoCard
-            iconSrc="/arn.png"
-            label="পণ্যের আয়"
-            value={`৳ ${userData.productIncome}`}
-          />
-        </div>
-
-        {/* Services */}
-        <div
-          className="rounded-xl p-6 bg-cover bg-center relative"
-          style={{ backgroundImage: `url('/services-bg.jpg')` }}
-        >
-          <div className="absolute inset-0 bg-black/60 rounded-xl"></div>
-
-          <div className="relative z-10 space-y-4">
-            <h2 className="text-xl font-bold text-white text-center">
-              আমার সেবা
-            </h2>
-
-            <div className="space-y-3 text-[#2899ff] *:bg-gray-800/70 *:border-l-4">
-              {serviceItems.map((item, i) => (
+                {/* Logout Button - Distinct Style */}
                 <ServiceItem
-                  key={i}
-                  icon={item.icon}
-                  label={item.label}
-                  href={item.href}
+                  icon={<FiLogOut size={20} />}
+                  label="লগ আউট"
+                  onClick={handleLogout}
+                  isDestructive={true}
                 />
-              ))}
-
-              {/* Logout */}
-              <ServiceItem
-                icon={<FiLogOut className="text-red-400" size={24} />}
-                label="লগ আউট"
-                onClick={handleLogout}
-              />
-            </div>
+             </div>
           </div>
-        </div>
-      </main>
+        </main>
+      </div>
+      
+      {/* Animation Style */}
+      <style jsx global>{`
+          @keyframes spin-slow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+          }
+          .animate-spin-slow {
+            animation: spin-slow 8s linear infinite;
+          }
+      `}</style>
     </div>
   );
 }
