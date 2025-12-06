@@ -36,7 +36,7 @@ const FinanceHome = () => {
     const menuItems = [
         { imgSrc: "/withdraw2.png", label: "উত্তোলন", href: "/withdraw" },
         { imgSrc: "/equipment3.png", label: "দৈনিক চেকিং", href: "/daily-checkin" },
-        { imgSrc: "/checkin4.png", label: "আমাদের সম্পর্কে", href: "/our-about" },
+        // { imgSrc: "/checkin4.png", label: "আমাদের সম্পর্কে", href: "/our-about" },
         { imgSrc: "/help5.png", label: "গ্রাহক সেবা", href: "/support" },
     ];
 
@@ -93,7 +93,7 @@ const FinanceHome = () => {
 
                 {/* --- Navigation Menu --- */}
                 <div className="px-3  py-4 rounded-xl bg-[#12141e]/80 backdrop-blur-sm border border-white/10 shadow-lg">
-                    <nav className="flex items-center justify-between gap-4">
+                    <nav className="flex items-center justify-evenly gap-4">
                         {menuItems.map((item, index) => (
                             <NavItem 
                                 key={index} 
