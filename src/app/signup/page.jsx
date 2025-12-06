@@ -115,7 +115,7 @@ export default function SignUpPage() {
           {/* Logo and Title */}
           <div className="text-center relative z-10">
             <img src={amdimage.src} alt="AMD" className="w-52 mx-auto drop-shadow-lg" />
-            <h1 className="text-4xl font-bold text-white mt-4">সাইন আপ</h1>
+            <h1 className="text-4xl font-bold text-white mt-4">নিবন্ধন করুন</h1>
             <p className="text-green-300 text-sm mt-1">আপনার অ্যাকাউন্ট তৈরি করুন</p>
           </div>
 

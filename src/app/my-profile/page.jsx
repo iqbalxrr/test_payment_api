@@ -15,8 +15,6 @@ import {
   FiSend,
   FiLogOut,
   FiDollarSign,
-  FiCopy,
-  FiSettings,
   FiActivity,
   FiBox
 } from "react-icons/fi";
@@ -98,13 +96,6 @@ export default function MyProfile() {
     window.location.href = "/signin";
   };
 
-  /* ---------- Copy Refer Code ---------- */
-  const copyReferId = () => {
-    navigator.clipboard.writeText(user?.referCode || "");
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1000);
-    Toast.fire({ icon: "success", title: "আইডি কপি হয়েছে!" });
-  };
 
   const walletData = {
     mainWallet: user?.balance || 0,
@@ -193,7 +184,7 @@ export default function MyProfile() {
                     {[
                         { l: "ব্যাংক যোগ", i: "/depojit1.png", h: "/add-bank" },
                         { l: "উত্তোলন", i: "/member2.png", h: "/withdraw" },
-                        { l: "পণ্য", i: "/lift3.png", h: "/my-order" }, // Changed icon concept
+                        { l: "অর্ডার", i: "/lift3.png", h: "/my-order" }, // Changed icon concept
                         { l: "রেকর্ড", i: "/report3.png", h: "/record-history" } // Changed icon concept
                     ].map((item, idx) => (
                         <Link key={idx} href={item.h} className="group flex flex-col items-center gap-2">

@@ -90,7 +90,7 @@ export default function LoginPage() {
           {/* TITLE */}
           <div className="text-center relative z-10">
             <img src={amdimage.src} alt="AMD" className="w-52 mx-auto drop-shadow-lg" />
-            <h1 className="text-4xl font-bold text-white mt-4">সাইন ইন</h1>
+            <h1 className="text-4xl font-bold text-white mt-4">প্রবেশ করুন</h1>
             <p className="text-green-300 text-sm mt-1">আপনার অ্যাকাউন্টে লগইন করুন</p>
           </div>
 
