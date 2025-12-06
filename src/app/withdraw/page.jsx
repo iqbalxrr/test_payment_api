@@ -35,6 +35,8 @@ export default function Withdraw() {
 
     if (!amt) return Toast.fire({ icon: "error", title: "পরিমান লিখুন!" });
     if (!isCardSet) return Toast.fire({ icon: "error", title: "আগে ব্যাংক কার্ড যুক্ত করুন!" });
+    
+    if(amt > user?.balance)  return Toast.fire({ icon: "error", title: `পর্যাপ্ত ব্যালেন্স নেই` });
 
     if (amt < min)
       return Toast.fire({ icon: "error", title: `সর্বনিম্ন ${min} টাকা` });
@@ -42,9 +44,6 @@ export default function Withdraw() {
     if (amt > max)
       return Toast.fire({ icon: "error", title: `সর্বোচ্চ ${max} টাকা` });
 
-    const withdrawAmount = amt;
-    const method = bankName;
-    const account = bankNumber;
 
     try {
         const res = await fetch("/api/withdraw", {
