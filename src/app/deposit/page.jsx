@@ -1,11 +1,16 @@
+export const dynamic = "force-dynamic";
+
 import DepositClient from "@/components/DepositClient";
 import { Suspense } from "react";
 
-
-export default function DepositPage() {
+function DepositWrapper() {
   return (
-    <Suspense>
-      <DepositClient/>
+    <Suspense fallback={<div>Loading...</div>}>
+      <DepositClient />
     </Suspense>
   );
+}
+
+export default function DepositPage() {
+  return <DepositWrapper />;
 }
