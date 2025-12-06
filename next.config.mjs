@@ -1,5 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  output: 'standalone', // <--- এই লাইন যোগ করুন
   images: {
     remotePatterns: [
       {
