@@ -1,0 +1,114 @@
+import { NextResponse } from "next/server";
+import getDB from "@/lib/mongodb";
+import { hashPassword, signToken } from "@/lib/auth";
+
+export async function POST(req) {
+  try {
+    const body = await req.json();
+    const { mobile, password, referCode } = body;
+
+    if (!mobile || !password) {
+      return NextResponse.json(
+        { error: "Mobile & password required" },
+        { status: 400 }
+      );
+    }
+
+    const { db } = await getDB();
+    const users = db.collection("users");
+
+    // Check if already registered
+    const exists = await users.findOne({ mobile });
+    if (exists) {
+      return NextResponse.json(
+        { error: "মোবাইল নম্বর ইতিমধ্যে নিবন্ধিত" },
+        { status: 409 }
+      );
+    }
+
+    // Hash password
+    const hashed = await hashPassword(password);
+
+    // ---------------------------
+    //    FIXED REFERRAL LOGIC
+    // ---------------------------
+    let referBy = null;
+    let referBy2 = null;
+    let referBy3 = null;
+
+    if (referCode) {
+      const level1 = await users.findOne({ referCode });
+
+      // wrong refer code
+      if (!level1) {
+        // ❌ Wrong referral code
+        return NextResponse.json(
+          { error: "রেফার কোড সঠিক নয়" },
+          { status: 400 }
+        );
+      }
+
+      if (level1) {
+        referBy = level1._id; // Level 1
+
+        if (level1.referBy) {
+          referBy2 = level1.referBy; // Level 2
+
+          const level2 = await users.findOne({ _id: level1.referBy });
+          if (level2 && level2.referBy) {
+            referBy3 = level2.referBy; // Level 3
+          }
+        }
+      }
+    }
+
+    // Generate new refer code
+    const newReferCode = "AMD" + Math.floor(Math.random() * 1000000);
+
+    // Create new user
+    const newUser = {
+      mobile,
+      password: hashed,
+      referCode: newReferCode,
+      referBy,
+      referBy2,
+      referBy3,
+      balance: 0,
+      depositCount: 0,
+      depositTotal: 0,
+      earningsTotal: 0,
+      level1Income: 0,
+      level2Income: 0,
+      level3Income: 0,
+      tasksCompleted: [],
+      createdAt: new Date(),
+    };
+
+    const result = await users.insertOne(newUser);
+
+    // JWT token
+    const token = signToken({
+      userId: result.insertedId.toString(),
+      mobile,
+    });
+
+    // Set cookie
+    const secure = process.env.NODE_ENV === "production";
+    const res = NextResponse.json({ ok: true });
+
+    res.cookies.set("token", token, {
+      httpOnly: true,
+      secure,
+      path: "/",
+      maxAge: 60 * 60 * 24 * 7,
+      sameSite: "lax",
+    });
+
+    return res;
+  } catch (err) {
+    return NextResponse.json(
+      { error: "Server Error", details: err.message },
+      { status: 500 }
+    );
+  }
+}

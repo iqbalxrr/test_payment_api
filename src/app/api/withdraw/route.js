@@ -1,0 +1,64 @@
+import { NextResponse } from "next/server";
+import getDB from "@/lib/mongodb";
+import { verifyToken } from "@/lib/auth";
+import { ObjectId } from "mongodb";
+
+export async function POST(req) {
+  try {
+  
+    const token = req.cookies.get("token")?.value;
+    if (!token)
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+    const decoded = verifyToken(token);
+    if (!decoded)
+      return NextResponse.json({ error: "Invalid token" }, { status: 401 });
+
+    const payload = verifyToken(token);
+    if (!payload) {
+      return NextResponse.json({ error: "Invalid Token" }, { status: 401 });
+    }
+
+    const { amount, method, account } = await req.json();
+
+    if (!amount || !method || !account) {
+      return NextResponse.json({ error: "সব তথ্য দিতে হবে" }, { status: 400 });
+    }
+
+    if (amount < 150 || amount > 20000) {
+      return NextResponse.json({ error: "Amount must be 150–20000" }, { status: 400 });
+    }
+
+    const { db } = await getDB();
+    const users = db.collection("users");
+
+    const user = await users.findOne({ _id: new ObjectId(payload.userId) });
+    if (!user) {
+      return NextResponse.json({ error: "User not found" }, { status: 404 });
+    }
+
+    const fee = Math.ceil(amount * 0.1);
+    const finalAmount = amount - fee;
+
+    await users.updateOne(
+      { _id: user._id },
+      { $inc: { balance: -amount } }
+    );
+
+    await db.collection("withdraws").insertOne({
+      userId: user._id,
+      amount,
+      fee,
+      finalAmount,
+      method,
+      account,
+      status: "pending",
+      createdAt: new Date()
+    });
+
+    return NextResponse.json({ ok: true });
+
+  } catch (err) {
+    return NextResponse.json({ error: err.message }, { status: 500 });
+  }
+}
