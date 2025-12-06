@@ -1,3 +1,4 @@
+// lib/referral.js
 import getDB from "./mongodb";
 import { ObjectId } from "mongodb";
 
@@ -10,8 +11,8 @@ export const REFERRAL_LEVELS = [
 export async function distributeReferral(userId, amount) {
   const { db } = await getDB();
   const users = db.collection("users");
+  const history = db.collection("referralHistory");
 
-  // depositor
   let currentUser = await users.findOne({ _id: new ObjectId(userId) });
   let level = 1;
 
@@ -22,7 +23,7 @@ export async function distributeReferral(userId, amount) {
     const reward = Math.floor(amount * REFERRAL_LEVELS[level - 1].percent);
     const levelField = `level${level}Income`;
 
-    // Increment referrer balance and level income
+    // Increase balance
     await users.updateOne(
       { _id: referrer._id },
       {
@@ -33,7 +34,17 @@ export async function distributeReferral(userId, amount) {
       }
     );
 
-    // Continue to next level
+    // SAVE LEVEL HISTORY
+    await history.insertOne({
+      referrerId: referrer._id,
+      depositorId: currentUser._id,
+      mobile:currentUser.mobile,
+      level,
+      depositAmount: amount,
+      commissionEarned: reward,
+      createdAt: new Date()
+    });
+
     currentUser = referrer;
     level++;
   }

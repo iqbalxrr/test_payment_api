@@ -70,7 +70,7 @@ const InfoCard = ({ label, value, iconSrc }) => (
 
 export default function MyProfile() {
   const { user, logout, loading } = useAuth();
-  const [copied, setCopied] = useState(false);
+
 
   /* ---------- Auto Redirect ---------- */
   useEffect(() => {
@@ -117,8 +117,8 @@ export default function MyProfile() {
     },
     {
       icon: <FiCreditCard size={20} />,
-      label: "ব্যাংক কার্ড",
-      href: "/bank-card",
+      label: "ব্যাংক যোগ",
+      href: "/add-bank",
     },
     {
       icon: <FiShare2 size={20} />,
@@ -148,8 +148,8 @@ export default function MyProfile() {
 
       <div className="max-w-lg mx-auto bg-color  z-10">
         {/* ---------------- HEADER ---------------- */}
-        <header className="sticky top-0 z-50 py-3 bg-[#080a14]/80 backdrop-blur-xl border-b border-white/10 shadow-lg text-center">
-            <h1 className="text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500 tracking-wider">
+        <header className="sticky top-0 z-50 py-4 bg-[#080a14]/80 backdrop-blur-xl border-b border-white/10 shadow-lg text-center">
+            <h1 className="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500 tracking-wider">
                প্রোফাইল
             </h1>
         </header>
@@ -184,14 +184,14 @@ export default function MyProfile() {
                     {[
                         { l: "ব্যাংক যোগ", i: "/depojit1.png", h: "/add-bank" },
                         { l: "উত্তোলন", i: "/member2.png", h: "/withdraw" },
-                        { l: "অর্ডার", i: "/lift3.png", h: "/my-order" }, // Changed icon concept
+                        { l: "আমার অর্ডার", i: "/lift3.png", h: "/my-order" }, // Changed icon concept
                         { l: "রেকর্ড", i: "/report3.png", h: "/record-history" } // Changed icon concept
                     ].map((item, idx) => (
                         <Link key={idx} href={item.h} className="group flex flex-col items-center gap-2">
                             <div className="w-12 h-12 rounded-2xl bg-[#1e2130] flex items-center justify-center border border-white/5 group-hover:border-cyan-500/50 group-hover:bg-[#252a3d] transition-all duration-300 shadow-lg">
                                 <Image src={item.i} width={24} height={24} alt="" className="group-hover:scale-110 transition-transform" />
                             </div>
-                            <span className="text-[10px] text-gray-400 font-bold group-hover:text-cyan-400 transition-colors">{item.l}</span>
+                            <span className="text-[13px] text-gray-400 font-bold group-hover:text-cyan-400 transition-colors">{item.l}</span>
                         </Link>
                     ))}
                 </div>
@@ -221,7 +221,7 @@ export default function MyProfile() {
             <InfoCard
               iconSrc="/arn.png"
               label="পণ্যের আয়"
-              value={`৳ ${userData.productIncome}`}
+              value={`৳ ${user?.earnedIncome}`}
             />
           </div>
 

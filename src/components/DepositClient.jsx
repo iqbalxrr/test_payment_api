@@ -105,8 +105,8 @@ export default function DepositClient() {
     <div className="max-w-lg mx-auto pb-20">
       {/* HEADER */}
       <header className="bg-[#00734A] text-center py-16 space-y-8">
-        <p className="text-sm text-green-100">অর্ডার আইডি: {packageId}</p>
-        <p className="text-4xl font-bold mt-2">৳ {amount || "00"}.00</p>
+        <p className="text-sm text-white font-semibold">অর্ডার আইডি: {packageId}</p>
+        <p className="text-4xl text-white font-bold mt-2"> ৳ {amount || "00"}.00</p>
       </header>
 
       {/* MAIN BODY */}
@@ -234,7 +234,7 @@ export default function DepositClient() {
         </div>
 
         {/* Footer Note */}
-        <div className="rounded-2xl px-2 text-[#9D9DA8] text-sm space-y-3">
+        <div className="rounded-2xl px-2 text-gray-500 text-sm space-y-3">
           <p>
             ১. বিকাশ বা নগদ আইকনে ক্লিক করুন অ্যাকাউন্টটি পেতে। অনুগ্রহ করে সঠিক
             অর্ডার অ্যামাউন্টটি নির্বাচিত অ্যাকাউন্টে পরিশোধ করুন।
