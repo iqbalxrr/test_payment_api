@@ -1,12 +1,14 @@
 
+
+"use client";
 import React from 'react';
 
-const page = () => {
+const UserPage = () => {
     return (
         <div>
-            <h1>user</h1>
+            <h1>user dashboard</h1>
         </div>
     );
 };
 
-export default page;
+export default UserPage;
