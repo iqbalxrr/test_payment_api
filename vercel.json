@@ -1,9 +1,8 @@
-
 {
   "crons": [
     {
       "path": "/api/cron/daily-income",
-      "schedule": "*/5 * * * *"
+      "schedule": "0 0 * * *"
     }
   ]
 }
