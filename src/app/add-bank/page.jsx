@@ -21,6 +21,12 @@ const Toast = Swal.mixin({
 
 export default function BindCard() {
   const { user, refreshUser } = useAuth();
+
+
+  if (!user) {
+    window.location.href = "/signin";
+    return;
+  }
   
   // Check if card is already bound
   const binded = user?.bindCard?.number ? true : false;

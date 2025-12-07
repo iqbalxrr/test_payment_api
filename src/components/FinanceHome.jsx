@@ -34,7 +34,7 @@ const FinanceHome = () => {
     const investmentCount = user?.depositTotal || 0;
 
     const menuItems = [
-        { imgSrc: "/withdraw2.png", label: "উত্তোলন", href: "/withdraw" },
+        { imgSrc: "/withdraw2.png", label: "প্রত্যাহার", href: "/withdraw" },
         { imgSrc: "/equipment3.png", label: "দৈনিক চেকিং", href: "/daily-checkin" },
         // { imgSrc: "/checkin4.png", label: "আমাদের সম্পর্কে", href: "/our-about" },
         { imgSrc: "/help5.png", label: "গ্রাহক সেবা", href: "/support" },

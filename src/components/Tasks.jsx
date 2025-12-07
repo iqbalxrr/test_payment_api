@@ -1,9 +1,9 @@
 "use client";
 import { useState, useEffect } from 'react';
-import { FaTrophy, FaCheckCircle, FaChevronRight } from 'react-icons/fa'; // নতুন আইকন যোগ করা হলো
-import { useAuth } from '@/hooks/useAuth';
+import { FaTrophy, FaCheckCircle, FaChevronRight } from 'react-icons/fa'; // আইকন
+import { useAuth } from '@/hooks/useAuth'; // ধরে নেওয়া হলো useAuth একটি কাস্টম হুক
 
-// 🌟 ডিজাইন এনহ্যান্সমেন্ট: প্রোগ্রেস বারের জন্য Gradient Color Define করা হয়েছে
+// 🌟 ডিজাইন এনহ্যান্সমেন্ট: প্রোগ্রেস বারের জন্য Gradient Color Define করা হয়েছে
 const PROGRESS_GRADIENT = "linear-gradient(to right, #2899ff, #00c6ff)";
 const COMPLETED_GRADIENT = "linear-gradient(to right, #10b981, #34d399)"; 
 
@@ -19,7 +19,7 @@ const tasksData = [
 ];
 
 /**
- * 🏆 TaskCard Component
+ * 🏆 TaskCard Component (LEVEL-UP / MODERN BADGE STYLE)
  * সিঙ্গেল টাস্ক বা মাইলস্টোন ডিসপ্লে করার জন্য কার্ড
  */
 const TaskCard = ({ target, reward, currentProgress, completed }) => {
@@ -30,75 +30,87 @@ const TaskCard = ({ target, reward, currentProgress, completed }) => {
     // progress এর শতাংশ গণনা করা
     const progressPercentage = (safeProgress / target) * 100;
 
-    // 🌟 ডিজাইন এনহ্যান্সমেন্ট: কার্ডের স্টাইল
-    const cardBaseClasses = "rounded-xl p-6 text-white transition-all duration-300 ease-in-out border border-transparent";
-    const completedClasses = "bg-green-900/40 border-green-600 shadow-xl shadow-green-900/30";
-    const pendingClasses = "bg-slate-800/80 backdrop-blur-sm shadow-2xl shadow-slate-900/60 hover:bg-slate-700/80";
+    // 🌟 ইউনিক ডিজাইন এনহ্যান্সমেন্ট: Modern Card Styles
+    const cardBorder = completed 
+        ? "border-green-600/50 shadow-green-900/30" 
+        : "border-blue-600/50 shadow-blue-900/30";
+        
+    const innerBg = completed 
+        ? "bg-green-900/30" 
+        : "bg-[#10121b] hover:bg-[#151724]";
 
-    // 🌟 ডিজাইন এনহ্যান্সমেন্ট: Progress bar এবং Icon-এর রং নির্ধারণ
-    const progressBarColor = completed ? COMPLETED_GRADIENT : PROGRESS_GRADIENT;
-    const trophyColor = completed ? "text-green-400" : "text-[#00c6ff]";
-    const rewardTextColor = completed ? "text-green-300" : "text-[#00c6ff]";
+    const progressRingColor = completed ? "border-green-500" : "border-blue-500";
+    const statusText = completed ? "text-green-400" : "text-blue-400";
 
     return (
-        <div className={`${cardBaseClasses} ${completed ? completedClasses : pendingClasses}`}>
+        // Outer Card Wrapper
+        <div className={`relative p-5 rounded-xl border-2 ${cardBorder} transition-all duration-300 ${innerBg} shadow-2xl overflow-hidden`}>
+            
+            {/* Background Decorations */}
+            <div className={`absolute inset-0 opacity-10 blur-xl ${completed ? 'bg-green-500' : 'bg-blue-500'}`}></div>
 
-            {/* 🎯 টাস্ক বর্ণনা এবং স্ট্যাটাস */}
-            <div className="flex justify-between items-start mb-5">
-                <p className="text-lg font-semibold text-gray-200 leading-snug pr-4">
-                    {target} জন সরাসরি অধস্তনকে বিনিয়োগের জন্য আমন্ত্রণ জানান
-                </p>
-
-                {completed ? (
-                    <FaCheckCircle size={30} className="text-green-500 flex-shrink-0" />
-                ) : (
-                     <div className="p-1 bg-slate-700 rounded-full flex items-center justify-center border border-slate-600 flex-shrink-0">
-                         <FaChevronRight size={18} className="text-gray-400" />
-                     </div>
-                )}
-            </div>
-
-            {/* 🏆 পুরস্কারের বিবরণ */}
-            <div className="flex justify-between items-center py-2 border-t border-b border-slate-700/50 my-4">
-                <div className='flex items-center space-x-3'>
-                    <FaTrophy 
-                        size={36} 
-                        className={`${trophyColor} transition-transform duration-300 ${completed ? "scale-110" : "animate-pulse"}`} 
-                    />
-                    <div className="text-left">
-                        <p className="text-sm text-gray-400">মিশনের পুরস্কার</p>
-                        <p className={`text-2xl font-extrabold ${rewardTextColor}`}>
-                            ৳{reward.toLocaleString('en-IN')}
-                        </p>
-                    </div>
-                </div>
+            <div className="relative z-10 space-y-4">
                 
-                {completed && (
-                    <div className="text-right">
-                         <p className="text-green-400 text-sm font-bold bg-green-900/50 px-3 py-1 rounded-full border border-green-700/50">
-                            সংগৃহীত
-                         </p>
-                    </div>
-                )}
-            </div>
+                {/* 1. টাস্কের টাইটেল এবং প্রোগ্রেস রিং */}
+                <div className="flex justify-between items-center pb-3 border-b border-white/10">
+                    
+                    {/* টাস্ক বর্ণনা */}
+                    <p className="text-lg font-extrabold text-gray-100 pr-4">
+                        {target} জন সরাসরি ডিপোজিট সদস্য
+                    </p>
 
-            {/* প্রোগ্রেস বার এবং সংখ্যা */}
-            <div>
-                {/* 🌟 ডিজাইন এনহ্যান্সমেন্ট: প্রোগ্রেস বারের উচ্চতা ও ডিজাইন */}
-                <div className="overflow-hidden h-3.5 rounded-full bg-slate-700 shadow-inner shadow-black/20">
-                    <div 
-                        style={{ width: `${progressPercentage}%`, background: progressBarColor }} 
-                        className={`h-full rounded-full transition-all duration-700 ease-out`}
-                    ></div>
+                    {/* প্রোগ্রেস রিং (Circular Progress) */}
+                    <div className={`relative w-14 h-14  flex items-center justify-center rounded-full border-2 ${progressRingColor}`}
+                         style={{
+                             background: `conic-gradient(${completed ? '#10b981' : '#2899ff'} ${progressPercentage}%, #0e111a ${progressPercentage}%)`
+                         }}
+                    >
+                        <div className="absolute w-12 h-12 bg-[#10121b] rounded-full flex items-center justify-center">
+                            {/* প্রোগ্রেস পার্সেন্টেজকে উজ্জ্বল করা হলো */}
+                            <span className="text-xs font-extrabold text-green-400"> 
+                                {Math.floor(progressPercentage)}%
+                            </span>
+                        </div>
+                    </div>
                 </div>
 
-                <div className="flex justify-between items-center mt-2">
-                    <p className="text-sm font-semibold text-gray-400">প্রগতি</p>
-                    {/* ❗ এখানে safeProgress ব্যবহার করা হচ্ছে */}
-                    <p className="font-mono text-sm font-bold text-gray-300">
-                        {safeProgress} / {target}
+                {/* 2. পুরস্কারের বিবরণ (Emphasized Section) */}
+                <div className="flex justify-between items-center bg-[#080a14] rounded-lg p-3 border border-white/10 shadow-inner shadow-black/30">
+                    <div className='flex items-center space-x-3'>
+                        <FaTrophy 
+                            size={32} 
+                            className={`${completed ? 'text-yellow-400' : 'text-purple-400'} transition-transform duration-300 ${completed ? "scale-110" : ""}`} 
+                        />
+                        <div className="text-left">
+                            <p className="text-xs text-gray-500 uppercase font-bold">মিশনের পুরস্কার</p>
+                            <p className={`text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r ${completed ? "from-green-300 to-lime-500" : "from-purple-300 to-pink-500"}`}>
+                                ৳{reward.toLocaleString('en-IN')}
+                            </p>
+                        </div>
+                    </div>
+                    
+                    {/* টাস্ক স্ট্যাটাস ব্যাজ */}
+                    <div className={`px-3 py-1 rounded-full text-xs font-bold ${completed ? 'bg-green-600/50 text-white' : 'bg-blue-600/50 text-white'}`}>
+                        {completed ? (
+                            <span className='flex items-center gap-1'>
+                                <FaCheckCircle size={14} /> সম্পন্ন
+                            </span>
+                        ) : (
+                            <span className='flex items-center gap-1'>
+                                <FaChevronRight size={14} /> শুরু করুন
+                            </span>
+                        )}
+                    </div>
+                </div>
+
+                {/* 3. প্রোগ্রেস সংখ্যা */}
+                <div className="flex justify-between items-center pt-2">
+                    <p className="text-sm font-semibold text-gray-500 uppercase">প্রয়োজনীয় প্রগতি</p>
+                    <p className={`font-mono text-base font-bold ${statusText}`}>
+                        {safeProgress} / {target} সদস্য
                     </p>
                 </div>
+
             </div>
         </div>
     );
@@ -111,7 +123,9 @@ const TaskCard = ({ target, reward, currentProgress, completed }) => {
  */
 const TaskSection = () => {
     const [isLoading, setIsLoading] = useState(true);
-    const { user } = useAuth(); // Assume useAuth provides user data
+    // Warning: Assuming useAuth is defined elsewhere and provides user data. 
+    // If not, you must provide a mock or import the actual hook.
+    const { user } = useAuth(); 
 
     useEffect(() => {
         // সিমুলেটেড ডেটা লোডিং

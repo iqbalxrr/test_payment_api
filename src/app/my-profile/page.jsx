@@ -123,7 +123,7 @@ export default function MyProfile() {
     {
       icon: <FiShare2 size={20} />,
       label: "শেয়ার করুন",
-      href: "/share",
+      href: "/team",
     },
     {
       icon: <FiInfo size={20} />,
@@ -132,21 +132,26 @@ export default function MyProfile() {
     },
     {
       icon: <FiMessageSquare size={20} />,
-      label: "TEL সাহায্য",
+      label: "কাস্টমার সাপোর্ট",
       href: "/help",
     },
     {
       icon: <FiSend size={20} />,
-      label: "TEL চ্যানেল",
+      label: "অফিসিয়াল চ্যানেল",
       href: "/channel",
+    },
+    {
+      icon: <FiInfo size={20} />,
+      label: "প্রশ্ন",
+      href: "/faq",
     },
   ];
 
   return (
-    <div className="min-h-screen  pb-24 font-sans relative overflow-x-hidden text-white">
+    <div className="  font-sans relative overflow-x-hidden text-white">
      
 
-      <div className="max-w-lg mx-auto bg-color  z-10">
+      <div className="max-w-lg mx-auto bg-color min-h-screen pb-20  z-10">
         {/* ---------------- HEADER ---------------- */}
         <header className="sticky top-0 z-50 py-4 bg-[#080a14]/80 backdrop-blur-xl border-b border-white/10 shadow-lg text-center">
             <h1 className="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500 tracking-wider">
@@ -183,7 +188,7 @@ export default function MyProfile() {
                 <div className="grid grid-cols-4 gap-2 pt-4 border-t border-white/5">
                     {[
                         { l: "ব্যাংক যোগ", i: "/depojit1.png", h: "/add-bank" },
-                        { l: "উত্তোলন", i: "/member2.png", h: "/withdraw" },
+                        { l: "প্রত্যাহার", i: "/member2.png", h: "/withdraw" },
                         { l: "আমার অর্ডার", i: "/lift3.png", h: "/my-order" }, // Changed icon concept
                         { l: "রেকর্ড", i: "/report3.png", h: "/record-history" } // Changed icon concept
                     ].map((item, idx) => (
