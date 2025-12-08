@@ -110,7 +110,7 @@ export default function DepositClient() {
       </header>
 
       {/* MAIN BODY */}
-      <main className="p-4 space-y-6 bg-[#F3F3F3] text-black -mt-5 rounded-t-3xl">
+      <main className=" p-2 space-y-6 bg-[#F3F3F3] text-black -mt-5 rounded-t-3xl">
         <div className="rounded-2xl p-6 space-y-2 mb-0">
           {/* Payment Channel Header */}
           <div className="flex justify-between items-center">
@@ -124,7 +124,7 @@ export default function DepositClient() {
           </div>
 
           {/* Payment Method */}
-          <div className="flex p-1 rounded-xl ">
+          <div className="flex  rounded-xl ">
             {Object.keys(paymentInfo).map((key) => (
               <button
                 key={key}
@@ -158,7 +158,7 @@ export default function DepositClient() {
           </div>
 
           {/* Step 1 */}
-          <div className="space-y-6 p-4 rounded-2xl bg-white">
+          <div className="space-y-6 px-4 py-6 rounded-2xl bg-white">
             <div className="space-y-3">
               <div className="flex items-center gap-2">
                 <span className="bg-green-100 border border-green-800 text-green-800 w-6 h-6 rounded-full flex items-center justify-center font-bold">
@@ -169,7 +169,7 @@ export default function DepositClient() {
                 </h2>
               </div>
 
-              <div className="px-7 space-y-3">
+              <div className="px-0 space-y-3">
                 <div className="p-3 border border-gray-200 rounded-lg flex justify-between items-center">
                   <div className="flex gap-3 items-center">
                     <img src="/11.png" alt="" className="w-10" />
@@ -220,9 +220,9 @@ export default function DepositClient() {
 
               <button
                 type="submit"
-                disabled={trxId.length === 0}
+                disabled={trxId?.length === 0 || !packageId && !amount}
                 className={`w-full text-white font-bold py-4 rounded-lg transition-colors ${
-                  trxId.length === 0
+                  trxId?.length === 0 || !packageId && !amount
                     ? "bg-[#DEDEDE] cursor-not-allowed"
                     : "bg-[#016647]"
                 }`}
@@ -234,7 +234,7 @@ export default function DepositClient() {
         </div>
 
         {/* Footer Note */}
-        <div className="rounded-2xl px-2 text-gray-500 text-sm space-y-3">
+        <div className="rounded-2xl px-4 text-gray-500 text-sm space-y-3">
           <p>
             ১. বিকাশ বা নগদ আইকনে ক্লিক করুন অ্যাকাউন্টটি পেতে। অনুগ্রহ করে সঠিক
             অর্ডার অ্যামাউন্টটি নির্বাচিত অ্যাকাউন্টে পরিশোধ করুন।

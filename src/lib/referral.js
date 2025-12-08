@@ -3,8 +3,8 @@ import getDB from "./mongodb";
 import { ObjectId } from "mongodb";
 
 export const REFERRAL_LEVELS = [
-  { level: 1, percent: 0.25 },
-  { level: 2, percent: 0.01 },
+  { level: 1, percent: 0.20 },
+  { level: 2, percent: 0.02 },
   { level: 3, percent: 0.01 },
 ];
 

@@ -79,11 +79,11 @@ const TaskCard = ({ target, reward, currentProgress, completed }) => {
                     <div className='flex items-center space-x-3'>
                         <FaTrophy 
                             size={32} 
-                            className={`${completed ? 'text-yellow-400' : 'text-purple-400'} transition-transform duration-300 ${completed ? "scale-110" : ""}`} 
+                            className={`${completed ? 'text-green-400' : 'text-amber-400'} transition-transform duration-300 ${completed ? "scale-110" : ""}`} 
                         />
                         <div className="text-left">
                             <p className="text-xs text-gray-500 uppercase font-bold">মিশনের পুরস্কার</p>
-                            <p className={`text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r ${completed ? "from-green-300 to-lime-500" : "from-purple-300 to-pink-500"}`}>
+                            <p className={`text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r ${completed ? "from-green-300 to-lime-500" : "from-yellow-300 to-amber-400"}`}>
                                 ৳{reward.toLocaleString('en-IN')}
                             </p>
                         </div>

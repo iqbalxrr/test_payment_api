@@ -53,7 +53,7 @@ export default function MyPurchases() {
       <div className="max-w-lg mx-auto bg-color min-h-screen pb-24 relative z-10">
         {/* HEADER */}
         <header className="sticky top-0 z-50 py-4 bg-[#080a14]/80 backdrop-blur-xl border-b border-white/10 shadow-lg text-center">
-            <h1 className="text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-cyan-500 tracking-wider">
+            <h1 className="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 to-amber-400 tracking-wider">
                আমার প্যাকেজসমূহ
             </h1>
         </header>

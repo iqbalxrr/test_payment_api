@@ -20,19 +20,16 @@ export async function GET(req) {
     const users = db.collection("users");
     const history = db.collection("referralHistory");
 
-    // --- নতুন: আজকের দিনের শুরু (GMT+6 অনুযায়ী মধ্যরাত) ---
+
     const now = new Date();
-    // UTC 00:00:00 সেট করুন, যা GMT+6 এ সকাল ৬টা বোঝায়।
-    // যেহেতু আপনি বাংলাদেশে আছেন, আমরা এটি ধরে নিলাম।
+
     const startOfToday = new Date(now.setHours(0, 0, 0, 0));
-    // আপনার সার্ভার যদি ভিন্ন টাইমজোনে থাকে, তবে এই লাইনের পরিবর্তে
-    // সঠিক টাইমজোন ব্যবহার করে দিনের শুরু নির্ধারণ করতে হবে।
-    // সহজ করার জন্য, আপাতত UTC মধ্যরাত ব্যবহার করা হলো।
+  
     
-    // --- userData থেকে শুধুমাত্র রেফার কোড লোড করা হবে। ইনকাম আলাদাভাবে লোড করা হবে। ---
+
     const userData = await users.findOne(
       { _id: userId },
-      { projection: { referCode: 1, dailyIncomeReset: 1 } } // দৈনিক ইনকাম রিসেটের তারিখ লোড করা হলো
+      { projection: { referCode: 1, dailyIncomeReset: 1 } } 
     );
 
     // LEVEL DATA LOAD + MASKED MOBILE
@@ -47,8 +44,7 @@ export async function GET(req) {
     let level2 = await loadLevel({ referBy2: userId });
     let level3 = await loadLevel({ referBy3: userId });
 
-    // --- নতুন: মোট ডিপোজিট কাউন্ট (লেভেল অনুযায়ী) ---
-    // প্রতিটি লেভেলে ডিপোজিট করেছে এমন ইউজারের সংখ্যা
+
     const depositedUsersCount = await history.aggregate([
       { $match: { referrerId: userId } },
       {
@@ -72,7 +68,7 @@ export async function GET(req) {
     // ----------------------------------------------------
 
 
-    // --- নতুন: আজকের ইনকাম গণনা (history collection থেকে) ---
+
     const todayIncomeResults = await history.aggregate([
       { $match: { referrerId: userId, createdAt: { $gte: startOfToday } } },
       {
@@ -109,7 +105,7 @@ export async function GET(req) {
     return NextResponse.json({
       ok: true,
       referCode: userData.referCode,
-      // referLink এর জন্য, ইউজার ডাটাতে থাকা URL ব্যবহার করুন। এখানে শুধু referCode রিটার্ন করা হলো।
+      referLink: `${process.env.NEXT_PUBLIC_APP_URL}/signup?refCode=${userData.referCode}`,
       team: {
         level1, level2, level3
       },

@@ -1,9 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { FaVolumeUp, FaBolt, FaUserPlus, FaAward, FaGift } from "react-icons/fa"; // নতুন আইকন
+import { FaVolumeUp, FaBolt, FaUserPlus, FaAward, FaGift } from "react-icons/fa"; 
 
-// --- ডেটা জেনারেটর ফাংশন (কার্যকারিতা অপরিবর্তিত) ---
+
 
 // Generate BD number
 const generateBDNumber = () => {
@@ -45,7 +45,7 @@ const LiveActivity = () => {
     let maskedNum;
     // For 'new_member', sometimes use a name/ID instead of a number
     if (type === 'new_member' && Math.random() > 0.5) {
-        maskedNum = "ID 131*****310" // স্ক্রিনশটের মতো ID বা নাম
+        maskedNum = "ID 131*****310" 
     } else {
         maskedNum = hideNumber(generateBDNumber());
     }

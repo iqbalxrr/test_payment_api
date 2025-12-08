@@ -28,9 +28,8 @@ export default function CheckInModal({ closeModal }) {
       window.location.href = "/signin";
       return;
     }
-   
 
-    setLoading(true); // loader ON
+    setLoading(true);
     setShowClickAnimation(true);
 
     setTimeout(async () => {
@@ -40,7 +39,7 @@ export default function CheckInModal({ closeModal }) {
       if (data.ok) {
         Toast.fire({
           icon: "success",
-          title: "বোনাস Claim হয়েছে!",
+          title: "চেক-ইন টাস্কটি সম্পূর্ণ হয়েছে!",
         });
 
         closeModal();
@@ -67,14 +66,16 @@ export default function CheckInModal({ closeModal }) {
           className="relative bg-gradient-to-b from-orange-400 to-amber-500 rounded-2xl shadow-2xl p-6 w-full max-w-sm text-center text-white"
           style={{ textShadow: "1px 1px 3px rgba(0,0,0,0.2)" }}
         >
+          {/* Close Button */}
           <button
             onClick={closeModal}
-            className="absolute top-4 right-4 text-white/70 hover:text-white transition-colors"
+            className="absolute top-4 right-4 text-white/70 hover:text-white transition-colors z-[100]"
           >
             <FiX size={30} />
           </button>
 
-          <div className="absolute -top-20 left-1/2 -translate-x-1/2">
+          {/* Top Animation */}
+          <div className="absolute -top-20 left-1/2 -translate-x-1/2 pointer-events-none">
             <DotLottieReact
               src="https://lottie.host/827ae2d7-59db-49c3-ae0c-332f73394d9e/wiH3OZWt14.lottie"
               loop
@@ -83,8 +84,12 @@ export default function CheckInModal({ closeModal }) {
             />
           </div>
 
+          {/* Overlay Click Animation (FIXED: pointer-events none) */}
           {showClickAnimation && (
-            <div className="absolute -top-30 inset-0 flex items-center justify-center rounded-2xl z-[50]">
+            <div
+              className="absolute inset-0 flex items-center justify-center rounded-2xl z-[50]"
+              style={{ pointerEvents: "none" }}
+            >
               <DotLottieReact
                 src="https://lottie.host/efcfd9d4-7175-45b2-a2ca-0742ca55aea9/UH9Kko5wVs.lottie"
                 loop

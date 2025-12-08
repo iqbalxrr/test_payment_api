@@ -6,14 +6,12 @@ import { ObjectId } from "mongodb";
 
 export async function POST(req) {
   try {
-    // ====== CHECK TOKEN ======
     const token = req.cookies.get("token")?.value;
     if (!token) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     const decoded = verifyToken(token);
     if (!decoded) return NextResponse.json({ error: "Invalid token" }, { status: 401 });
 
-    // BODY DATA
     const { name, number, bankName } = await req.json();
     if (!name || !number || !bankName) {
       return NextResponse.json({ error: "All fields required" }, { status: 400 });
@@ -24,12 +22,10 @@ export async function POST(req) {
 
     const userId = new ObjectId(decoded.userId);
 
-    // Check user exists
     const user = await users.findOne({ _id: userId });
     if (!user) return NextResponse.json({ error: "User not found" }, { status: 404 });
 
-
-    // ---------- Save bind card ----------
+    // UPDATE card data
     await users.updateOne(
       { _id: userId },
       {
@@ -44,9 +40,7 @@ export async function POST(req) {
       }
     );
 
-
-    return NextResponse.json({ ok: true, saved: { name, number, bankName } });
-
+    return NextResponse.json({ ok: true });
 
   } catch (err) {
     return NextResponse.json(

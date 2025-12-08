@@ -1,6 +1,5 @@
 "use client";
 
-import DotsLoader from "@/components/Loader";
 import { useState, useEffect } from "react";
 import {
   FiUsers,
@@ -29,9 +28,39 @@ const Toast = Swal.mixin({
 
 const itemsPerPage = 10;
 
+
+const fallbackTeamData = {
+  totalMembers1: 0,
+  totalMembers2: 0,
+  totalMembers3: 0,
+
+  totalTodayIncome: 0,
+  totalLifetimeIncome: 0,
+
+  referralCode: "Loading...",
+  referralLink: "#",
+
+  history: [],
+  income: {
+    today: { level1: 0, level2: 0, level3: 0 },
+    level1Income: 0,
+    level2Income: 0,
+    level3Income: 0,
+  },
+
+  counts: { level1: 0, level2: 0, level3: 0, deposited: { level1: 0, level2: 0, level3: 0 } },
+
+  levels: [
+    { level: 1, members: 0, commission: 25, memberList: [], deposited: 0 },
+    { level: 2, members: 0, commission: 1, memberList: [], deposited: 0 },
+    { level: 3, members: 0, commission: 1, memberList: [], deposited: 0 },
+  ],
+};
+
+
 export default function MyTeam() {
   const [activeTab, setActiveTab] = useState(1);
-  const [teamData, setTeamData] = useState(null);
+  const [teamData, setTeamData] = useState(fallbackTeamData);
   const [listLoading, setListLoading] = useState(true);
 
   const [currentPage, setCurrentPage] = useState({
@@ -70,6 +99,8 @@ export default function MyTeam() {
         }
         const data = await res.json();
 
+         console.log(data);
+
         if (!data.ok) {
           Toast.fire({ icon: "error", title: "ডেটা লোড ব্যর্থ!" });
         } else {
@@ -88,7 +119,7 @@ export default function MyTeam() {
               (data?.income.level3Income || 0),
               
             referralCode: data?.referCode,
-            referralLink: data?.referralLink,
+            referLink: data?.referLink,
             history: data.history,
             income: data.income,
             counts: data.counts,
@@ -132,13 +163,7 @@ export default function MyTeam() {
     loadTeam();
   }, []);
 
-  if (!teamData) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-[#080a14]">
-        <DotsLoader />
-      </div>
-    );
-  }
+
 
   const activeLevelData = teamData.levels.find((l) => l.level === activeTab);
   const totalPages = Math.ceil(
@@ -192,11 +217,11 @@ export default function MyTeam() {
   };
 
   return (
-    <div className="min-h-screen text-white font-sans relative overflow-x-hidden">
-      <div className="max-w-lg mx-auto bg-color pb-30 relative z-10">
+    <div className="min-h-screen text-white font-sans  overflow-x-hidden">
+      <div className="max-w-lg mx-auto bg-color pb-30  z-10">
         {/* HEADER */}
         <header className="sticky top-0 z-50 bg-color backdrop-blur-xl border-b border-white/10 shadow-lg py-4 mb-6">
-          <h1 className="text-center text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-600 drop-shadow-lg">
+          <h1 className="text-center text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 to-amber-400 drop-shadow-lg">
             আমার টিম
           </h1>
         </header>
@@ -326,7 +351,7 @@ export default function MyTeam() {
                   </div>
                   <button
                     onClick={() =>
-                      copyToClipboard(teamData.referralLink, "অনুলিপন ")
+                      copyToClipboard(teamData.referLink, "অনুলিপন ")
                     }
                     className="p-2 bg-gray-800 hover:bg-gray-700 text-white rounded-lg transition-colors"
                   >
@@ -437,18 +462,18 @@ export default function MyTeam() {
               {[
                 {
                   l: "১",
-                  p: "২৫",
-                  d: "সরি রেফারেল (25%)আপনি যদি X-কে বিনিয়োগের জন্য আমন্ত্রণ জানান, তাদের মোট বিনিয়োগের ২৫% কমিশন হিসেবে সরাসরি আপনার অ্যাকাউন্টে যুক্ত হবে।",
+                  p: "২০",
+                  d: "সরি রেফারেল (২০%)আপনি যদি X-কে বিনিয়োগের জন্য আমন্ত্রণ জানান, তাদের মোট বিনিয়োগের ২৫% কমিশন হিসেবে সরাসরি আপনার অ্যাকাউন্টে যুক্ত হবে।",
                 },
                 {
                   l: "২",
-                  p: "১",
-                  d: "মিক রেফারেল (1%)যদি X অন্য কাউকে (Y) আমন্ত্রণ দেন, Y-এর বিনিয়োগের ১% কমিশন আপনার আয়ে যোগ হবে।",
+                  p: "২",
+                  d: "মিক রেফারেল (২%)যদি X অন্য কাউকে (Y) আমন্ত্রণ দেন, Y-এর বিনিয়োগের ১% কমিশন আপনার আয়ে যোগ হবে।",
                 },
                 {
                   l: "৩",
                   p: "১",
-                  d: "তৃতীয় স্তর রেফারেল (1%)যদি Y আরেকজন (Z) কে আমন্ত্রণ দেন, Z-এর বিনিয়োগের ১% আপনার আয় হিসেবে অর্জিত হবে।",
+                  d: "তৃতীয় স্তর রেফারেল (১%)যদি Y আরেকজন (Z) কে আমন্ত্রণ দেন, Z-এর বিনিয়োগের ১% আপনার আয় হিসেবে অর্জিত হবে।",
                 },
               ].map((rule, idx) => (
                 <div key={idx} className="flex gap-4 items-start">

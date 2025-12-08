@@ -62,8 +62,17 @@ export async function POST(req) {
       }
     }
 
+    function generateReferCode() {
+      const chars = "abcdefghijklmnopqrstuvwxyz";
+      let code = "";
+      for (let i = 0; i < 5; i++) {
+        code += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return code;
+    }
+
     // Generate new refer code
-    const newReferCode = "AMD" + Math.floor(Math.random() * 1000000);
+    const newReferCode = generateReferCode();
 
     // Create new user
     const newUser = {
