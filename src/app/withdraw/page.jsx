@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   FiCreditCard,
   FiList,
@@ -27,13 +27,15 @@ const Toast = Swal.mixin({
 });
 
 export default function Withdraw() {
-  const { user, refreshUser } = useAuth();
+  const { user, refreshUser , loading } = useAuth();
   const [amount, setAmount] = useState("");
 
-  if (!user) {
-    window.location.href = "/signin";
-    return;
-  }
+   /* ---------- Auto Redirect ---------- */
+   useEffect(() => {
+     if (!loading && !user) {
+       window.location.href = "/signin";
+     }
+   }, [loading, user]);
 
   const bankName = user?.bindCard?.bankName || "Set করা হয়নি";
   const bankNumber = user?.bindCard?.number || "Set করা হয়নি";
