@@ -1,10 +1,12 @@
+
 "use client";
 
 import { useAuth } from "@/hooks/useAuth";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Swal from "sweetalert2";
 import { FiCreditCard, FiLock, FiCheckCircle, FiAlertTriangle, FiUser, FiHash, FiSend } from "react-icons/fi";
 import Link from "next/link";
+
 
 // SweetAlert2 Toast
 const Toast = Swal.mixin({
@@ -20,13 +22,14 @@ const Toast = Swal.mixin({
 });
 
 export default function BindCard() {
-  const { user, refreshUser } = useAuth();
+  const { user, refreshUser , loading} = useAuth();
 
-
-  if (!user) {
-    window.location.href = "/signin";
-    return;
-  }
+  /* ---------- Auto Redirect ---------- */
+  useEffect(() => {
+    if (!loading && !user) {
+      window.location.href = "/signin";
+    }
+  }, [loading, user]);
   
   // Check if card is already bound
   const binded = user?.bindCard?.number ? true : false;
