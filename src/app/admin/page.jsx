@@ -42,7 +42,7 @@ export default function AdminLoginPage() {
 
   return (
     <div
-      className="min-h-screen max-w-xl mx-auto flex items-center justify-center bg-cover bg-center p-4"
+      className="min-h-screen  flex items-center justify-center bg-cover bg-center p-4"
       style={{
         backgroundImage:
           "url('https://images.unsplash.com/photo-1497250681960-ef046c08a56e?q=80&w=1974&auto=format&fit=crop')",

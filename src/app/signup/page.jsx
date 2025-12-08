@@ -57,6 +57,10 @@ export default function SignUpPage() {
       Toast.fire({ icon: "error", title: "মোবাইল এবং পাসওয়ার্ড প্রয়োজন!" });
       return;
     }
+    if (!referCode) {
+      Toast.fire({ icon: "error", title: " আমন্ত্রণ কোড প্রয়োজন!" });
+      return;
+    }
 
     const mobileRegex = /^01[3-9][0-9]{8}$/;
     if (!mobileRegex.test(mobile)) {
