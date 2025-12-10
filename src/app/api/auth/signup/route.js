@@ -51,6 +51,12 @@ export async function POST(req) {
       if (level1) {
         referBy = level1._id; // Level 1
 
+       
+    await users.updateOne(
+      { _id: level1._id },
+      { $inc: { totalRefers: 1 } }
+    );
+
         if (level1.referBy) {
           referBy2 = level1.referBy; // Level 2
 
@@ -75,10 +81,8 @@ export async function POST(req) {
     const newReferCode = generateReferCode();
 
     // userId generation
-    const userId = "U" + Date.now() + Math.floor(Math.random() * 900 + 10);
-    // output example: U1633036800123
-
-
+    const Id = "U" + Date.now() + Math.floor(Math.random() * 900 + 10);
+    const userId = Id.slice(0, 8);
 
     // Create new user
     const newUser = {
@@ -86,12 +90,14 @@ export async function POST(req) {
       mobile,
       password: hashed,
       referCode: newReferCode,
+      totalRefers: 0,
       referBy,
       referBy2,
       referBy3,
       balance: 100,
       depositCount: 0,
       depositTotal: 0,
+      totalWithdraw: 0,
       earningsTotal: 0,
       level1Income: 0,
       level2Income: 0,

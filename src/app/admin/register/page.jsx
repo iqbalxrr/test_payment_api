@@ -46,13 +46,13 @@ export default function AdminRegisterPage() {
 
   return (
     <div
-      className="min-h-screen max-w-lg mx-auto flex items-center justify-center bg-cover bg-center p-4"
+      className="min-h-screen  flex items-center justify-center bg-cover bg-center p-4"
       style={{
         backgroundImage:
           "url('https://images.unsplash.com/photo-1497250681960-ef046c08a56e?q=80&w=1974&auto=format&fit=crop')",
       }}
     >
-      <div className="w-full max-w-sm bg-black/30 backdrop-blur-md rounded-2xl shadow-lg p-8 space-y-6">
+      <div className="w-full max-w-md mx-auto bg-black/30 backdrop-blur-md rounded-2xl shadow-lg p-8 space-y-6">
         <div className="text-center">
           <h1 className="text-4xl font-bold text-white">Admin Register</h1>
         </div>

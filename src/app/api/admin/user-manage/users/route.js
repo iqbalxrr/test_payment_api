@@ -1,9 +1,15 @@
-
 import { NextResponse } from "next/server";
 import getDB from "@/lib/mongodb";
+import { verifyAdminToken } from "@/lib/auth";
 
-export async function GET() {
+export async function GET(req) {
   try {
+    const token = req.cookies.get("adminToken")?.value;
+    const decoded = verifyAdminToken(token);
+
+    if (!decoded || decoded.role !== "admin") {
+      return NextResponse.json({ error: "Admin only" }, { status: 401 });
+    }
     const { db } = await getDB();
     const usersCollection = db.collection("users");
 
@@ -16,17 +22,22 @@ export async function GET() {
 
     // Calculate total users and total balance (optional, for admin stats)
     const totalUsers = users.length;
-    const totalBalance = users.reduce((sum, user) => sum + (user.balance || 0), 0);
+    const totalBalance = users.reduce(
+      (sum, user) => sum + (user.balance || 0),
+      0
+    );
 
-    return NextResponse.json({ 
-      ok: true, 
+    return NextResponse.json({
+      ok: true,
       users,
       totalUsers,
-      totalBalance
+      totalBalance,
     });
-
   } catch (err) {
     console.error("Error fetching users:", err);
-    return NextResponse.json({ error: "Failed to fetch users data" }, { status: 500 });
+    return NextResponse.json(
+      { error: "Failed to fetch users data" },
+      { status: 500 }
+    );
   }
 }

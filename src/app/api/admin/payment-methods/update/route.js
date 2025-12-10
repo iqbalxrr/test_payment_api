@@ -5,25 +5,12 @@ import { verifyAdminToken } from "@/lib/auth";
 
 export async function POST(req) {
   try {
-    // 1. Token Check
-    const token = req.cookies.get("adminToken")?.value;
+     const token = req.cookies.get("adminToken")?.value;
+    const decoded = verifyAdminToken(token);
 
-    if (!token) {
-      return NextResponse.json(
-        { error: "Unauthorized: No admin token" },
-        { status: 401 }
-      );
+    if (!decoded || decoded.role !== "admin") {
+      return NextResponse.json({ error: "Admin only" }, { status: 401 });
     }
-
-    // 2. Validate Token
-    const admin = verifyAdminToken(token);
-    if (!admin || !admin.isAdmin) {
-      return NextResponse.json(
-        { error: "Invalid admin token" },
-        { status: 403 }
-      );
-    }
-
     // 3. Receive Body
     const { bKash, nagad } = await req.json();
 

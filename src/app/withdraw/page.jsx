@@ -69,13 +69,15 @@ export default function Withdraw() {
         headers: { "Content-Type": "application/json" },
         credentials: "include",
         body: JSON.stringify({
-          amount: withdrawAmount,
-          method,
-          account,
+          amount: amt,
+          method :bankName,
+          account: bankNumber,
         }),
       });
 
       const data = await res.json();
+
+      console.log("Withdraw Response:", data);
 
       if (!res.ok) {
         return Toast.fire({

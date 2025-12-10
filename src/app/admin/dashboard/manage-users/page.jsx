@@ -4,7 +4,6 @@ import { useEffect, useState, useCallback, useMemo } from "react";
 import Swal from "sweetalert2";
 import { 
     FiUsers, 
-    FiRefreshCcw, 
     FiLoader, 
     FiAlertCircle,
     FiEdit, 
@@ -278,10 +277,20 @@ export default function AdminManageUsersPage() {
                               icon={FiTrendingUp} 
                           />
                           <CompactDetailItem 
+                              label="Total Refers" 
+                              value={`${user.totalRefers || 0}`} 
+                              icon={FiUsers} 
+                          />
+                          <CompactDetailItem 
                               label="Referring Income" 
                               value={`${referringTotal.toFixed(2)} ৳`} 
                               icon={FiZap} 
                               highlight={referringTotal > 0} 
+                          />
+                          <CompactDetailItem 
+                              label="Total Withdraw" 
+                              value={`${user.totalWithdraw || 0} ৳`} 
+                              icon={FiCalendar} 
                           />
                           <CompactDetailItem 
                               label="Daily Check-in" 

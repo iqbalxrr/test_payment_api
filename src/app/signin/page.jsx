@@ -162,7 +162,7 @@ export default function LoginPage() {
           <div className="text-center mt-6 relative z-10">
             <p className="text-gray-400 text-sm">অ্যাকাউন্ট নেই?</p>
             <Link href="/signup" className="text-green-400 font-semibold hover:text-green-300">
-              সাইন আপ
+              নিবন্ধন করুন
             </Link>
           </div>
 

@@ -216,11 +216,11 @@ export default function MyProfile() {
                    <p className="text-[12px] text-gray-400 font-bold uppercase ">
                     (আইডি : {user?.userId})
                   </p>
-                  <p className="text-[10px] text-gray-500 font-bold uppercase mt-1">
-                    বিনিয়োগ ওয়ালেট
+                  <p className="text-[14px] text-gray-500 font-bold uppercase mt-1">
+                    মোট উত্তোলন :
                   </p>
-                  <p className="text-lg font-bold text-gray-300">
-                    ৳{walletData.businessWallet.toLocaleString("en-IN")}
+                  <p className="text-xl font-bold text-gray-300">
+                    ৳ {user?.totalWithdraw}
                   </p>
                 </div>
               </div>

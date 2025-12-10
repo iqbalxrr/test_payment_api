@@ -48,7 +48,7 @@ export default function AdminLoginPage() {
           "url('https://images.unsplash.com/photo-1497250681960-ef046c08a56e?q=80&w=1974&auto=format&fit=crop')",
       }}
     >
-      <div className="w-full max-w-sm bg-black/30 backdrop-blur-md rounded-2xl shadow-lg p-8 space-y-8">
+      <div className="w-full max-w-md mx-auto bg-black/30 backdrop-blur-md rounded-2xl shadow-lg p-8 space-y-8">
 
         <div className="text-center">
           <h1 className="text-4xl font-bold text-white">Admin Login</h1>

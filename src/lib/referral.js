@@ -20,6 +20,7 @@ export async function distributeReferral(userId, amount) {
     const referrer = await users.findOne({ _id: currentUser.referBy });
     if (!referrer) break;
 
+
     const reward = Math.floor(amount * REFERRAL_LEVELS[level - 1].percent);
     const levelField = `level${level}Income`;
 

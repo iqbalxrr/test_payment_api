@@ -234,7 +234,7 @@ export default function SignUpPage() {
           <div className="text-center mt-6 relative z-10">
             <p className="text-gray-400 text-sm">ইতোমধ্যে অ্যাকাউন্ট আছে?</p>
             <Link href="/signin" className="text-green-400 font-semibold hover:text-green-300">
-              সাইন ইন
+              প্রবেশ করুন
             </Link>
           </div>
         </div>
