@@ -44,11 +44,11 @@ const PopupWelcome = () => {
             <div className="mt-5 text-gray-300 text-sm space-y-1">
               <p>
                 🔹 ন্যূনতম ডিপোজিট:{" "}
-                <span className="font-semibold">৫৮০ টাকা</span>
+                <span className="font-semibold">৪০০ টাকা</span>
               </p>
               <p>
                 🔹 ন্যূনতম উইথড্র:{" "}
-                <span className="font-semibold">১2০ টাকা</span>
+                <span className="font-semibold">১২০ টাকা</span>
               </p>
               <p>
                 🔹 উইথড্র সময়:{" "}

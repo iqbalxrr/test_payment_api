@@ -21,7 +21,7 @@ export default function CheckInModal({ closeModal }) {
 
   const { user } = useAuth();
 
-  const rewardAmount = 12;
+  const rewardAmount = 10;
 
   const handleCheckin = async () => {
     if (!user) {

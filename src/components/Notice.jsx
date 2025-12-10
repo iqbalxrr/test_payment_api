@@ -1,4 +1,3 @@
-
 "use client";
 import { FiCpu } from "react-icons/fi"; 
 
@@ -9,7 +8,8 @@ const Notice = () => {
         <main className=" max-w-lg mx-auto ">
             <div className="w-full px-4 ">
                 <div className=" p-0.5 rounded-full">
-                    <div className="bg-amber-500 rounded-full flex items-center">
+                    {/* Changed to a modern gradient: Purple to Pink */}
+                    <div className="bg-gradient-to-r from-purple-600 to-pink-600 rounded-full flex items-center">
                         
                         <div className="flex shrink-0 p-0.5 ml-1">
                             <div className="h-10 w-10 bg-white rounded-full flex items-center justify-center">

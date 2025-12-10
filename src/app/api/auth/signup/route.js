@@ -74,15 +74,22 @@ export async function POST(req) {
     // Generate new refer code
     const newReferCode = generateReferCode();
 
+    // userId generation
+    const userId = "U" + Date.now() + Math.floor(Math.random() * 900 + 10);
+    // output example: U1633036800123
+
+
+
     // Create new user
     const newUser = {
+      userId,
       mobile,
       password: hashed,
       referCode: newReferCode,
       referBy,
       referBy2,
       referBy3,
-      balance: 0,
+      balance: 100,
       depositCount: 0,
       depositTotal: 0,
       earningsTotal: 0,

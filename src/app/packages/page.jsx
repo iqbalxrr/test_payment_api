@@ -53,7 +53,7 @@ export default function PackagesPage() {
       {/* HEADER */}
       <header className="sticky top-0 z-50 bg-[#080a14]/70 backdrop-blur-xl border-b border-white/10 shadow-2xl">
         <div className="max-w-lg mx-auto py-4 text-center">
-          <h1 className="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 to-amber-400 drop-shadow-lg">
+          <h1 className="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-500 to-violet-600 drop-shadow-lg">
             প্যাকেজসমূহ
           </h1>
         </div>

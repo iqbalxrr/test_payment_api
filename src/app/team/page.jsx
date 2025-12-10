@@ -28,7 +28,6 @@ const Toast = Swal.mixin({
 
 const itemsPerPage = 10;
 
-
 const fallbackTeamData = {
   totalMembers1: 0,
   totalMembers2: 0,
@@ -48,7 +47,12 @@ const fallbackTeamData = {
     level3Income: 0,
   },
 
-  counts: { level1: 0, level2: 0, level3: 0, deposited: { level1: 0, level2: 0, level3: 0 } },
+  counts: {
+    level1: 0,
+    level2: 0,
+    level3: 0,
+    deposited: { level1: 0, level2: 0, level3: 0 },
+  },
 
   levels: [
     { level: 1, members: 0, commission: 25, memberList: [], deposited: 0 },
@@ -56,7 +60,6 @@ const fallbackTeamData = {
     { level: 3, members: 0, commission: 1, memberList: [], deposited: 0 },
   ],
 };
-
 
 export default function MyTeam() {
   const [activeTab, setActiveTab] = useState(1);
@@ -99,7 +102,7 @@ export default function MyTeam() {
         }
         const data = await res.json();
 
-         console.log(data);
+        console.log(data);
 
         if (!data.ok) {
           Toast.fire({ icon: "error", title: "ডেটা লোড ব্যর্থ!" });
@@ -110,14 +113,14 @@ export default function MyTeam() {
             totalMembers3: data?.counts.level3,
 
             // আজকের মোট ইনকাম
-            totalTodayIncome: data?.income.totalToday, 
-            
+            totalTodayIncome: data?.income.totalToday,
+
             // লাইফটাইম ইনকাম
-            totalLifetimeIncome: 
+            totalLifetimeIncome:
               (data?.income.level1Income || 0) +
               (data?.income.level2Income || 0) +
               (data?.income.level3Income || 0),
-              
+
             referralCode: data?.referCode,
             referLink: data?.referLink,
             history: data.history,
@@ -131,7 +134,7 @@ export default function MyTeam() {
                 memberList: data.team.level1.map((u) => ({
                   phone: u.mobile,
                 })),
-                deposited: data.counts.deposited.level1, 
+                deposited: data.counts.deposited.level1,
               },
               {
                 level: 2,
@@ -140,7 +143,7 @@ export default function MyTeam() {
                 memberList: data.team.level2.map((u) => ({
                   phone: u.mobile,
                 })),
-                deposited: data.counts.deposited.level2, 
+                deposited: data.counts.deposited.level2,
               },
               {
                 level: 3,
@@ -149,7 +152,7 @@ export default function MyTeam() {
                 memberList: data.team.level3.map((u) => ({
                   phone: u.mobile,
                 })),
-                deposited: data.counts.deposited.level3, 
+                deposited: data.counts.deposited.level3,
               },
             ],
           });
@@ -162,8 +165,6 @@ export default function MyTeam() {
     }
     loadTeam();
   }, []);
-
-
 
   const activeLevelData = teamData.levels.find((l) => l.level === activeTab);
   const totalPages = Math.ceil(
@@ -221,23 +222,21 @@ export default function MyTeam() {
       <div className="max-w-lg mx-auto bg-color pb-30  z-10">
         {/* HEADER */}
         <header className="sticky top-0 z-50 bg-color backdrop-blur-xl border-b border-white/10 shadow-lg py-4 mb-6">
-          <h1 className="text-center text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 to-amber-400 drop-shadow-lg">
+          <h1 className="text-center text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-500 to-violet-600 drop-shadow-lg">
             আমার টিম
           </h1>
         </header>
 
         <div className="px-4 space-y-6">
-          
           {/* TOP STATS CARDS (DESIGN UPGRADE) */}
           <div className="space-y-4">
-            
             {/* 1. লাইফটাইম আয় (Total Lifetime Income) - Big Card / Total Earning */}
             <div className="relative group rounded-2xl p-[1.5px] bg-gradient-to-br from-yellow-400 via-orange-500 to-red-600 shadow-xl">
               <div className="bg-[#10121b] rounded-2xl p-5 h-full flex flex-col items-center justify-center text-center relative overflow-hidden">
                 {/* Background Decoration */}
                 <div className="absolute top-0 right-0 w-20 h-20 bg-orange-500/10 rounded-bl-full"></div>
                 <div className="absolute bottom-0 left-0 w-12 h-12 bg-yellow-500/10 rounded-tr-full"></div>
-                
+
                 <div className="p-3 rounded-full bg-yellow-500/10 mb-2">
                   <FiDollarSign className="text-yellow-400 text-2xl" />
                 </div>
@@ -253,13 +252,12 @@ export default function MyTeam() {
 
             {/* 2. ছোট কার্ডগুলো (মোট সদস্য ও আজকের আয়) */}
             <div className="grid grid-cols-2 gap-4">
-              
               {/* 2a. মোট সদস্য (Total Members) */}
               <div className="relative group rounded-xl p-[1px] bg-gradient-to-br from-cyan-500 to-blue-600">
                 <div className="bg-[#10121b] rounded-xl p-4 h-full flex flex-col items-center justify-center text-center relative overflow-hidden">
                   {/* Background Decoration */}
                   <div className="absolute top-0 right-0 w-10 h-10 bg-cyan-500/10 rounded-bl-full"></div>
-                  
+
                   <div className="p-2 rounded-full bg-cyan-500/10 mb-1">
                     <FiUsers className="text-cyan-400 text-lg" />
                   </div>
@@ -267,7 +265,7 @@ export default function MyTeam() {
                     {teamData?.totalMembers1}
                   </p>
                   <p className="text-[11px] text-gray-400 font-bold uppercase tracking-wider">
-                    মোট সদস্য 
+                    মোট সদস্য
                   </p>
                 </div>
               </div>
@@ -290,41 +288,46 @@ export default function MyTeam() {
                 </div>
               </div>
             </div>
-          </div> 
-          
+          </div>
+
           {/* INCOME BREAKDOWN (Level wise) - এই সেকশনেও Background Decoration যোগ করা হলো */}
           <div className="grid grid-cols-3 gap-2">
-            {teamData.levels.map(
-              (levelData, idx) => {
-                const todayIncome = teamData.income.today[`level${idx+1}`] || 0;
-                const totalMembers = levelData.members;
-                const depositedMembers = levelData.deposited;
+            {teamData.levels.map((levelData, idx) => {
+              const todayIncome = teamData.income.today[`level${idx + 1}`] || 0;
+              const totalMembers = levelData.members;
+              const depositedMembers = levelData.deposited;
 
-                return (
+              return (
+                <div
+                  key={idx}
+                  className="bg-[#151825] border relative overflow-hidden rounded-xl p-3 text-center border-cyan-500/30 transition-colors shadow-lg"
+                >
+                  {/* Background Decoration for Level Cards */}
                   <div
-                    key={idx}
-                    className="bg-[#151825] border relative overflow-hidden rounded-xl p-3 text-center border-cyan-500/30 transition-colors shadow-lg"
-                  >
-                    {/* Background Decoration for Level Cards */}
-                    <div className={`absolute top-0 right-0 w-6 h-6 rounded-bl-lg opacity-10 ${
-                        idx === 0 ? 'bg-cyan-400' : 
-                        idx === 1 ? 'bg-blue-400' : 'bg-purple-400'
-                    }`}></div>
+                    className={`absolute top-0 right-0 w-6 h-6 rounded-bl-lg opacity-10 ${
+                      idx === 0
+                        ? "bg-cyan-400"
+                        : idx === 1
+                        ? "bg-blue-400"
+                        : "bg-purple-400"
+                    }`}
+                  ></div>
 
-                    <p className="text-[11px] text-gray-400 font-bold uppercase mb-1">
-                      লেভেল {idx + 1}
-                    </p>
-                    <p className="text-[18px] font-bold text-cyan-200">
-                      ৳ {todayIncome.toLocaleString("en-IN")}
-                    </p>
-                    {/* ডিপোজিট/মোট রেফারেল */}
-                    <p className="text-[11px] mt-1 text-green-400">
-                      ডিপোজিট : <span className=" font-bold">{depositedMembers}</span>/ {totalMembers}
-                    </p>
-                  </div>
-                );
-              }
-            )}
+                  <p className="text-[11px] text-gray-400 font-bold uppercase mb-1">
+                    লেভেল {idx + 1}
+                  </p>
+                  <p className="text-[18px] font-bold text-cyan-200">
+                    ৳ {todayIncome.toLocaleString("en-IN")}
+                  </p>
+                  {/* ডিপোজিট/মোট রেফারেল */}
+                  <p className="text-[11px] mt-1 text-green-400">
+                    ডিপোজিট :{" "}
+                    <span className=" font-bold">{depositedMembers}</span>/{" "}
+                    {totalMembers}
+                  </p>
+                </div>
+              );
+            })}
           </div>
 
           {/* INVITE SECTION - High Focus (এটি আগের মতোই আছে, এতে ডেকোরেশন ছিল) */}
@@ -396,7 +399,7 @@ export default function MyTeam() {
                 </h4>
 
                 <span className="text-sm text-cyan-400">
-                  মোট: {" "}
+                  মোট:{" "}
                   {teamData.history.filter((h) => h.level === activeTab).length}
                 </span>
               </div>
@@ -419,7 +422,7 @@ export default function MyTeam() {
                           <span className="text-base font-bold text-gray-200">
                             {maskNumber(h?.mobile)}
                           </span>
-                          
+
                           <div className="flex gap-2 text-[15px] text-gray-500 mt-0.5">
                             <span>Level {h.level}</span>
                             <span className="text-gray-600">|</span>

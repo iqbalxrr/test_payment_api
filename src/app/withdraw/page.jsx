@@ -41,7 +41,7 @@ export default function Withdraw() {
   const bankNumber = user?.bindCard?.number || "Set করা হয়নি";
   const isCardSet = user?.bindCard?.number ? true : false;
 
-  const min = 150;
+  const min = 120;
   const max = 20000;
 
   const handleWithdraw = async () => {
@@ -101,7 +101,7 @@ export default function Withdraw() {
       <div className="max-w-lg mx-auto bg-color pb-24 relative z-10">
         {/* HEADER */}
         <header className="sticky top-0 z-50 py-4 bg-[#080a14]/80 backdrop-blur-xl border-b border-white/10 shadow-lg text-center">
-          <h1 className="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 to-amber-400 tracking-wider">
+          <h1 className="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-500 to-violet-600 tracking-wider">
             টাকা উত্তোলন
           </h1>
         </header>
@@ -226,8 +226,8 @@ export default function Withdraw() {
             <ul className="space-y-3">
               {[
                 "সময়: সকাল ০৯:০০ - সন্ধ্যা ০৬:০০ টা",
-                `সর্বনিম্ন উত্তোলন: ৳${min}`,
-                `সর্বোচ্চ উত্তোলন: ৳${max}`,
+                `সর্বনিম্ন উত্তোলন: ৳১২০ টাকা`,
+                `সর্বোচ্চ উত্তোলন: ৳${max} টাকা`,
                 "প্রত্যেক ট্রান্স্যাকশনে ফি ১০%",
                 "দৈনিক সর্বোচ্চ ৩ বার উত্তোলন সম্ভব",
                 "ভুল তথ্য দিলে লেনদেন বাতিল হতে পারে",

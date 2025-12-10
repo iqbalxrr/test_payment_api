@@ -11,7 +11,7 @@ const AboutSection = () => {
             
             {/* Header: FAQ-এর মতো স্টিকি এবং গ্লসি হেডার */}
             <header className="sticky top-0 z-50 py-4 bg-[#080a14]/80 backdrop-blur-xl border-b border-white/10 shadow-lg text-center mb-6">
-                <h1 className="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 to-amber-400 tracking-wider">
+                <h1 className="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-500 to-violet-600 tracking-wider">
                     আমাদের সম্পর্কে
                 </h1>
             </header>

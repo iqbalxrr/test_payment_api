@@ -73,7 +73,7 @@ export default function BindCard() {
       <div className="max-w-lg mx-auto bg-color min-h-screen relative z-10">
 
         <header className="sticky top-0 py-4 bg-[#080a14]/80 backdrop-blur-xl border-b border-white/10 shadow-lg text-center">
-          <h1 className="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 to-amber-400"> 
+          <h1 className="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-500 to-violet-600 drop-shadow-lg"> 
             ব্যাংক কার্ড {binded ? "আপডেট" : "বাঁধা"}
           </h1>
         </header>
