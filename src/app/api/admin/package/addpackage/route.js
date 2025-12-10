@@ -1,8 +1,9 @@
 
+// File: /api/admin/package/addpackage/route.js
+
 import { NextResponse } from "next/server";
 import getDB from "@/lib/mongodb";
 import { verifyAdminToken } from "@/lib/auth";
-
 
 export async function POST(req) {
   try {
@@ -16,12 +17,19 @@ export async function POST(req) {
     const data = await req.json();
     const { db } = await getDB();
 
+    // Ensure all numeric values are stored as numbers if they come as strings
+    const amount = parseFloat(data.amount) || 0;
+    const dailyIncome = parseFloat(data.dailyIncome) || 0;
+    const validDays = parseInt(data.validDays) || 0;
+    const totalIncome = parseFloat(data.totalIncome) || 0;
+
+
     await db.collection("packages").insertOne({
       name: data.name,
-      amount: data.amount,
-      dailyIncome: data.dailyIncome,
-      validDays: data.validDays,
-      totalIncome: data.totalIncome,
+      amount: amount,
+      dailyIncome: dailyIncome,
+      validDays: validDays,
+      totalIncome: totalIncome,
       image: data.image || "",
       createdAt: new Date(),
     });
@@ -29,6 +37,7 @@ export async function POST(req) {
     return NextResponse.json({ ok: true });
 
   } catch (err) {
-    return NextResponse.json({ error: err.message }, { status: 500 });
+    console.error("Add Package Error:", err);
+    return NextResponse.json({ error: "Failed to add package: " + err.message }, { status: 500 });
   }
 }

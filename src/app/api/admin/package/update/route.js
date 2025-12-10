@@ -1,3 +1,4 @@
+// File: /api/admin/package/update/route.js
 
 import { NextResponse } from "next/server";
 import getDB from "@/lib/mongodb";
@@ -14,25 +15,41 @@ export async function POST(req) {
     }
 
     const data = await req.json();
+    if (!data.id) {
+        return NextResponse.json({ error: "Package ID is required for update." }, { status: 400 });
+    }
+
     const { db } = await getDB();
 
-    await db.collection("packages").updateOne(
+    // Ensure all numeric values are stored as numbers
+    const amount = parseFloat(data.amount) || 0;
+    const dailyIncome = parseFloat(data.dailyIncome) || 0;
+    const validDays = parseInt(data.validDays) || 0;
+    const totalIncome = parseFloat(data.totalIncome) || 0;
+
+    const result = await db.collection("packages").updateOne(
       { _id: new ObjectId(data.id) },
       {
         $set: {
           name: data.name,
-          amount: data.amount,
-          dailyIncome: data.dailyIncome,
-          validDays: data.validDays,
-          totalIncome: data.totalIncome,
-          image: data.image,
+          amount: amount,
+          dailyIncome: dailyIncome,
+          validDays: validDays,
+          totalIncome: totalIncome,
+          image: data.image || "",
+          updatedAt: new Date(),
         },
       }
     );
 
+    if (result.matchedCount === 0) {
+        return NextResponse.json({ error: "Package not found." }, { status: 404 });
+    }
+
     return NextResponse.json({ ok: true });
 
   } catch (err) {
-    return NextResponse.json({ error: err.message }, { status: 500 });
+    console.error("Update Package Error:", err);
+    return NextResponse.json({ error: "Failed to update package: " + err.message }, { status: 500 });
   }
 }

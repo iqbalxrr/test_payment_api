@@ -19,7 +19,7 @@ export async function GET(req) {
 
     const { db } = await getDB();
     const deposits = db.collection("deposits");
-    const users = db.collection("users");
+
 
     const data = await deposits
       .aggregate([
@@ -46,10 +46,12 @@ export async function GET(req) {
             status: 1,
             createdAt: 1,
             approvedAt: 1,
+            packageId: 1,
 
             // User Details
             userId: "$user._id",
-            phone: "$user.phone",
+            mobile: "$user.mobile",
+           
           },
         },
       ])

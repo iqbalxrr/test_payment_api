@@ -19,8 +19,10 @@ export default function AdminLayout({ children }) {
 
   const navItems = [
     { label: "Dashboard", href: "/admin/dashboard", icon: <FiHome size={18} /> },
-    { label: "Users", href: "/admin/dashboard/users", icon: <FiUsers size={18} /> },
+    { label: "Users", href: "/admin/dashboard/manage-users", icon: <FiUsers size={18} /> },
     { label: "All Deposits", href: "/admin/dashboard/all-deposits", icon: <FiDollarSign size={18} /> },
+    { label: "All Withdrawals", href: "/admin/dashboard/all-withdraw", icon: <FiDollarSign size={18} /> },
+    { label: "Manage Packages", href: "/admin/dashboard/manage-packages", icon: <FiDollarSign size={18} /> },
     { label: "Settings", href: "/admin/dashboard/settings", icon: <FiSettings size={18} /> },
   ];
 
