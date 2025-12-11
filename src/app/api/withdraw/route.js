@@ -25,8 +25,8 @@ export async function POST(req) {
       return NextResponse.json({ error: "সব তথ্য দিতে হবে" }, { status: 400 });
     }
 
-    if (amount < 150 || amount > 20000) {
-      return NextResponse.json({ error: "Amount must be 150–20000" }, { status: 400 });
+    if (amount < 120 || amount > 20000) {
+      return NextResponse.json({ error: "Amount must be 120–20000" }, { status: 400 });
     }
 
     const { db } = await getDB();
