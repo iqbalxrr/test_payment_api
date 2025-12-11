@@ -217,7 +217,7 @@ export default function SignUpPage() {
               <label htmlFor="referCode" 
               className="absolute text-gray-300 duration-300 transform -translate-y-4 scale-75 top-2 left-4 z-10 origin-[0]
                   peer-focus:text-green-300 peer-placeholder-shown:scale-100 peer-placeholder-shown:top-1/2 peer-placeholder-shown:-translate-y-1/2 peer-focus:top-2 peer-focus:scale-75">
-                রেফার কোড (ঐচ্ছিক)
+                রেফার কোড 
               </label>
             </div>
 

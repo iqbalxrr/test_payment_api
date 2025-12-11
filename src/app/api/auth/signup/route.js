@@ -80,13 +80,8 @@ export async function POST(req) {
     // Generate new refer code
     const newReferCode = generateReferCode();
 
-    // userId generation
-    const Id = "U" + Date.now() + Math.floor(Math.random() * 900 + 10);
-    const userId = Id.slice(0, 8);
-
     // Create new user
     const newUser = {
-      userId,
       mobile,
       password: hashed,
       referCode: newReferCode,

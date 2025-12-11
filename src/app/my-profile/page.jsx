@@ -214,7 +214,7 @@ export default function MyProfile() {
                 </div>
                 <div className="text-right">
                    <p className="text-[12px] text-gray-400 font-bold uppercase ">
-                    (আইডি : {user?.userId})
+                    (আইডি : {user?.mobile})
                   </p>
                   <p className="text-[14px] text-gray-500 font-bold uppercase mt-1">
                     মোট উত্তোলন :
