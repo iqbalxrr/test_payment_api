@@ -1,5 +1,6 @@
 "use client";
 
+import { useAuth } from "@/hooks/useAuth";
 import { useState, useEffect } from "react";
 import {
   FiUsers,
@@ -62,9 +63,13 @@ const fallbackTeamData = {
 };
 
 export default function MyTeam() {
+  const { user } = useAuth();
   const [activeTab, setActiveTab] = useState(1);
   const [teamData, setTeamData] = useState(fallbackTeamData);
   const [listLoading, setListLoading] = useState(true);
+
+
+  const totalreferIncome = user?.level1Income + user?.level2Income + user?.level3Income || 0;
 
   const [currentPage, setCurrentPage] = useState({
     1: 1,
@@ -114,13 +119,6 @@ export default function MyTeam() {
 
             // আজকের মোট ইনকাম
             totalTodayIncome: data?.income.totalToday,
-
-            // লাইফটাইম ইনকাম
-            totalLifetimeIncome:
-              (data?.income.level1Income || 0) +
-              (data?.income.level2Income || 0) +
-              (data?.income.level3Income || 0),
-
             referralCode: data?.referCode,
             referLink: data?.referLink,
             history: data.history,
@@ -242,7 +240,7 @@ export default function MyTeam() {
                 </div>
                 {/* ইনকাম বড় করে দেখানো হলো */}
                 <p className="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 to-orange-500 mb-1">
-                  ৳{teamData.totalLifetimeIncome.toLocaleString("en-IN")}
+                  ৳{totalreferIncome?.toLocaleString("en-IN" )}
                 </p>
                 <p className="text-sm text-gray-300 font-extrabold uppercase tracking-widest">
                   মোট লাইফটাইম আয়
@@ -262,7 +260,7 @@ export default function MyTeam() {
                     <FiUsers className="text-cyan-400 text-lg" />
                   </div>
                   <p className="text-xl font-black text-white">
-                    {teamData?.totalMembers1}
+                    {user?.totalRefers}
                   </p>
                   <p className="text-[11px] text-gray-400 font-bold uppercase tracking-wider">
                     মোট সদস্য
@@ -349,7 +347,7 @@ export default function MyTeam() {
                       রেফার কোড
                     </span>
                     <span className="text-lg font-mono font-bold text-green-400 tracking-wider">
-                      {teamData.referralCode}
+                      {user?.referCode}
                     </span>
                   </div>
                   <button
