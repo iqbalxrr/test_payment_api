@@ -1,7 +1,7 @@
 "use client";
 
 import DotsLoader from "@/components/Loader";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import {
   FiArrowDownLeft,
   FiArrowUpRight,
@@ -10,56 +10,82 @@ import {
   FiXCircle,
   FiFileText,
   FiList,
-  FiGift, // রেজিস্ট্রেশন বোনাসের জন্য
+  FiGift,
+  FiStar,
 } from "react-icons/fi";
 
 export default function RecordHistory() {
   const [activeTab, setActiveTab] = useState("deposit");
   const [depositList, setDepositList] = useState([]);
   const [withdrawList, setWithdrawList] = useState([]);
-  // 'অন্যান্য' ট্যাবের জন্য নতুন স্টেট
   const [otherList, setOtherList] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // Fetch Deposit History
-  const fetchDeposits = async () => {
+  // ফাংশনগুলোকে useCallback দিয়ে মেমোয়াইজ করা হলো
+  // এটি useEffect-এর dependency হিসাবে ব্যবহার করার জন্য একটি সেরা অভ্যাস।
+
+  /**
+   * @description Fetches deposit history from the API.
+   */
+  const fetchDeposits = useCallback(async () => {
     try {
       const res = await fetch("/api/deposit/history");
+      if (!res.ok) throw new Error("Failed to fetch deposit history");
       const data = await res.json();
-      if (data.ok) setDepositList(data.list);
+      if (data.ok) setDepositList(data.list || []);
     } catch (err) {
-      console.log(err);
+      console.error("Error fetching deposits:", err);
+      // রিয়েল অ্যাপ্লিকেশনে এখানে ইউজারকে ত্রুটির বার্তা দেখানো যেতে পারে।
     }
-  };
+  }, []); // ডিপেন্ডেন্সি অ্যারে খালি, কারণ কোনো বাইরের ভ্যালু ব্যবহার করা হয়নি।
 
-  // Fetch Withdraw History
-  const fetchWithdraws = async () => {
+  /**
+   * @description Fetches withdraw history from the API.
+   */
+  const fetchWithdraws = useCallback(async () => {
     try {
       const res = await fetch("/api/withdraw/history");
+      if (!res.ok) throw new Error("Failed to fetch withdraw history");
       const data = await res.json();
-      if (data.ok) setWithdrawList(data.list);
+      if (data.ok) setWithdrawList(data.list || []);
     } catch (err) {
-      console.log(err);
+      console.error("Error fetching withdrawals:", err);
     }
-  };
+  }, []);
 
-  // Fetch Other History (নতুন ফাংশন)
-  const fetchOthers = async () => {
+  /**
+   * @description Fetches other transaction history from the API.
+   */
+  const fetchOthers = useCallback(async () => {
     try {
       const res = await fetch("/api/other-history");
+      if (!res.ok) throw new Error("Failed to fetch other history");
       const data = await res.json();
-      if (data.ok) setOtherList(data.list);
+      if (data.ok) setOtherList(data.list || []);
     } catch (err) {
-      console.log(err);
+      console.error("Error fetching others:", err);
     }
-  };
-
-  useEffect(() => {
-    // তিনটি ডাটা একসাথে ফেচ করা হচ্ছে
-    Promise.all([fetchDeposits(), fetchWithdraws(), fetchOthers()]).then(() => {
-      setLoading(false);
-    });
   }, []);
+
+  // --- useEffect-এর সংশোধন ---
+  useEffect(() => {
+    // ডেটা ফেচ করার জন্য একটি একক ফাংশন
+    const loadAllHistory = async () => {
+      setLoading(true);
+      try {
+        await Promise.all([fetchDeposits(), fetchWithdraws(), fetchOthers()]);
+      } catch (error) {
+        console.error("Failed to load all history:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadAllHistory();
+    // fetchDeposits, fetchWithdraws, fetchOthers এখন useCallback এর কারণে স্থিতিশীল।
+    // তাই তাদেরকে এখানে dependency হিসাবে অন্তর্ভুক্ত করা ভালো অভ্যাস।
+  }, [fetchDeposits, fetchWithdraws, fetchOthers]); 
+  // -------------------------
 
   // Status Badge Component - অপরিবর্তিত
   const StatusBadge = ({ status }) => {
@@ -73,7 +99,7 @@ export default function RecordHistory() {
         icon = <FiCheckCircle size={12} />;
         label = "সফল";
         break;
-      case "cancelled":
+      case "rejected":
         styles = "bg-red-500/10 text-red-400 border-red-500/20";
         icon = <FiXCircle size={12} />;
         label = "বাতিল";
@@ -92,7 +118,7 @@ export default function RecordHistory() {
     );
   };
 
-  // renderList ফাংশন আপডেট করা হয়েছে
+  // renderList ফাংশন: সামান্য পরিষ্কার করা হয়েছে
   const renderList = (list, type) => {
     if (list.length === 0)
       return (
@@ -103,35 +129,54 @@ export default function RecordHistory() {
       );
 
     return list.map((item, i) => {
-        let transactionName = "অন্যান্য লেনদেন";
-        let amountValue = 0;
-        let iconStyles = 'bg-orange-500/10 text-orange-400';
-        let amountStyles = 'text-orange-100';
+      let transactionName = item.method || "অন্যান্য লেনদেন"; // Deposit/Withdraw এর জন্য item.method ব্যবহার
+      let amountValue = item.amount || 0;
+      let iconStyles = 'bg-orange-500/10 text-orange-400';
+      let amountStyles = 'text-orange-100';
+      let iconComponent = <FiList size={20} />;
 
-        // 'other' টাইপের জন্য বিশেষ লজিক
-        if (type === 'other') {
-            if (item.register_bonus) {
-                transactionName = "রেজিস্ট্রেশন বোনাস";
-                amountValue = item.register_bonus;
-                iconStyles = 'bg-lime-500/10 text-lime-400';
-                amountStyles = 'text-lime-100';
-            } else if (item.checkin_bonus) {
-                transactionName = "দৈনিক চেক-ইন বোনাস";
-                amountValue = item.checkin_bonus;
-            } else if (item.admin_adjustment !== undefined) {
-                amountValue = item.admin_adjustment;
-                if (amountValue > 0) {
-                    transactionName = "অ্যাডমিন কর্তৃক যোগ";
-                    iconStyles = 'bg-cyan-500/10 text-cyan-400';
-                    amountStyles = 'text-cyan-100';
-                } else {
-                    transactionName = "অ্যাডমিন কর্তৃক কর্তন";
-                    iconStyles = 'bg-red-500/10 text-red-400';
-                    amountStyles = 'text-red-100';
-                }
-            }
+      // 'other' টাইপের জন্য বিশেষ লজিক
+      if (type === 'other') {
+        // 'other' লেনদেনের ক্ষেত্রে item.amount এর পরিবর্তে item-এর ভেতরের বোনাস/অ্যাডজাস্টমেন্ট প্রোপার্টিগুলো চেক করা হচ্ছে।
+        // item.amount যদি থাকে, তবে তা ডিফল্ট হিসাবে ব্যবহৃত হতে পারে, কিন্তু আপনার লজিক অনুসারে এটিই ঠিক আছে।
+        if (item.register_bonus) {
+          transactionName = "রেজিস্ট্রেশন বোনাস";
+          amountValue = item.register_bonus;
+          iconStyles = 'bg-lime-500/10 text-lime-400';
+          amountStyles = 'text-lime-100';
+          iconComponent = <FiGift size={20} />;
+        } else if (item.checkin_bonus) {
+          transactionName = "দৈনিক চেক-ইন বোনাস";
+          amountValue = item.checkin_bonus;
+          iconStyles = 'bg-pink-500/10 text-pink-400';
+          amountStyles = 'text-pink-100';
+          iconComponent = <FiCheckCircle size={20} />;
+        } else if (item.level1_milestone_bonus) { 
+          transactionName = "লেভেল ১ মাইলস্টোন বোনাস";
+          amountValue = item.level1_milestone_bonus;
+          iconStyles = 'bg-yellow-500/10 text-yellow-400';
+          amountStyles = 'text-yellow-100';
+          iconComponent = <FiStar size={20} />;
+        } else if (item.admin_adjustment !== undefined) {
+          amountValue = item.admin_adjustment;
+          if (amountValue > 0) {
+            transactionName = "অ্যাডমিন কর্তৃক যোগ";
+            iconStyles = 'bg-cyan-500/10 text-cyan-400';
+            amountStyles = 'text-cyan-100';
+            iconComponent = <FiArrowDownLeft size={20} />;
+          } else {
+            transactionName = "অ্যাডমিন কর্তৃক কর্তন";
+            // নেগেটিভ অ্যাডজাস্টমেন্টের জন্য লাল রং ব্যবহার করা যেতে পারে
+            iconStyles = 'bg-red-500/10 text-red-400'; 
+            amountStyles = 'text-red-400'; // পরিবর্তনের জন্য কালার কোড
+            iconComponent = <FiArrowUpRight size={20} />;
+          }
         }
-        
+      }
+
+      const displayAmount = type === 'other' ? Math.abs(amountValue) : item.amount;
+      const amountColorStyle = type === 'deposit' ? 'text-cyan-100' : type === 'withdraw' ? 'text-purple-100' : amountStyles;
+
       return (
         <div
           key={i}
@@ -144,43 +189,35 @@ export default function RecordHistory() {
             <div className="flex items-center gap-4">
               {/* Icon Box */}
               <div className={`w-10 h-10 rounded-xl flex items-center justify-center border border-white/5 ${
-                  type === 'deposit' 
+                type === 'deposit' 
                   ? 'bg-cyan-500/10 text-cyan-400' 
                   : type === 'withdraw'
                   ? 'bg-purple-500/10 text-purple-400'
-                  : iconStyles // 'other' এর জন্য নির্ধারিত স্টাইল
+                  : iconStyles 
               }`}>
                   {type === 'deposit' 
                   ? <FiArrowDownLeft size={20} /> 
                   : type === 'withdraw' 
                   ? <FiArrowUpRight size={20} />
-                  : item.register_bonus // রেজিস্ট্রেশন বোনাসের জন্য বিশেষ আইকন
-                    ? <FiGift size={20} />
-                    : <FiList size={20} />} 
+                  : iconComponent}
               </div>
 
               <div>
                 <p className="text-gray-200 font-bold text-sm mb-0.5">
                   {/* লেনদেনের নাম */}
-                  {type === 'other' ? transactionName : item.method}
+                  {transactionName} 
                 </p>
                 <p className="text-gray-500 text-[10px] flex items-center gap-1">
-                   <span className="font-mono">{new Date(item.createdAt).toLocaleDateString()}</span>
+                   <span className="font-mono">{new Date(item.createdAt).toLocaleDateString('bn-BD')}</span>
                    <span>•</span>
-                   <span className="font-mono">{new Date(item.createdAt).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</span>
+                   <span className="font-mono">{new Date(item.createdAt).toLocaleTimeString('bn-BD', {hour: '2-digit', minute:'2-digit'})}</span>
                 </p>
               </div>
             </div>
 
             <div className="flex flex-col items-end gap-1.5">
-              <p className={`text-lg font-black font-mono ${
-                  type === 'deposit' 
-                  ? 'text-cyan-100' 
-                  : type === 'withdraw' 
-                  ? 'text-purple-100'
-                  : amountStyles // 'other' এর জন্য নির্ধারিত কালার
-              }`}>
-                  ৳{type === 'other' ? amountValue : item.amount}
+              <p className={`text-lg font-black font-mono ${amountColorStyle}`}>
+                  ৳{displayAmount}
               </p>
               {/* স্ট্যাটাস শুধুমাত্র deposit/withdraw এর জন্য */}
               {(type === 'deposit' || type === 'withdraw') && <StatusBadge status={item.status} />}
@@ -191,20 +228,17 @@ export default function RecordHistory() {
     });
   };
 
-  // স্লাইডিং ব্যাকগ্রাউন্ডের পজিশন নির্ধারণ
+  // স্লাইডিং ব্যাকগ্রাউন্ডের পজিশন নির্ধারণ - অপরিবর্তিত
   const getSlidingBackgroundPosition = () => {
     switch (activeTab) {
-        case 'deposit':
-            // 1st tab 
-            return 'translate-x-0';
-        case 'withdraw':
-            // 2nd tab 
-            return 'translate-x-[100%]'; 
-        case 'other':
-            // 3rd tab 
-            return 'translate-x-[200%]';
-        default:
-            return 'translate-x-0';
+      case 'deposit':
+        return 'translate-x-0';
+      case 'withdraw':
+        return 'translate-x-[100%]';
+      case 'other':
+        return 'translate-x-[200%]';
+      default:
+        return 'translate-x-0';
     }
   }
 
@@ -263,7 +297,6 @@ export default function RecordHistory() {
 
                 {/* Sliding Background (3টি ট্যাবের জন্য) */}
                 <div 
-                    // w-[calc(33.333%-4px)] এই ক্লাসের মাধ্যমে w-1/3 এর জন্য সঠিক width সেট করা হয়েছে
                     className={`absolute top-1.5 bottom-1.5 w-[calc(33.333%-4px)] bg-gradient-to-r from-cyan-600 to-blue-600 rounded-lg transition-all duration-300 ease-out left-[2px] ${getSlidingBackgroundPosition()}`}
                 ></div>
             </div>

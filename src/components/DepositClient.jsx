@@ -11,7 +11,16 @@ const translations = {
     orderId: "অর্ডার আইডি",
     paymentChannel: "পেমেন্ট চ্যানেল",
     twoStepTitle: "শুধু দুই ধাপে পেমেন্ট সম্পন্ন করুন",
-    detailsExplanation: "বিস্তারিত ব্যাখ্যা",
+   detailsExplanation: "বিস্তারিত ব্যাখ্যা",
+   detailsCollapse: "সংকুচিত করুন",
+
+    // SHOW GUIDE (BN)
+    guideStep1Title:
+      "অ্যাকাউন্ট নম্বর কপি করুন এবং 'ক্যাশ আউট' ব্যবহার করে বিকাশ-এ পেমেন্ট করুন।",
+    guideStep2Title:
+      "বিকাশের TrxID কপি করুন এবং এই পৃষ্ঠায় ফিরে এসে প্রবেশ করুন।",
+    guideClose: "বন্ধ করুন",
+
     step1Title: (method) =>
       `এই ${method} নাম্বার শুধুমাত্র ক্যাশআউট গ্রহণ করা হয়`,
     walletNo: "Wallet No*",
@@ -31,11 +40,21 @@ const translations = {
     toastDepositSuccess: "Deposit Request Submitted!",
     toastError: "Something went wrong!",
   },
+
   en: {
     orderId: "ORDER ID",
     paymentChannel: "Payment Channel",
     twoStepTitle: "Complete payment in just two steps",
     detailsExplanation: "Details",
+   detailsCollapse: "Collapse",
+
+    // SHOW GUIDE (EN)
+    guideStep1Title:
+      "Copy the account number and go to bKash to make the payment using 'Cash Out'.",
+    guideStep2Title:
+      "Copy the bKash TrxID and return to this page to enter it.",
+    guideClose: "Close",
+
     step1Title: (method) => `This ${method} number only accepts Cash Out`,
     walletNo: "Wallet No*",
     copy: "Copy",
@@ -55,6 +74,7 @@ const translations = {
     toastError: "Something went wrong!",
   },
 };
+
 // -----------------------------
 
 const Toast = Swal.mixin({
@@ -74,7 +94,7 @@ export default function DepositClient() {
   const search = useSearchParams();
   const packageId = search.get("packageId");
   const amount = search.get("amount");
-
+  const [showGuide, setShowGuide] = useState(false);
   const [paymentInfo, setPaymentInfo] = useState({});
   const [paymentMethod, setPaymentMethod] = useState("bKash");
   const [trxId, setTrxId] = useState("");
@@ -185,7 +205,7 @@ export default function DepositClient() {
 
       {/* MAIN BODY */}
       <main className="bg-[#F3F3F3] text-black -mt-5 rounded-t-3xl">
-        <div className="rounded-2xl p-6 space-y-2 mb-0 text-start">
+        <div className="rounded-2xl p-7 space-y-2 mb-0 text-start">
           {/* Payment Channel Header */}
           <div className="flex justify-between items-center">
             <h2 className="text-md font-semibold">{t.paymentChannel}</h2>
@@ -246,12 +266,59 @@ export default function DepositClient() {
             ))}
           </div>
 
-          <div className="flex justify-between items-center py-3">
+          <div className="flex justify-between items-start gap-2 py-3">
             <p className="text-[14px] font-semibold">{t.twoStepTitle}</p>
-            <p className="text-[14px] text-orange-500 flex items-center bg-gray-200 px-3 py-1 rounded-full">
-              {t.detailsExplanation} <img src="/33.png" alt="" className="" />
-            </p>
+            <button
+              onClick={() => setShowGuide(!showGuide)}
+              className="text-[10px] text-orange-500 flex items-center  bg-gray-200 px-3 py-1 rounded-full"
+            >
+              {showGuide ? t.detailsCollapse : t.detailsExplanation}
+              <img src="/33.png" alt="" className="ml-1 w-4" />
+            </button>
           </div>
+
+          {showGuide && (
+            <div className="bg-white p-4 text-[12px] rounded-xl mb-4 space-y-5 animate-fadeIn">
+              {/* STEP 1 */}
+              <div className="space-y-2">
+                <div className="flex items-start gap-2">
+                  <span className="bg-green-100 border border-green-800 text-green-800 w-9 h-6 rounded-full flex items-center justify-center font-bold">
+                    1
+                  </span>
+                  <p className="font-semibold">{t.guideStep1Title}</p>
+                </div>
+                <img
+                  src="/label-1.webp"
+                  alt="step1"
+                  className=" w-full border-l border-gray-300  ml-2 pl-2"
+                />
+              </div>
+
+              {/* STEP 2 */}
+              <div className="space-y-2">
+                <div className="flex items-start gap-2">
+                  <span className="bg-green-100 border border-green-800 text-green-800 w-7 h-6 rounded-full flex items-center justify-center font-bold">
+                    2
+                  </span>
+                  <p className="font-semibold">{t.guideStep2Title}</p>
+                </div>
+                <img
+                  src="/guide-1.webp"
+                  alt="step2"
+                  className="rounded-lg w-full"
+                />
+              </div>
+
+              <div className="flex justify-center">
+                <button
+                  onClick={() => setShowGuide(false)}
+                  className="bg-[#156E32] text-white py-3 px-10 rounded-full font-semibold"
+                >
+                  {t.guideClose}
+                </button>
+              </div>
+            </div>
+          )}
 
           {/* Step 1 */}
           <div className="space-y-6 px-4 py-6 rounded-2xl bg-white">

@@ -9,6 +9,7 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@heroicons/react": "^2.2.0",
     "@lottiefiles/dotlottie-react": "^0.17.8",
     "bcrypt": "^6.0.0",
     "date-fns": "^4.1.0",

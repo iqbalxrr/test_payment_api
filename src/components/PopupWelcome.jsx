@@ -30,13 +30,13 @@ const PopupWelcome = () => {
             exit={{ scale: 0.7, opacity: 0 }}
             className="bg-gradient-to-br from-gray-900 to-blue-900 text-white p-6 md:p-8 rounded-2xl shadow-2xl max-w-md w-[90%] border border-blue-500/30"
           >
-            <h1 className="text-2xl md:text-3xl font-bold text-center text-yellow-300">
+            <h1 className="text-2xl md:text-3xl font-bold text-center text-pink-500">
               AMD প্ল্যাটফর্মে স্বাগতম
             </h1>
 
             <p className="text-gray-200 mt-4 leading-relaxed text-center">
               নতুন অ্যাকাউন্ট খুললেই{" "}
-              <span className="text-yellow-300 font-bold">১০০ টাকা বোনাস</span>।
+              <span className="text-green-400 font-bold">১০০ টাকা বোনাস</span>।
               প্রতিদিন আয় উপার্জন করুন এবং নির্দিষ্ট সময়ে সহজে তুলুন। একই
               প্ল্যান একাধিকবার কিনে আয় বাড়ানো সম্ভব।
             </p>

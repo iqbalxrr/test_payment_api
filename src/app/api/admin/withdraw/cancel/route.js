@@ -34,10 +34,10 @@ export async function POST(req) {
     // Update status
     await withdraws.updateOne(
       { _id: w._id },
-      { $set: { status: "cancelled", cancelledAt: new Date() } }
+      { $set: { status: "rejected", cancelledAt: new Date() } }
     );
 
-    return NextResponse.json({ ok: true, message: "Cancelled & Refunded" });
+    return NextResponse.json({ ok: true, message: "rejected & Refunded" });
 
   } catch (err) {
     return NextResponse.json({ error: err.message }, { status: 500 });

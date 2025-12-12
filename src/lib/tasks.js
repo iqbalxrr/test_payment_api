@@ -60,7 +60,6 @@ export async function checkAndAddTaskReward(userId) {
         { _id: referrerId },
         {
           $push: {
-            level1DepositCount: level1Depositors,
             tasksCompleted: {
               type: "level1-milestone",
               milestone: milestone.count,

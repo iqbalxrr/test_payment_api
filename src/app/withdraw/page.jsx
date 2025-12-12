@@ -37,8 +37,8 @@ export default function Withdraw() {
      }
    }, [loading, user]);
 
-  const bankName = user?.bindCard?.bankName || "Set করা হয়নি";
-  const bankNumber = user?.bindCard?.number || "Set করা হয়নি";
+  const bankName = user?.bindCard?.bankName || "স্থাপন করা হয়নি";
+  const bankNumber = user?.bindCard?.number || "স্থাপন করা হয়নি";
   const isCardSet = user?.bindCard?.number ? true : false;
 
   const min = 120;
@@ -139,7 +139,7 @@ export default function Withdraw() {
               <span>ব্যাংক তথ্য</span>
               {!isCardSet && (
                 <span className="text-red-400 text-xs animate-pulse">
-                  কার্ড সেট করা নেই!
+                  কার্ড স্থাপন করা নেই!
                 </span>
               )}
             </div>
