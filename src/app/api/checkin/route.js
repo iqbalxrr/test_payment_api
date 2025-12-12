@@ -18,6 +18,8 @@ export async function POST(req) {
 
     const userId = new ObjectId(decoded.userId);
     const { db } = await getDB();
+     const otherHistory = db.collection("otherHistory");
+
 
     const today = new Date().toISOString().split("T")[0];
 
@@ -50,6 +52,13 @@ export async function POST(req) {
         },
       }
     );
+
+    await otherHistory.insertOne({
+      userId: user._id,
+      checkin_bonus: bonus,
+      createdAt: new Date(),
+    });
+    
 
     return NextResponse.json({
       ok: true,

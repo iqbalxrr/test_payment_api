@@ -15,6 +15,7 @@ export const LEVEL_1_MILESTONES = [
 export async function checkAndAddTaskReward(userId) {
   const { db } = await getDB();
   const users = db.collection("users");
+   const otherHistory = db.collection("otherHistory");
 
   // Depositor
   const user = await users.findOne({ _id: new ObjectId(userId) });
@@ -52,11 +53,14 @@ export async function checkAndAddTaskReward(userId) {
         { $inc: { balance: milestone.reward } }
       );
 
+      
+
       // 2️⃣ Push into tasksCompleted array
       await users.updateOne(
         { _id: referrerId },
         {
           $push: {
+            level1DepositCount: level1Depositors,
             tasksCompleted: {
               type: "level1-milestone",
               milestone: milestone.count,
@@ -67,6 +71,12 @@ export async function checkAndAddTaskReward(userId) {
           }
         }
       );
+      // 3️⃣ Add to otherHistory
+      await otherHistory.insertOne({
+        userId: referrer._id,
+        level1_milestone_bonus: milestone.reward,
+        createdAt: new Date(),
+      });
     }
   }
 }

@@ -20,6 +20,8 @@ export async function POST(req) {
       );
     }
 
+
+
     // Ensure amount is a positive number
     const numericAmount = Number(amount);
     if (isNaN(numericAmount) || numericAmount <= 0) {
@@ -31,6 +33,7 @@ export async function POST(req) {
 
     const { db } = await getDB();
     const usersCollection = db.collection("users");
+     const otherHistory = db.collection("otherHistory");
 
     let updateValue;
     let message;
@@ -47,6 +50,12 @@ export async function POST(req) {
       { _id: new ObjectId(userId) },
       { $inc: { balance: updateValue } } // $inc operator increments/decrements the field
     );
+   
+    await otherHistory.insertOne({
+      userId: new ObjectId(userId),
+      admin_adjustment: updateValue,
+      createdAt: new Date(),
+    });
 
     if (result.matchedCount === 0) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });

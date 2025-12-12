@@ -17,6 +17,8 @@ export async function POST(req) {
     const { db } = await getDB();
     const users = db.collection("users");
 
+    const otherHistory = db.collection("otherHistory");
+
     // Check if already registered
     const exists = await users.findOne({ mobile });
     if (exists) {
@@ -51,11 +53,10 @@ export async function POST(req) {
       if (level1) {
         referBy = level1._id; // Level 1
 
-       
-    await users.updateOne(
-      { _id: level1._id },
-      { $inc: { totalRefers: 1 } }
-    );
+        await users.updateOne(
+          { _id: level1._id },
+          { $inc: { totalRefers: 1 } }
+        );
 
         if (level1.referBy) {
           referBy2 = level1.referBy; // Level 2
@@ -102,6 +103,13 @@ export async function POST(req) {
     };
 
     const result = await users.insertOne(newUser);
+
+    // ADD BONUS HISTORY
+    await otherHistory.insertOne({
+      userId: result.insertedId,
+      register_bonus: 100,
+      createdAt: new Date(),
+    });
 
     // JWT token
     const token = signToken({

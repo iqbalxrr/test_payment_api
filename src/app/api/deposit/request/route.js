@@ -20,6 +20,22 @@ export async function POST(req) {
     const { db } = await getDB();
     const deposits = db.collection("deposits");
 
+
+      // ---------------------------------------------------------
+    // 🚫 CHECK: SAME trxId already used?
+    // ---------------------------------------------------------
+    const existing = await deposits.findOne({ trxId: trxId });
+
+    if (existing) {
+      return NextResponse.json(
+        {
+          error: "This transaction ID has already been used!",
+          used: true
+        },
+        { status: 400 }
+      );
+    }
+
     await deposits.insertOne({
       userId: new ObjectId(decoded.userId),
       amount,

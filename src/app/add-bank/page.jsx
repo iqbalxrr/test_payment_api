@@ -4,7 +4,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useEffect, useState } from "react";
 import Swal from "sweetalert2";
 import { 
-  FiCreditCard, FiLock, FiCheckCircle, FiAlertTriangle, FiUser, 
+  FiCreditCard, FiCheckCircle, FiAlertTriangle, FiUser, 
   FiHash, FiSend, FiEdit3 
 } from "react-icons/fi";
 import Link from "next/link";
@@ -63,6 +63,7 @@ export default function BindCard() {
       });
 
       await refreshUser();
+      
     } else {
       Toast.fire({ icon: "error", title: data.error || "ত্রুটি!" });
     }
