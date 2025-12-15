@@ -7,3 +7,12 @@ body{
 .bg-color{
   @apply bg-gradient-to-br from-blue-950 to-gray-900
 }
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.hide-scrollbar {
+  -ms-overflow-style: none; /* IE & Edge */
+  scrollbar-width: none;    /* Firefox */
+}

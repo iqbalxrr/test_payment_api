@@ -25,6 +25,7 @@ export default function AdminLayout({ children }) {
     { label: "Manage Packages", href: "/admin/dashboard/manage-packages", icon: <FiDollarSign size={18} /> },
     { label: "Payment Methods", href: "/admin/dashboard/payment-methods", icon: <FiSettings size={18} /> },
     { label: "All History", href: "/admin/dashboard/all-history", icon: <FiSettings size={18} /> },
+    { label: "Global Notice", href: "/admin/dashboard/notice", icon: <FiSettings size={18} /> },
 
   ];
 

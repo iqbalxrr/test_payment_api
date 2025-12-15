@@ -93,6 +93,7 @@ export async function POST(req) {
           await orders.insertOne({
             userId: userId,
             packageId: pkg._id,
+            packageName: pkg.name,
             amount: pkg.amount,
             dailyIncome: pkg.dailyIncome,
             validDays: pkg.validDays,

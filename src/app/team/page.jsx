@@ -68,8 +68,8 @@ export default function MyTeam() {
   const [teamData, setTeamData] = useState(fallbackTeamData);
   const [listLoading, setListLoading] = useState(true);
 
-
-  const totalreferIncome = user?.level1Income + user?.level2Income + user?.level3Income || 0;
+  const totalreferIncome =
+    user?.level1Income + user?.level2Income + user?.level3Income || 0;
 
   const [currentPage, setCurrentPage] = useState({
     1: 1,
@@ -107,7 +107,7 @@ export default function MyTeam() {
         }
         const data = await res.json();
 
-        console.log(data);
+
 
         if (!data.ok) {
           Toast.fire({ icon: "error", title: "ডেটা লোড ব্যর্থ!" });
@@ -164,56 +164,7 @@ export default function MyTeam() {
     loadTeam();
   }, []);
 
-  const activeLevelData = teamData.levels.find((l) => l.level === activeTab);
-  const totalPages = Math.ceil(
-    activeLevelData.memberList.length / itemsPerPage
-  );
-  const startIndex = (currentPage[activeTab] - 1) * itemsPerPage;
-  const currentMembers = activeLevelData.memberList.slice(
-    startIndex,
-    startIndex + itemsPerPage
-  );
 
-  const Pagination = ({ level }) => {
-    const totalMembers = teamData.levels.find((l) => l.level === level)
-      .memberList.length;
-
-    const totalPages = Math.ceil(totalMembers / itemsPerPage);
-
-    if (totalMembers <= itemsPerPage) return null;
-
-    return (
-      <div className="flex items-center justify-center gap-4 mt-6">
-        <button
-          onClick={() =>
-            currentPage[level] > 1 &&
-            setCurrentPage({ ...currentPage, [level]: currentPage[level] - 1 })
-          }
-          className={`p-2 rounded-full border border-cyan-500/30 bg-cyan-500/10 text-cyan-400 hover:bg-cyan-500/20 transition-all ${
-            currentPage[level] === 1 && "opacity-30 cursor-not-allowed"
-          }`}
-        >
-          <FiChevronLeft size={20} />
-        </button>
-
-        <span className="px-4 py-1 text-sm font-bold bg-[#080a14] border border-gray-700 rounded-full text-white shadow-inner">
-          {currentPage[level]} / {totalPages}
-        </span>
-
-        <button
-          onClick={() =>
-            currentPage[level] < totalPages &&
-            setCurrentPage({ ...currentPage, [level]: currentPage[level] + 1 })
-          }
-          className={`p-2 rounded-full border border-cyan-500/30 bg-cyan-500/10 text-cyan-400 hover:bg-cyan-500/20 transition-all ${
-            currentPage[level] === totalPages && "opacity-30 cursor-not-allowed"
-          }`}
-        >
-          <FiChevronRight size={20} />
-        </button>
-      </div>
-    );
-  };
 
   return (
     <div className="min-h-screen text-white font-sans  overflow-x-hidden">
@@ -240,7 +191,7 @@ export default function MyTeam() {
                 </div>
                 {/* ইনকাম বড় করে দেখানো হলো */}
                 <p className="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 to-orange-500 mb-1">
-                  ৳{totalreferIncome?.toLocaleString("en-IN" )}
+                  ৳{totalreferIncome?.toLocaleString("en-IN")}
                 </p>
                 <p className="text-sm text-gray-300 font-extrabold uppercase tracking-widest">
                   মোট লাইফটাইম আয়
@@ -402,55 +353,55 @@ export default function MyTeam() {
                 </span>
               </div>
 
-              {/* History Filter by Active Tab */}
-              {teamData?.history?.filter((h) => h.level === activeTab).length >
-              0 ? (
-                <ul className="space-y-3">
-                  {teamData?.history
-                    .filter((h) => h.level === activeTab)
-                    .slice(0, 15)
-                    .map((h, idx) => (
-                      <li
-                        key={idx}
-                        className="flex justify-between items-center bg-[#080a14] p-3 border border-gray-800/50 rounded-xl hover:border-purple-500/30 transition-colors"
-                      >
-                        {/* Left Side Modified */}
-                        <div className="flex flex-col">
-                          {/* Masked Mobile Number Added Here */}
-                          <span className="text-base font-bold text-gray-200">
-                            {maskNumber(h?.mobile)}
-                          </span>
-
-                          <div className="flex gap-2 text-[15px] text-gray-500 mt-0.5">
-                            <span>Level {h.level}</span>
-                            <span className="text-gray-600">|</span>
-                            <span className="text-cyan-400 font-bold">
-                              রিচার্জ : ৳ {h.deposit}
+              {/* 🔽 FIXED HEIGHT + SCROLL AREA */}
+              <div className="max-h-[420px] overflow-y-auto pr-1 hide-scrollbar ">
+                {teamData?.history?.filter((h) => h.level === activeTab)
+                  .length > 0 ? (
+                  <ul className="space-y-3">
+                    {teamData?.history
+                      .filter((h) => h.level === activeTab)
+                      .map((h, idx) => (
+                        <li
+                          key={idx}
+                          className="flex justify-between items-center bg-[#080a14] p-3 border border-gray-800/50 rounded-xl hover:border-purple-500/30 transition-colors"
+                        >
+                          {/* Left */}
+                          <div className="flex flex-col">
+                            <span className="text-base font-bold text-gray-200">
+                              {maskNumber(h?.mobile)}
                             </span>
+
+                            <div className="flex gap-2 text-[15px] text-gray-500 mt-0.5">
+                              <span>Level {h.level}</span>
+                              <span className="text-gray-600">|</span>
+                              <span className="text-cyan-400 font-bold">
+                                রিচার্জ : ৳ {h.deposit}
+                              </span>
+                            </div>
                           </div>
-                        </div>
 
-                        {/* Right */}
-                        <div className="text-right">
-                          <p className="text-[16px] text-gray-300">
-                            কমিশন:
-                            <span className="text-green-400 font-bold ml-1">
-                              ৳ {h.commission}
-                            </span>
-                          </p>
-                          <p className="text-[10px] text-gray-500">
-                            {new Date(h.time).toLocaleString()}
-                          </p>
-                        </div>
-                      </li>
-                    ))}
-                </ul>
-              ) : (
-                <div className="flex flex-col items-center justify-center h-36 text-gray-500 space-y-2 opacity-50">
-                  <FiActivity size={32} />
-                  <p className="text-sm">এই লেভেলে কোনো হিস্টরি নেই</p>
-                </div>
-              )}
+                          {/* Right */}
+                          <div className="text-right">
+                            <p className="text-[16px] text-gray-300">
+                              কমিশন:
+                              <span className="text-green-400 font-bold ml-1">
+                                ৳ {h.commission}
+                              </span>
+                            </p>
+                            <p className="text-[10px] text-gray-500">
+                              {new Date(h.time).toLocaleString()}
+                            </p>
+                          </div>
+                        </li>
+                      ))}
+                  </ul>
+                ) : (
+                  <div className="flex flex-col items-center justify-center h-36 text-gray-500 space-y-2 opacity-50">
+                    <FiActivity size={32} />
+                    <p className="text-sm">এই লেভেলে কোনো হিস্টরি নেই</p>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
 

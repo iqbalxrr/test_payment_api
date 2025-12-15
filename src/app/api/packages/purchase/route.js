@@ -50,6 +50,7 @@ export async function POST(req) {
     const order = {
       userId: user._id,
       packageId: pkg._id,
+      packageName: pkg.name,
       amount: pkg.amount,
       dailyIncome: pkg.dailyIncome,
       validDays: pkg.validDays,
