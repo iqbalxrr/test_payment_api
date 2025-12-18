@@ -259,6 +259,10 @@ export default function AdminHistoryPage() {
                 } else if (item.level1_milestone_bonus) {
                   displayType = "Milestone Bonus";
                   displayAmount = item.level1_milestone_bonus;
+
+                } else if (item.daily_income) {
+                  displayType = "daily Product Income";
+                  displayAmount = item.daily_income;
                 } else if (item.admin_adjustment !== undefined) {
                   displayType = item.admin_adjustment > 0 ? "Admin Added" : "Admin Deducted";
                   displayAmount = item.admin_adjustment;

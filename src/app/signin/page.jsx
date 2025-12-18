@@ -73,25 +73,25 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen max-w-lg mx-auto flex items-center justify-center bg-gradient-to-r from-violet-600 via-fuchsia-600 to-pink-600 relative">
+    <div className=" max-w-lg mx-auto flex items-center justify-center bg-gradient-to-r from-violet-600 via-fuchsia-600 to-pink-600 relative">
 
       {/* BORDER WRAPPER */}
-      <div className="w-full p-[1px] relative">
+      <div className="w-full min-h-screen flex justify-center items-center bg-gray-950/85 backdrop-blur-xl relative">
 
         {/* GLASS CARD */}
-        <div className="bg-gray-950/85 backdrop-blur-xl -mx-1 -mt-1 px-8 py-56 relative z-10">
+        <div className=" px-2 w-9/10  z-10">
 
-          {/* GLOW EFFECT */}
-          <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
-            <div className="absolute -top-[10%] left-[20%] w-[50%] h-[50%] bg-blue-600/5 rounded-full blur-[130px]"></div>
-            <div className="absolute top-[40%] -right-[10%] w-[40%] h-[40%] bg-purple-600/5 rounded-full blur-[120px]"></div>
-          </div>
-
-          {/* TITLE */}
+           {/* Logo */}
           <div className="text-center relative z-10">
-            <img src={amdimage.src} alt="AMD" className="w-52 mx-auto drop-shadow-lg" />
+            <img
+              src="/amd.png"
+              alt="AMD"
+              className="w-36 mx-auto drop-shadow-lg"
+            />
             <h1 className="text-4xl font-bold text-white mt-4">প্রবেশ করুন</h1>
-            <p className="text-green-300 text-sm mt-1">আপনার অ্যাকাউন্টে লগইন করুন</p>
+            <p className="text-green-300 text-sm mt-1">
+              আপনার অ্যাকাউন্টে লগইন করুন
+            </p>
           </div>
 
           {/* FORM */}
