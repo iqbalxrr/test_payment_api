@@ -76,9 +76,6 @@ export default function Withdraw() {
       });
 
       const data = await res.json();
-
-      console.log("Withdraw Response:", data);
-
       if (!res.ok) {
         return Toast.fire({
           icon: "error",
@@ -227,11 +224,11 @@ export default function Withdraw() {
             </div>
             <ul className="space-y-3">
               {[
-                "সময়: সকাল ০৯:০০ - সন্ধ্যা ০৬:০০ টা",
+                "সময়:সকাল ৮টা থেকে - রাত ৮টা পর্যন্ত",
                 `সর্বনিম্ন উত্তোলন: ৳১২০ টাকা`,
                 `সর্বোচ্চ উত্তোলন: ৳${max} টাকা`,
                 "প্রত্যেক ট্রান্স্যাকশনে ফি ১০%",
-                "দৈনিক সর্বোচ্চ ৩ বার উত্তোলন সম্ভব",
+                "দৈনিক সর্বোচ্চ ৫ বার উত্তোলন সম্ভব",
                 "ভুল তথ্য দিলে লেনদেন বাতিল হতে পারে",
               ].map((rule, i) => (
                 <li
