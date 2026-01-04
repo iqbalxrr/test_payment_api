@@ -61,7 +61,7 @@ export async function GET(req) {
     });
 
   } catch (err) {
-    console.log("Admin History Error:", err);
+    // console.log("Admin History Error:", err);
     return NextResponse.json({ error: err.message }, { status: 500 });
   }
 }

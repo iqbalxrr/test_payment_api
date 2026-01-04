@@ -24,7 +24,7 @@ export async function GET(req) {
 
     return NextResponse.json({ ok: true, list });
   } catch (err) {
-    console.log("API Error: ", err);
+    // console.log("API Error: ", err);
     return NextResponse.json({ error: err.message }, { status: 500 });
   }
 }

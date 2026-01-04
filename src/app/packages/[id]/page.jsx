@@ -34,7 +34,7 @@ export default function PackageDetailsPage() {
   const [pkg, setPkg] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  console.log("PACKAGE PAGE PARAMS:", useParams());
+  // console.log("PACKAGE PAGE PARAMS:", useParams());
   // ডাটা লোড করা
   useEffect(() => {
     async function loadPackage() {
@@ -43,7 +43,7 @@ export default function PackageDetailsPage() {
 
         if (res.ok) {
           const data = await res.json();
-          console.log(data);
+          // console.log(data);
           setPkg(data?.package || data);
         }
       } catch (error) {
@@ -77,7 +77,7 @@ export default function PackageDetailsPage() {
 
     if (!result.isConfirmed) return;
 
- try {
+    try {
       const res = await fetch("/api/packages/purchase", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -259,11 +259,20 @@ export default function PackageDetailsPage() {
         </div>
 
         {/* TERMS TEXT */}
-        <div className="flex gap-2 items-start bg-yellow-500/5 p-3 rounded-xl border border-yellow-500/10">
-          <FiCheckCircle className="text-yellow-500 mt-0.5 shrink-0" />
-          <p className="text-[11px] text-gray-400 leading-relaxed">
-            প্যাকেজটি কেনার ২৪ ঘন্টার মধ্যে আপনার প্রথম ইনকাম ওয়ালেটে যুক্ত হবে।
-            মেয়াদের পুরো সময় জুড়ে প্রতিদিন অটোমেটিক ইনকাম জমা হবে।
+        <div className="flex gap-2 items-start bg-yellow-500/7 p-3 rounded-xl border border-yellow-500/30">
+          <FiCheckCircle className="text-yellow-400 mt-0.5 shrink-0" />
+          <p className="text-[11px] text-yellow-100 leading-relaxed">
+            এই প্যাকেজটি আপনি{" "}
+            <span className="font-semibold text-pink-500">
+              একাধিকবার কিনতে পারবেন
+            </span>
+            । প্রতিবার নতুন করে প্যাকেজ কিনলে তা আলাদা হিসেবে গণ্য হবে এবং
+            প্রত্যেকটি প্যাকেজ থেকে আলাদাভাবে ইনকাম পাবেন।
+            <br />
+            <span className="text-gray-300">
+              প্যাকেজটি কেনার ২৪ ঘন্টার মধ্যে আপনার প্রথম ইনকাম ওয়ালেটে যুক্ত
+              হবে। মেয়াদের পুরো সময় জুড়ে প্রতিদিন অটোমেটিক ইনকাম জমা হবে।
+            </span>
           </p>
         </div>
       </div>

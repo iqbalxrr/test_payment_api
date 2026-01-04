@@ -28,7 +28,7 @@ export async function POST(req) {
     const orders = db.collection("orders");
 
     const deposit = await deposits.findOne({ _id: new ObjectId(depositId) });
-    console.log("Found deposit:", deposit);
+    // console.log("Found deposit:", deposit);
 
     if (!deposit)
       return NextResponse.json({ error: "Deposit not found" }, { status: 404 });
@@ -114,7 +114,7 @@ export async function POST(req) {
 
     return NextResponse.json({ ok: true, message: "Deposit Approved" });
   } catch (err) {
-    console.log("SERVER ERROR:", err.message);
+    // console.log("SERVER ERROR:", err.message);
     return NextResponse.json(
       { error: "Server Error", details: err.message },
       { status: 500 }

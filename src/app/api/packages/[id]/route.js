@@ -7,7 +7,7 @@ export async function GET(req, context) {
     const params = await context.params; // ✔️ FIX
     const id = params?.id;
 
-    console.log("ID Received:", id);
+    // console.log("ID Received:", id);
 
     if (!id) {
       return NextResponse.json({ ok: false, message: "ID not received" });

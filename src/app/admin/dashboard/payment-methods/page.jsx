@@ -24,7 +24,7 @@ export default function PaymentMethodsPage() {
           setNagadNumbers(json.data.nagad || [""]);
         }
       } catch (err) {
-        console.log("Load error", err);
+        // console.log("Load error", err);
       }
     };
 

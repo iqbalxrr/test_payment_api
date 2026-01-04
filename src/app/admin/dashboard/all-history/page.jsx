@@ -99,7 +99,7 @@ export default function AdminHistoryPage() {
         setOthers([]);
       }
     } catch (e) {
-      console.log(e);
+      // console.log(e);
     }
     setLoading(false);
   };

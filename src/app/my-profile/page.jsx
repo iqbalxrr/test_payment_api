@@ -166,12 +166,12 @@ export default function MyProfile() {
     {
       icon: <FiMessageSquare size={20} />,
       label: "কাস্টমার সাপোর্ট",
-      href: "https://t.me/your_channel_name",
+      href: "https://t.me/amd_support01",
     },
     {
       icon: <FiSend size={20} />,
       label: "অফিসিয়াল চ্যানেল",
-      href: "https://t.me/your_channel_name",
+      href: "https://t.me/+-5FZSx4nBUI3NzE9",
     },
     {
       icon: <FiInfo size={20} />,

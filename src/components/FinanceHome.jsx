@@ -36,7 +36,7 @@ const FinanceHome = () => {
     const menuItems = [
         { imgSrc: "/withdraw2.png", label: "প্রত্যাহার", href: "/withdraw" },
         { imgSrc: "/equipment3.png", label: "দৈনিক চেকিং", href: "/daily-checkin" },
-        { imgSrc: "/help5.png", label: "গ্রাহক সেবা", href: "https://t.me/your_channel_name"  },
+        { imgSrc: "/help5.png", label: "গ্রাহক সেবা", href: "https://t.me/amd_support01"  },
     ];
 
     return (
