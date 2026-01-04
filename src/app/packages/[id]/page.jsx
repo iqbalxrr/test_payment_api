@@ -14,6 +14,7 @@ import {
 } from "react-icons/fi";
 import { BiSolidOffer } from "react-icons/bi";
 import Swal from "sweetalert2";
+import { useAuth } from "@/hooks/useAuth";
 
 // SweetAlert2 Toast Mixin
 const Toast = Swal.mixin({
@@ -29,6 +30,7 @@ const Toast = Swal.mixin({
 });
 
 export default function PackageDetailsPage() {
+  const {user} = useAuth();
   const router = useRouter();
   const { id } = useParams();
   const [pkg, setPkg] = useState(null);
@@ -59,6 +61,12 @@ export default function PackageDetailsPage() {
 
   // কেনা ফাংশন (আপনার আগের পেজ থেকে নেওয়া)
   const handlePurchase = async () => {
+
+    if(!user){
+      router.push("/signin");
+      return;
+    }
+
     if (!pkg) return;
 
     // কনফার্মেশন অ্যালার্ট (অপশনাল, ইউজার এক্সপেরিয়েন্সের জন্য ভালো)
