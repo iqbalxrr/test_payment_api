@@ -1,12 +1,12 @@
 "use client";
 
 import { useAuth } from "@/hooks/useAuth";
+import { useRouter } from "next/navigation";
+
 import { useState, useEffect } from "react";
 import {
   FiUsers,
   FiDollarSign,
-  FiChevronLeft,
-  FiChevronRight,
   FiCopy,
   FiAward,
   FiActivity,
@@ -64,6 +64,7 @@ const fallbackTeamData = {
 
 export default function MyTeam() {
   const { user } = useAuth();
+  const router = useRouter();
   const [activeTab, setActiveTab] = useState(1);
   const [teamData, setTeamData] = useState(fallbackTeamData);
   const [listLoading, setListLoading] = useState(true);
@@ -96,18 +97,23 @@ export default function MyTeam() {
   };
 
   useEffect(() => {
+    if (!user) {
+      router.push("/signin");
+      return;
+    }
+  }, [user]);
+
+  useEffect(() => {
     async function loadTeam() {
       try {
         setListLoading(true);
         const res = await fetch("/api/team");
 
         if (res.status === 401) {
-          window.location.href = "/signin";
+          router.push("/signin");
           return;
         }
         const data = await res.json();
-
-
 
         if (!data.ok) {
           Toast.fire({ icon: "error", title: "ডেটা লোড ব্যর্থ!" });
@@ -163,8 +169,6 @@ export default function MyTeam() {
     }
     loadTeam();
   }, []);
-
-
 
   return (
     <div className="min-h-screen text-white font-sans  overflow-x-hidden">
