@@ -77,34 +77,29 @@ export default function PackageDetailsPage() {
 
     if (!result.isConfirmed) return;
 
-    try {
+ try {
       const res = await fetch("/api/packages/purchase", {
         method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ packageId: pkg._id }),
       });
 
-      if (res.redirected) {
-        window.location.href = res.url;
+      const data = await res.json();
+
+      // যদি আমাদের পাঠানো রিডাইরেক্ট অ্যাকশন থাকে
+      if (data.action === "REDIRECTION") {
+        router.push(data.url); // Next.js router দিয়ে পুশ করুন
         return;
       }
 
-      const data = await res.json();
       if (data.ok) {
-        Toast.fire({
-          icon: "success",
-          title: "সফলভাবে কেনা হয়েছে!",
-        });
-        setTimeout(() => {
-          window.location.href = "/my-order";
-        }, 1000);
+        Toast.fire({ icon: "success", title: "সফলভাবে কেনা হয়েছে!" });
+        router.push("/my-order");
       } else {
-        Toast.fire({
-          icon: "error",
-          title: data.message || "ব্যালেন্স অপর্যাপ্ত বা নেটওয়ার্ক সমস্যা!",
-        });
+        Toast.fire({ icon: "error", title: data.error || "সমস্যা হয়েছে!" });
       }
     } catch (err) {
-      Toast.fire({ icon: "error", title: "সার্ভার এরর!" });
+      Toast.fire({ icon: "error", title: "সার্ভার কানেকশন এরর!" });
     }
   };
 

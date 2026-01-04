@@ -27,17 +27,21 @@ export async function POST(req) {
       return NextResponse.json({ error: "Package not found" }, { status: 404 });
 
     // First Deposit Required
-    if (!user.depositTotal || user.depositTotal <= 0) {
-      return NextResponse.redirect(
-        new URL(`/deposit?packageId=${packageId}&amount=${pkg.amount}`, req.url)
-      );
+if (!user.depositTotal || user.depositTotal <= 0) {
+      return NextResponse.json({ 
+        ok: false, 
+        action: "REDIRECTION",
+        url: `/deposit?packageId=${packageId}&amount=${pkg.amount}` 
+      }, { status: 200 }); // status 200 ই রাখুন যাতে ফ্রন্টএন্ড সহজে ধরে
     }
 
     // Balance Check
-    if (user.balance < pkg.amount) {
-      return NextResponse.redirect(
-        new URL(`/deposit?packageId=${pkg._id}&amount=${pkg.amount}`, req.url)
-      );
+if (user.balance < pkg.amount) {
+      return NextResponse.json({ 
+        ok: false, 
+        action: "REDIRECTION",
+        url: `/deposit?packageId=${pkg._id}&amount=${pkg.amount}` 
+      }, { status: 200 });
     }
 
     // Deduct Balance

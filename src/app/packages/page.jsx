@@ -42,7 +42,7 @@ export default function PackagesPage() {
 
   const handlePurchase = (id) => {
 
-    console.log(id);
+    // console.log(id);
 
 
     router.push(`/packages/${id}`);
