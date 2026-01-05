@@ -1,5 +1,6 @@
 "use client";
 
+import DotsLoader from "@/components/Loader";
 import { useAuth } from "@/hooks/useAuth";
 import { useRouter } from "next/navigation";
 
@@ -63,7 +64,7 @@ const fallbackTeamData = {
 };
 
 export default function MyTeam() {
-  const { user } = useAuth();
+  const { user , loading } = useAuth();
   const router = useRouter();
   const [activeTab, setActiveTab] = useState(1);
   const [teamData, setTeamData] = useState(fallbackTeamData);
@@ -96,23 +97,27 @@ export default function MyTeam() {
     });
   };
 
-  useEffect(() => {
-    if (!user) {
-      router.push("/signin");
-      return;
-    }
-  }, [user]);
 
   useEffect(() => {
+  if (!loading && !user) {
+    router.replace("/signin");
+  }
+}, [loading, user]);
+
+
+  useEffect(() => {
+
+    if (!user) return;
+
     async function loadTeam() {
       try {
         setListLoading(true);
         const res = await fetch("/api/team");
 
-        if (res.status === 401) {
-          router.push("/signin");
-          return;
-        }
+        // if (res.status === 401) {
+        //   router.push("/signin");
+        //   return;
+        // }
         const data = await res.json();
 
         if (!data.ok) {
@@ -169,6 +174,7 @@ export default function MyTeam() {
     }
     loadTeam();
   }, []);
+
 
   return (
     <div className="min-h-screen text-white font-sans  overflow-x-hidden">
@@ -307,7 +313,7 @@ export default function MyTeam() {
                   </div>
                   <button
                     onClick={() =>
-                      copyToClipboard(teamData.referLink, "অনুলিপন ")
+                      copyToClipboard(`http://amdprime.com/signup?refCode=${user?.referCode}`, "অনুলিপন ")
                     }
                     className="p-2 bg-gray-800 hover:bg-gray-700 text-white rounded-lg transition-colors"
                   >

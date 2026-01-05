@@ -52,7 +52,7 @@ const PopupWelcome = () => {
               </p>
               <p>
                 🔹 উইথড্র সময়:{" "}
-                <span className="font-semibold">09:00–18:00</span>
+                <span className="font-semibold">সকাল ৮টা থেকে - রাত ৮টা পর্যন্ত</span>
               </p>
             </div>
 
@@ -65,7 +65,7 @@ const PopupWelcome = () => {
 
             <div className="mt-6 flex justify-center">
               <a
-                href="https://t.me/yourchannel"
+                href="https://t.me/+-5FZSx4nBUI3NzE9"
                 target="_blank"
                 className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 px-5 py-2 rounded-xl text-white font-semibold transition-all shadow-lg"
               >
