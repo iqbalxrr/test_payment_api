@@ -25,14 +25,23 @@ export async function POST(req) {
       return NextResponse.json({ error: "সব তথ্য দিতে হবে" }, { status: 400 });
     }
 
+   
+
     if (amount < 120 || amount > 20000) {
       return NextResponse.json({ error: "Amount must be 120–20000" }, { status: 400 });
     }
 
+
     const { db } = await getDB();
     const users = db.collection("users");
-
     const user = await users.findOne({ _id: new ObjectId(payload.userId) });
+
+    const depositCount = user?.depositCount;
+
+    if (depositCount === 0) {
+      return NextResponse.json({ error: "উত্তোলন করার জন্য প্রথমে পণ্য কেনা আবশ্যক" }, { status: 400 });
+    }
+
     if (!user) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
