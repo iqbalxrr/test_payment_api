@@ -308,7 +308,7 @@ export default function MyTeam() {
                       রেফার কোড
                     </span>
                     <span className="text-lg font-mono font-bold text-green-400 tracking-wider">
-                      {user?.referCode}
+                      {user?.referCode || "Loading..."}
                     </span>
                   </div>
                   <button

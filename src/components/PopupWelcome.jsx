@@ -52,7 +52,7 @@ const PopupWelcome = () => {
               </p>
               <p>
                 🔹 উইথড্র সময়:{" "}
-                <span className="font-semibold">সকাল ৮টা থেকে - রাত ৮টা পর্যন্ত</span>
+                <span className="font-semibold">সকাল ৮টা থেকে - রাত ৮টা <span className="pl-6 md:pl-0">পর্যন্ত</span> </span>
               </p>
             </div>
 

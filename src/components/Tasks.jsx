@@ -3,19 +3,16 @@ import { useState, useEffect } from 'react';
 import { FaTrophy, FaCheckCircle, FaChevronRight } from 'react-icons/fa'; // আইকন
 import { useAuth } from '@/hooks/useAuth'; // ধরে নেওয়া হলো useAuth একটি কাস্টম হুক
 
-// 🌟 ডিজাইন এনহ্যান্সমেন্ট: প্রোগ্রেস বারের জন্য Gradient Color Define করা হয়েছে
-const PROGRESS_GRADIENT = "linear-gradient(to right, #2899ff, #00c6ff)";
-const COMPLETED_GRADIENT = "linear-gradient(to right, #10b981, #34d399)"; 
 
 const tasksData = [
-    { id: 1, target: 3, reward: 60 },
-    { id: 2, target: 10, reward: 230 },
-    { id: 3, target: 25, reward: 570 },
-    { id: 4, target: 50, reward: 1800 },
-    { id: 5, target: 95, reward: 4000 },
-    { id: 6, target: 195, reward: 9800 },
-    { id: 7, target: 395, reward: 43000 },
-    { id: 8, target: 795, reward: 152000 },
+    { id: 1, target: 3, reward: 50 },
+    { id: 2, target: 10, reward: 150 },
+    { id: 3, target: 25, reward: 400 },
+    { id: 4, target: 50, reward: 1200 },
+    { id: 5, target: 95, reward: 3300 },
+    { id: 6, target: 195, reward: 8000 },
+    { id: 7, target: 395, reward: 40000 },
+    { id: 8, target: 795, reward: 142000 },
 ];
 
 /**

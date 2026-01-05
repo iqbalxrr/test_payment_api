@@ -2,14 +2,14 @@ import getDB from "./mongodb";
 import { ObjectId } from "mongodb";
 
 export const LEVEL_1_MILESTONES = [
-  { count: 3, reward: 60 },
-  { count: 10, reward: 230 },
-  { count: 25, reward: 570 },
-  { count: 50, reward: 1800 },
-  { count: 95, reward: 4000 },
-  { count: 195, reward: 9800 },
-  { count: 395, reward: 43000 },
-  { count: 795, reward: 152000 }
+  { count: 3, reward: 50 },
+  { count: 10, reward: 150 },
+  { count: 25, reward: 400 },
+  { count: 50, reward: 1200 },
+  { count: 95, reward: 3300 },
+  { count: 195, reward: 8000 },
+  { count: 395, reward: 40000 },
+  { count: 795, reward: 142000 }
 ];
 
 export async function checkAndAddTaskReward(userId) {
