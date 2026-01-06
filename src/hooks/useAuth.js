@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { createContext, useContext } from "react";
 import useSWR, { mutate } from "swr";
 
@@ -9,7 +8,7 @@ const AuthContext = createContext();
 const fetcher = (url) => fetch(url).then((res) => res.json());
 
 export function AuthProvider({ children }) {
-  const router = useRouter();
+
 
   const { data, isLoading, mutate: refreshUser } = useSWR("/api/auth/me", fetcher, {
     refreshInterval: 30000, 

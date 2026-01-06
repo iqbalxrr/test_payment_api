@@ -3,7 +3,6 @@
 import useSWR from "swr";
 import DotsLoader from "@/components/Loader";
 import { useAuth } from "@/hooks/useAuth";
-import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import {
   FiUsers,
@@ -28,7 +27,6 @@ const Toast = Swal.mixin({
 
 export default function MyTeam() {
   const { user, loading } = useAuth();
-  const router = useRouter();
   const [activeTab, setActiveTab] = useState(1);
 
   // SWR for Caching and Optimized Data Fetching
@@ -46,7 +44,7 @@ export default function MyTeam() {
 
   useEffect(() => {
     if (!loading && !user) {
-      router.replace("/signin");
+      window.location.href = "/signin";
     }
   }, [loading, user]);
 

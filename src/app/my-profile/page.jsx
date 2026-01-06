@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState, useEffect } from "react";
+import {  useEffect } from "react";
 import Swal from "sweetalert2";
 import { useAuth } from "@/hooks/useAuth";
 
