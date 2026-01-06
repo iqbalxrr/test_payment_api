@@ -1,19 +1,18 @@
+
+// app/api/auth/logout/route.js
 import { NextResponse } from "next/server";
 
 export async function POST() {
-  const res = NextResponse.json({ ok: true, message: "Logged out" });
+  const res = NextResponse.json({ ok: true });
 
-  // কুকি ক্লিয়ার করার সময় expires এবং maxAge দুটোই সেট করা ভালো
+  // Clear the token cookie
   res.cookies.set("token", "", {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     path: "/",
-    expires: new Date(0), 
-    maxAge: 0,
+    maxAge: 0, // expire immediately
     sameSite: "lax",
   });
-
-  res.headers.set('Cache-Control', 'no-store, max-age=0');
 
   return res;
 }
