@@ -16,7 +16,6 @@ export async function GET(req) {
     }
 
     const { db } = await getDB();
-
     const userId = new ObjectId(payload.userId);
 
     const list = await db
@@ -25,7 +24,15 @@ export async function GET(req) {
       .sort({ createdAt: -1 })
       .toArray();
 
-    return NextResponse.json({ ok: true, list });
+    return NextResponse.json(
+      { ok: true, list },
+      {
+        status: 200,
+        headers: {
+          'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=30',
+        },
+      }
+    );
   } catch (err) {
     return NextResponse.json({ error: err.message }, { status: 500 });
   }

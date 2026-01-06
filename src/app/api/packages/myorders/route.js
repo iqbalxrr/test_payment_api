@@ -7,37 +7,53 @@ export async function GET(req) {
   try {
     const token = req.cookies.get("token")?.value;
     if (!token)
-      return NextResponse.redirect(new URL("/signin", req.url));
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     const decoded = verifyToken(token);
     if (!decoded)
-      return NextResponse.redirect(new URL("/signin", req.url));
+      return NextResponse.json({ error: "Invalid token" }, { status: 401 });
 
     const { db } = await getDB();
 
-    // Fetch user active orders
+    // ১. ইউজারের একটিভ অর্ডারগুলো খুঁজে বের করা এবং নতুন অর্ডারগুলো আগে দেখানো (sort)
     const orders = await db
       .collection("orders")
       .find({
         userId: new ObjectId(decoded.userId),
         status: "active",
       })
+      .sort({ createdAt: -1 }) 
       .toArray();
 
-    // Fetch package details for each order
+    if (orders.length === 0) {
+      return NextResponse.json({ ok: true, orders: [] });
+    }
+
+    // ২. প্যাকেজ আইডিগুলো সংগ্রহ করা
     const packageIds = orders.map((o) => new ObjectId(o.packageId));
 
+    // ৩. সকল প্রয়োজনীয় প্যাকেজ ডিটেইলস একবারেই ফেচ করা
     const packages = await db
       .collection("packages")
       .find({ _id: { $in: packageIds } })
       .toArray();
 
+    // ৪. অর্ডার এবং প্যাকেজ ডাটা কম্বাইন করা
     const finalOrders = orders.map((o) => ({
       ...o,
       package: packages.find((p) => p._id.toString() === o.packageId.toString()) || null,
     }));
 
-    return NextResponse.json({ ok: true, orders: finalOrders });
+    // ৫. ক্যাশিং হেডারসহ রেসপন্স পাঠানো
+    return NextResponse.json(
+      { ok: true, orders: finalOrders },
+      {
+        status: 200,
+        headers: {
+          "Cache-Control": "public, s-maxage=30, stale-while-revalidate=15",
+        },
+      }
+    );
   } catch (err) {
     return NextResponse.json({ error: err.message }, { status: 500 });
   }

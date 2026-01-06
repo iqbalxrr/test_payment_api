@@ -1,48 +1,24 @@
 "use client";
 
-import { createContext, useContext, useState, useEffect } from "react";
+import { createContext, useContext } from "react";
+import useSWR, { mutate } from "swr";
 
 const AuthContext = createContext();
 
+const fetcher = (url) => fetch(url).then((res) => res.json());
+
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
+  // SWR handles fetching, caching and auto-refreshing
+  const { data, isLoading, mutate: refreshUser } = useSWR("/api/auth/me", fetcher, {
+    refreshInterval: 30000, 
+    revalidateOnFocus: true, 
+    dedupingInterval: 60000,   
+  });
 
-  // Fetch user info from server on mount
-  useEffect(() => {
-    async function fetchUser() {
-      try {
-        const res = await fetch("/api/auth/me", {
-          method: "GET",
-          credentials: "include",
-        });
+  const user = data?.user || null;
+  const loading = isLoading;
 
-        if (res.ok) {
-          const data = await res.json();
-          setUser(data.user);
-        } else {
-          setUser(null);
-        }
-      } catch (err) {
-        setUser(null);
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    fetchUser();
-  }, []);
-
-  // 🟢 UI Refresh function
-  const refreshUser = async () => {
-    const res = await fetch("/api/auth/me", {
-      credentials: "include",
-    });
-    const data = await res.json();
-    if (data.ok) setUser(data.user);
-  };
-
-  // Logout
+  // Logout function
   const logout = async () => {
     try {
       await fetch("/api/auth/logout", {
@@ -52,7 +28,9 @@ export function AuthProvider({ children }) {
     } catch (err) {
       console.error(err);
     } finally {
-      setUser(null);
+      // SWR ক্যাশ ক্লিয়ার করে ইউজারকে নাল করে দেওয়া
+      refreshUser(null, false);
+      window.location.href = "/signin";
     }
   };
 
@@ -62,7 +40,7 @@ export function AuthProvider({ children }) {
         user,
         loading,
         logout,
-        refreshUser, // 🔥 Added refreshUser here
+        refreshUser, 
       }}
     >
       {children}
@@ -70,7 +48,6 @@ export function AuthProvider({ children }) {
   );
 }
 
-// Hook
 export function useAuth() {
   return useContext(AuthContext);
 }

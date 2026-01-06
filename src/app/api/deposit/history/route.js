@@ -18,13 +18,20 @@ export async function GET(req) {
 
     const list = await db
       .collection("deposits")
-      .find({ userId })       // ← now correct
+      .find({ userId })
       .sort({ createdAt: -1 })
       .toArray();
 
-    return NextResponse.json({ ok: true, list });
+    return NextResponse.json(
+      { ok: true, list },
+      {
+        status: 200,
+        headers: {
+          'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=30',
+        },
+      }
+    );
   } catch (err) {
-    // console.log("API Error: ", err);
     return NextResponse.json({ error: err.message }, { status: 500 });
   }
 }
