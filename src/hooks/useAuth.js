@@ -29,13 +29,9 @@ export function AuthProvider({ children }) {
       });
 
       if (res.ok) {
-        // ১. SWR গ্লোবাল ক্যাশ পুরোপুরি ক্লিয়ার করা
-        await mutate("/api/auth/me", null, false);
-        
-        // ২. লোকাল স্টেট আপডেট
-        refreshUser(null, false);
 
-        // ৩. হার্ড রিফ্রেশ দিয়ে হোম পেজে পাঠানো (যাতে কোনো ক্যাশ না থাকে)
+        await mutate("/api/auth/me", null, false);
+        refreshUser(null, false);
         window.location.href = "/";
       }
     } catch (err) {
