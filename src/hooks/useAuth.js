@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { createContext, useContext } from "react";
 import useSWR, { mutate } from "swr";
 
@@ -8,11 +9,13 @@ const AuthContext = createContext();
 const fetcher = (url) => fetch(url).then((res) => res.json());
 
 export function AuthProvider({ children }) {
-  // SWR handles fetching, caching and auto-refreshing
+  const router = useRouter();
+
   const { data, isLoading, mutate: refreshUser } = useSWR("/api/auth/me", fetcher, {
     refreshInterval: 30000, 
     revalidateOnFocus: true, 
-    dedupingInterval: 60000,   
+    // ইউজার ডাটার জন্য dedupingInterval কম রাখা ভালো
+    dedupingInterval: 2000,   
   });
 
   const user = data?.user || null;
@@ -21,16 +24,23 @@ export function AuthProvider({ children }) {
   // Logout function
   const logout = async () => {
     try {
-      await fetch("/api/auth/logout", {
+      const res = await fetch("/api/auth/logout", {
         method: "POST",
         credentials: "include",
       });
+
+      if (res.ok) {
+        // ১. SWR গ্লোবাল ক্যাশ পুরোপুরি ক্লিয়ার করা
+        await mutate("/api/auth/me", null, false);
+        
+        // ২. লোকাল স্টেট আপডেট
+        refreshUser(null, false);
+
+        // ৩. হার্ড রিফ্রেশ দিয়ে হোম পেজে পাঠানো (যাতে কোনো ক্যাশ না থাকে)
+        window.location.href = "/";
+      }
     } catch (err) {
-      console.error(err);
-    } finally {
-      // SWR ক্যাশ ক্লিয়ার করে ইউজারকে নাল করে দেওয়া
-      refreshUser(null, false);
-      window.location.href = "/signin";
+      console.error("Logout failed:", err);
     }
   };
 

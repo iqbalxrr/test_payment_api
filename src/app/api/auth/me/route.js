@@ -22,7 +22,10 @@ export async function GET(req) {
     return NextResponse.json({ user }, { 
       status: 200,
       headers: {
-        'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=15'
+        // 'public' বাদ দিয়ে 'no-store' অথবা 'private' ব্যবহার করুন
+        'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+        'Pragma': 'no-cache',
+        'Expires': '0',
       }
     });
 

@@ -6,7 +6,8 @@ import { ObjectId } from "mongodb";
 export async function GET(req) {
   try {
     const token = req.cookies.get("token")?.value;
-    if (!token) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    if (!token)
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     const decoded = verifyToken(token);
     const userId = new ObjectId(decoded.userId);
@@ -15,25 +16,60 @@ export async function GET(req) {
     const users = db.collection("users");
     const history = db.collection("referralHistory");
 
-    const now = new Date();
-    const startOfToday = new Date(now.setHours(0, 0, 0, 0));
+    const startOfToday = new Date();
+    startOfToday.setHours(0, 0, 0, 0);
 
-    // সব কুয়েরি একসাথে প্যারালালভাবে রান হবে (Performance Optimized)
-    const [level1, level2, level3, userData, depositedUsersCount, todayIncomeResults, levelHistory] = await Promise.all([
-      users.find({ referBy: userId }).project({ mobile: 1, createdAt: 1 }).toArray(),
-      users.find({ referBy2: userId }).project({ mobile: 1, createdAt: 1 }).toArray(),
-      users.find({ referBy3: userId }).project({ mobile: 1, createdAt: 1 }).toArray(),
-      users.findOne({ _id: userId }, { projection: { referCode: 1, level1Income: 1, level2Income: 1, level3Income: 1 } }),
-      history.aggregate([
-        { $match: { referrerId: userId } },
-        { $group: { _id: { depositorId: "$depositorId", level: "$level" } } },
-        { $group: { _id: "$_id.level", count: { $sum: 1 } } }
-      ]).toArray(),
-      history.aggregate([
-        { $match: { referrerId: userId, createdAt: { $gte: startOfToday } } },
-        { $group: { _id: "$level", todayIncome: { $sum: "$commissionEarned" } } }
-      ]).toArray(),
-      history.find({ referrerId: userId }).sort({ createdAt: -1 }).toArray()
+    const [
+      level1,
+      level2,
+      level3,
+      userData,
+      depositedUsersCount,
+      todayIncomeResults,
+      levelHistory,
+    ] = await Promise.all([
+      users
+        .find({ referBy: userId })
+        .project({ mobile: 1, createdAt: 1 })
+        .toArray(),
+      users
+        .find({ referBy2: userId })
+        .project({ mobile: 1, createdAt: 1 })
+        .toArray(),
+      users
+        .find({ referBy3: userId })
+        .project({ mobile: 1, createdAt: 1 })
+        .toArray(),
+      users.findOne(
+        { _id: userId },
+        {
+          projection: {
+            referCode: 1,
+            level1Income: 1,
+            level2Income: 1,
+            level3Income: 1,
+          },
+        }
+      ),
+      history
+        .aggregate([
+          { $match: { referrerId: userId } },
+          { $group: { _id: { depositorId: "$depositorId", level: "$level" } } },
+          { $group: { _id: "$_id.level", count: { $sum: 1 } } },
+        ])
+        .toArray(),
+      history
+        .aggregate([
+          { $match: { referrerId: userId, createdAt: { $gte: startOfToday } } },
+          {
+            $group: {
+              _id: "$level",
+              todayIncome: { $sum: "$commissionEarned" },
+            },
+          },
+        ])
+        .toArray(),
+      history.find({ referrerId: userId }).sort({ createdAt: -1 }).toArray(),
     ]);
 
     // ডিপোজিট ডাটা ফরম্যাটিং
@@ -50,40 +86,45 @@ export async function GET(req) {
       level3: todayIncomeResults.find((r) => r._id === 3)?.todayIncome || 0,
     };
 
-    const totalTodayIncome = todayIncome.level1 + todayIncome.level2 + todayIncome.level3;
+    const totalTodayIncome =
+      todayIncome.level1 + todayIncome.level2 + todayIncome.level3;
 
-    return NextResponse.json({
-      ok: true,
-      referCode: userData?.referCode,
-      referLink: `${process.env.NEXT_PUBLIC_APP_URL}/signup?refCode=${userData?.referCode}`,
-      counts: {
-        level1: level1.length,
-        level2: level2.length,
-        level3: level3.length,
-        deposited: depositedCounts,
+    return NextResponse.json(
+      {
+        ok: true,
+        referCode: userData?.referCode,
+        referLink: `${process.env.NEXT_PUBLIC_APP_URL}/signup?refCode=${userData?.referCode}`,
+        counts: {
+          level1: level1.length,
+          level2: level2.length,
+          level3: level3.length,
+          deposited: depositedCounts,
+        },
+        income: {
+          level1Income: userData?.level1Income || 0,
+          level2Income: userData?.level2Income || 0,
+          level3Income: userData?.level3Income || 0,
+          today: todayIncome,
+          totalToday: totalTodayIncome,
+        },
+        history: levelHistory.map((h) => ({
+          level: h.level,
+          mobile: h.mobile,
+          deposit: h.depositAmount,
+          commission: h.commissionEarned,
+          time: h.createdAt,
+        })),
       },
-      income: {
-        level1Income: userData?.level1Income || 0,
-        level2Income: userData?.level2Income || 0,
-        level3Income: userData?.level3Income || 0,
-        today: todayIncome,
-        totalToday: totalTodayIncome,
-      },
-      history: levelHistory.map((h) => ({
-        level: h.level,
-        mobile: h.mobile,
-        deposit: h.depositAmount,
-        commission: h.commissionEarned,
-        time: h.createdAt,
-      })),
-    }, {
-      status: 200,
-      headers: {
-        // Next.js এবং ব্রাউজার ক্যাশ কন্ট্রোল
-        'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=30'
+      {
+        status: 200,
+        headers: {
+          "Cache-Control":
+            "no-store, no-cache, must-revalidate, proxy-revalidate",
+          Pragma: "no-cache",
+          Expires: "0",
+        },
       }
-    });
-
+    );
   } catch (e) {
     console.error("API Error:", e.message);
     return NextResponse.json(

@@ -12,9 +12,9 @@ export default function PackagesPage() {
   const router = useRouter();
 
   // SWR for fetching and caching packages
-  const { data, isLoading } = useSWR("/api/packages/list", fetcher, {
-    revalidateOnFocus: false, // ট্যাব চেঞ্জ করলে রি-লোডের দরকার নেই
-    dedupingInterval: 3600000, // ১ ঘণ্টা পর্যন্ত একই ডাটা দেখাবে
+  const { data, isLoading } = useSWR("/api/packages/list", fetcher,  {
+    revalidateOnFocus: false, 
+    dedupingInterval: 60000,
   });
 
   const packages = data?.packages || [];

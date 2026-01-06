@@ -36,13 +36,11 @@ export default function MyTeam() {
     user ? "/api/team" : null,
     fetcher,
     {
-      revalidateOnFocus: false,
       keepPreviousData: true,
       dedupingInterval: 60000,
       revalidateOnFocus: true,
-      keepPreviousData: true,
-      dedupingInterval: 60000,
-      refreshInterval: 60000,
+      refreshInterval: 20000,
+      shouldRetryOnError: true,
     }
   );
 
