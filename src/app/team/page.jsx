@@ -29,7 +29,6 @@ export default function MyTeam() {
   const { user, loading } = useAuth();
   const [activeTab, setActiveTab] = useState(1);
 
-  // SWR for Caching and Optimized Data Fetching
   const { data: resData, isLoading } = useSWR(
     user ? "/api/team" : null,
     fetcher,
@@ -64,10 +63,8 @@ export default function MyTeam() {
     return str.slice(0, 3) + "*****" + str.slice(-3);
   };
 
-  // যদি ডাটা লোড না হয় এবং ক্যাশও না থাকে তবেই লোডার দেখাবে
   if (isLoading && !resData) return <DotsLoader />;
 
-  // ডাটা স্ট্রাকচার সেফটি চেক
   const teamData = resData?.ok ? resData : null;
   const totalreferIncome =
     user?.level1Income + user?.level2Income + user?.level3Income || 0;
@@ -106,7 +103,9 @@ export default function MyTeam() {
                 <div className="bg-[#10121b] rounded-xl p-4 h-full flex flex-col items-center justify-center text-center relative overflow-hidden">
                   <FiUsers className="text-cyan-400 text-lg mb-1" />
                   <p className="text-xl font-black text-white">
-                    {user?.totalRefers || 0}
+                    {(teamData?.counts?.level1 || 0) + 
+                     (teamData?.counts?.level2 || 0) + 
+                     (teamData?.counts?.level3 || 0)}
                   </p>
                   <p className="text-[11px] text-gray-400 font-bold uppercase tracking-wider">
                     মোট সদস্য
@@ -131,10 +130,11 @@ export default function MyTeam() {
             </div>
           </div>
 
-          {/* INCOME BREAKDOWN (Level wise) */}
+          {/* INCOME BREAKDOWN (Level wise - Total Income) */}
           <div className="grid grid-cols-3 gap-2">
             {[1, 2, 3].map((l) => {
-              const todayInc = teamData?.income?.today[`level${l}`] || 0;
+              // এখানে পরিবর্তন করা হয়েছে: today এর বদলে মোট ইনকাম নেওয়া হয়েছে
+              const levelTotalInc = teamData?.income[`level${l}Income`] || 0;
               const totalM = teamData?.counts[`level${l}`] || 0;
               const depM = teamData?.counts?.deposited[`level${l}`] || 0;
 
@@ -147,7 +147,7 @@ export default function MyTeam() {
                     লেভেল {l}
                   </p>
                   <p className="text-[18px] font-bold text-cyan-200">
-                    ৳{todayInc.toLocaleString("en-IN")}
+                    ৳{levelTotalInc.toLocaleString("en-IN")}
                   </p>
                   <p className="text-[11px] mt-1 text-green-400">
                     ডিপোজিট : <span className="font-bold">{depM}</span>/{" "}
@@ -158,7 +158,7 @@ export default function MyTeam() {
             })}
           </div>
 
-          {/* INVITE SECTION */}
+          {/* INVITE SECTION (Rest of the code remains same) */}
           <div className="relative rounded-3xl overflow-hidden shadow-lg group">
             <div className="relative bg-[#0f111a] m-[1px] rounded-[22px] p-6 space-y-4">
               <h2 className="text-lg font-bold text-center text-white flex items-center justify-center gap-2">

@@ -127,7 +127,7 @@ export default function MyProfile() {
       icon: "success",
       title: `লগআউট সফল হয়েছে!`,
     });
-    window.location.href = "/";
+    window.location.href = "/signin";
   };
 
   const walletData = {
