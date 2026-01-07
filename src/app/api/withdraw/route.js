@@ -39,7 +39,7 @@ export async function POST(req) {
 
     const { db } = await getDB();
     const users = db.collection("users");
-    const user = await users.findOne({ _id: new ObjectId(payload.userId) });
+    const user = await users.findOne({ _id: new ObjectId(decoded.userId) });
 
     const depositCount = user?.depositCount;
 
