@@ -1,4 +1,3 @@
-// File: /api/deposit/request/route.js
 import { NextResponse } from "next/server";
 import getDB from "@/lib/mongodb";
 import { verifyToken } from "@/lib/auth";
@@ -14,44 +13,58 @@ export async function POST(req) {
 
     const { amount, trxId, method, packageId } = await req.json();
 
-    if (!amount || amount <= 0)
-      return NextResponse.json({ error: "Invalid amount" }, { status: 400 });
+    const cleanTrxId = trxId?.toString().trim().toUpperCase();
+    if (!cleanTrxId || cleanTrxId.length < 8) {
+       return NextResponse.json({ error: "সঠিক ট্রানজেকশন আইডি দিন" }, { status: 400 });
+    }
 
     const { db } = await getDB();
     const deposits = db.collection("deposits");
+  
+    // ১. আমরা আগেই একটি নতুন আইডি জেনারেট করব
+    const generatedId = new ObjectId();
+
+    // ২. findOneAndUpdate অপারেশন
+    const result = await deposits.findOneAndUpdate(
+      { trxId: cleanTrxId }, // এই আইডি দিয়ে খুঁজবে
+      {
+        $setOnInsert: { 
+          _id: generatedId, // 🔥 আমরা ম্যানুয়ালি আমাদের আইডিটি বসিয়ে দিচ্ছি
+          userId: new ObjectId(decoded.userId),
+          amount: Number(amount),
+          trxId: cleanTrxId,
+          method,
+          packageId: packageId || null,
+          status: "pending",
+          createdAt: new Date(),
+        }
+      },
+      { 
+        upsert: true, 
+        returnDocument: "after", 
+        includeResultMetadata: false 
+      }
+    );
 
 
-      // ---------------------------------------------------------
-    // 🚫 CHECK: SAME trxId already used?
-    // ---------------------------------------------------------
-    const existing = await deposits.findOne({ trxId: trxId });
+    const returnedDoc = result.value || result;
 
-    if (existing) {
-      return NextResponse.json(
-        {
-          error: "This transaction ID has already been used!",
-          used: true
-        },
-        { status: 400 }
-      );
+    if (!returnedDoc._id.equals(generatedId)) {
+         return NextResponse.json({ error: "এই ট্রানজেকশন আইডিটি ইতিমধ্যে ব্যবহার করা হয়েছে!" }, { status: 400 });
     }
 
-    await deposits.insertOne({
-      userId: new ObjectId(decoded.userId),
-      amount,
-      trxId,
-      method,
-      packageId,
-      status: "pending",
-      createdAt: new Date(),
-    });
-
+    // ৫. সাকসেস রেসপন্স
     return NextResponse.json({
       ok: true,
-      message: "Deposit request submitted!",
+      message: "আপনার আবেদনটি সফলভাবে জমা হয়েছে।",
     });
 
   } catch (err) {
-    return NextResponse.json({ error: "Server Error", details: err.message }, { status: 500 });
+    console.error("Deposit Error:", err);
+    // ইনডেক্স এরর ধরলে (Extra Safety)
+    if (err.code === 11000) { 
+      return NextResponse.json({ error: "ডুপ্লিকেট ট্রানজেকশন আইডি!" }, { status: 400 });
+    }
+    return NextResponse.json({ error: "সার্ভার এরর" }, { status: 500 });
   }
 }

@@ -6,62 +6,78 @@ import { ObjectId } from "mongodb";
 export async function POST(req) {
   try {
     const token = req.cookies.get("token")?.value;
-    if (!token)
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    if (!token) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     const decoded = verifyToken(token);
-    if (!decoded)
-      return NextResponse.json({ error: "Invalid token" }, { status: 401 });
+    if (!decoded) return NextResponse.json({ error: "Invalid token" }, { status: 401 });
 
     const { amount, method, account } = await req.json();
+    const withdrawAmount = Number(amount);
 
-    // ⏰ Time check
+    // ১. সময় চেক
     const now = new Date();
     const bdHour = (now.getUTCHours() + 6) % 24;
-
     if (bdHour < 8 || bdHour >= 20) {
-      return NextResponse.json(
-        { error: "উত্তোলন সময় সীমা শেষ (সকাল ৮টা - রাত ৮টা)" },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: "উত্তোলন সময় সীমা শেষ (সকাল ৮টা - রাত ৮টা)" }, { status: 400 });
     }
 
-    if (!amount || !method || !account) {
+    // ২. ইনপুট ভ্যালিডেশন
+    if (!withdrawAmount || !method || !account) {
       return NextResponse.json({ error: "সব তথ্য দিতে হবে" }, { status: 400 });
     }
-
-    if (amount < 120 || amount > 20000) {
-      return NextResponse.json(
-        { error: "Amount must be 120–20000" },
-        { status: 400 }
-      );
+    if (withdrawAmount < 120 || withdrawAmount > 20000) {
+      return NextResponse.json({ error: "Amount must be 120–20000" }, { status: 400 });
     }
 
     const { db } = await getDB();
     const users = db.collection("users");
+    const withdraws = db.collection("withdraws"); 
+
     const user = await users.findOne({ _id: new ObjectId(decoded.userId) });
+    if (!user) return NextResponse.json({ error: "User not found" }, { status: 404 });
 
-    const depositCount = user?.depositCount;
+    if (!user.depositCount || user.depositCount === 0) {
+      return NextResponse.json({ error: "উত্তোলন করার জন্য প্রথমে পণ্য কেনা আবশ্যক" }, { status: 400 });
+    }
 
-    if (depositCount === 0) {
+    // 🔥 নতুন সুরক্ষা: কোনো পেন্ডিং রিকোয়েস্ট আছে কি না চেক করুন
+    const pendingRequest = await withdraws.findOne({ 
+      userId: user._id, 
+      status: "pending" 
+    });
+
+    if (pendingRequest) {
       return NextResponse.json(
-        { error: "উত্তোলন করার জন্য প্রথমে পণ্য কেনা আবশ্যক" },
+        { error: "আপনার একটি রিকোয়েস্ট ইতিমধ্যে পেন্ডিং আছে। সেটি সম্পন্ন হওয়া পর্যন্ত অপেক্ষা করুন।" },
         { status: 400 }
       );
     }
 
-    if (!user) {
-      return NextResponse.json({ error: "User not found" }, { status: 404 });
+    // ৩. ব্যালেন্স কাটা (Atomic Update)
+    const updateResult = await users.updateOne(
+      { 
+        _id: user._id, 
+        balance: { $gte: withdrawAmount } 
+      },
+      { 
+        $inc: { balance: -withdrawAmount } 
+      }
+    );
+
+    if (updateResult.modifiedCount === 0) {
+      return NextResponse.json(
+        { error: "পর্যাপ্ত ব্যালেন্স নেই অথবা প্রসেসটি ইতিমধ্যে সম্পন্ন হয়েছে" },
+        { status: 400 }
+      );
     }
 
-    const fee = Math.ceil(amount * 0.1);
-    const finalAmount = amount - fee;
+    // ৪. রেকর্ড সেভ করা
+    const fee = Math.ceil(withdrawAmount * 0.1);
+    const finalAmount = withdrawAmount - fee;
 
-    await users.updateOne({ _id: user._id }, { $inc: { balance: -amount } });
-
-    await db.collection("withdraws").insertOne({
+    await withdraws.insertOne({
       userId: user._id,
-      amount,
+      amount: withdrawAmount,
       fee,
       finalAmount,
       method,
@@ -70,8 +86,10 @@ export async function POST(req) {
       createdAt: new Date(),
     });
 
-    return NextResponse.json({ ok: true });
+    return NextResponse.json({ ok: true, message: "Withdraw request successful" });
+
   } catch (err) {
-    return NextResponse.json({ error: err.message }, { status: 500 });
+    console.error("Withdraw Error:", err);
+    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
   }
 }

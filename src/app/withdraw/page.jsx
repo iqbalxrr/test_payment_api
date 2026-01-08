@@ -27,15 +27,17 @@ const Toast = Swal.mixin({
 });
 
 export default function Withdraw() {
-  const { user, refreshUser , loading } = useAuth();
+  const { user, refreshUser, loading: authLoading } = useAuth();
   const [amount, setAmount] = useState("");
+  // নতুন স্টেট: রিকোয়েস্ট চলাকালীন বাটন লক করার জন্য
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-   /* ---------- Auto Redirect ---------- */
-   useEffect(() => {
-     if (!loading && !user) {
-       window.location.href = "/signin";
-     }
-   }, [loading, user]);
+  /* ---------- Auto Redirect ---------- */
+  useEffect(() => {
+    if (!authLoading && !user) {
+      window.location.href = "/signin";
+    }
+  }, [authLoading, user]);
 
   const bankName = user?.bindCard?.bankName || "স্থাপন করা হয়নি";
   const bankNumber = user?.bindCard?.number || "স্থাপন করা হয়নি";
@@ -47,6 +49,8 @@ export default function Withdraw() {
   const handleWithdraw = async () => {
     const amt = Number(amount);
 
+    // ১. প্রাথমিক ভ্যালিডেশন
+    if (isSubmitting) return; // যদি অলরেডি প্রসেসিং থাকে তবে কাজ করবে না
     if (!amt) return Toast.fire({ icon: "error", title: "পরিমান লিখুন!" });
     if (!isCardSet)
       return Toast.fire({
@@ -64,19 +68,23 @@ export default function Withdraw() {
       return Toast.fire({ icon: "error", title: `সর্বোচ্চ ${max} টাকা` });
 
     try {
+      setIsSubmitting(true); // বাটন লক করা হলো
+
       const res = await fetch("/api/withdraw", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
         body: JSON.stringify({
           amount: amt,
-          method :bankName,
+          method: bankName,
           account: bankNumber,
         }),
       });
 
       const data = await res.json();
+      
       if (!res.ok) {
+        setIsSubmitting(false); // এরর হলে বাটন আবার খুলে দেওয়া হলো
         return Toast.fire({
           icon: "error",
           title: data.error || "Failed",
@@ -92,11 +100,13 @@ export default function Withdraw() {
       await refreshUser();
     } catch (error) {
       Toast.fire({ icon: "error", title: "Something went wrong!" });
+    } finally {
+      setIsSubmitting(false); // কাজ শেষ হলে বাটন আনলক হবে
     }
   };
 
   return (
-    <div className="min-h-screen   font-sans relative overflow-x-hidden text-white">
+    <div className="min-h-screen font-sans relative overflow-x-hidden text-white">
       <div className="max-w-lg mx-auto bg-color pb-24 relative z-10">
         {/* HEADER */}
         <header className="sticky top-0 z-50 py-4 bg-[#080a14]/80 backdrop-blur-xl border-b border-white/10 shadow-lg text-center">
@@ -106,11 +116,10 @@ export default function Withdraw() {
         </header>
 
         <div className="p-5 space-y-6">
-          {/* BALANCE CARD (HUD Style) */}
+          {/* BALANCE CARD */}
           <div className="relative rounded-3xl p-[1px] bg-gradient-to-br from-green-500/50 via-cyan-500/50 to-blue-500/50">
             <div className="bg-[#10121b] rounded-[23px] p-6 relative overflow-hidden text-center">
               <div className="absolute top-0 right-0 w-32 h-32 bg-green-500/10 blur-[40px] rounded-full"></div>
-
               <p className="text-gray-400 font-bold uppercase text-xs tracking-widest mb-2 flex items-center justify-center gap-2">
                 <FiActivity className="text-green-400" /> বর্তমান ব্যালেন্স
               </p>
@@ -130,7 +139,7 @@ export default function Withdraw() {
             </div>
           </div>
 
-          {/* BANK INFO (Read Only) */}
+          {/* BANK INFO */}
           <div className="space-y-3">
             <div className="flex justify-between items-center text-sm font-bold text-gray-300 px-1">
               <span>ব্যাংক তথ্য</span>
@@ -145,14 +154,8 @@ export default function Withdraw() {
               <div className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-600">
                 <FiLock size={20} />
               </div>
-              <p className="text-xs text-gray-500 uppercase font-bold mb-1">
-                ব্যাংক নাম
-              </p>
-              <p
-                className={`font-bold text-lg ${
-                  !isCardSet ? "text-red-400" : "text-cyan-400"
-                }`}
-              >
+              <p className="text-xs text-gray-500 uppercase font-bold mb-1">ব্যাংক নাম</p>
+              <p className={`font-bold text-lg ${!isCardSet ? "text-red-400" : "text-cyan-400"}`}>
                 {bankName}
               </p>
             </div>
@@ -161,14 +164,8 @@ export default function Withdraw() {
               <div className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-600">
                 <FiLock size={20} />
               </div>
-              <p className="text-xs text-gray-500 uppercase font-bold mb-1">
-                একাউন্ট নাম্বার
-              </p>
-              <p
-                className={`font-mono font-bold text-lg ${
-                  !isCardSet ? "text-red-400" : "text-gray-200"
-                }`}
-              >
+              <p className="text-xs text-gray-500 uppercase font-bold mb-1">একাউন্ট নাম্বার</p>
+              <p className={`font-mono font-bold text-lg ${!isCardSet ? "text-red-400" : "text-gray-200"}`}>
                 {bankNumber}
               </p>
             </div>
@@ -185,14 +182,13 @@ export default function Withdraw() {
 
           {/* AMOUNT INPUT */}
           <div className="space-y-2 pt-2">
-            <label className="text-sm font-bold text-gray-300 px-1">
-              উত্তোলনের পরিমান
-            </label>
+            <label className="text-sm font-bold text-gray-300 px-1">উত্তোলনের পরিমান</label>
             <div className="relative">
               <div className="absolute left-4 top-1/2 -translate-y-1/2 text-green-500">
                 <FiDollarSign size={20} />
               </div>
               <input
+                disabled={isSubmitting}
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
                 className="w-full pl-12 pr-4 py-4 rounded-xl bg-[#0f111a] border border-white/10 text-white font-bold text-lg placeholder-gray-600 focus:outline-none focus:border-green-500/50 focus:ring-1 focus:ring-green-500/50 transition-all shadow-inner"
@@ -204,19 +200,23 @@ export default function Withdraw() {
 
           {/* WITHDRAW BUTTON */}
           <button
+            disabled={isSubmitting} // সাবমিট হওয়ার সময় বাটন ক্লিক হবে না
             onClick={handleWithdraw}
-            className="relative w-full group/btn overflow-hidden rounded-xl bg-gradient-to-r from-green-600 to-emerald-600 p-[1px] shadow-[0_0_20px_rgba(16,185,129,0.3)] hover:shadow-[0_0_30px_rgba(16,185,129,0.5)] transition-all duration-300 mt-4"
+            className={`relative w-full group/btn overflow-hidden rounded-xl p-[1px] transition-all duration-300 mt-4 ${
+                isSubmitting ? "opacity-70 cursor-not-allowed" : "bg-gradient-to-r from-green-600 to-emerald-600 shadow-[0_0_20px_rgba(16,185,129,0.3)] hover:shadow-[0_0_30px_rgba(16,185,129,0.5)]"
+            }`}
           >
             <div className="relative h-full w-full bg-gradient-to-r from-green-600 to-emerald-600 rounded-xl flex items-center justify-center py-4 transition-all group-hover/btn:bg-opacity-90">
               <span className="font-bold text-white text-lg tracking-wide flex items-center gap-2">
-                টাকা উত্তোলন করুন <FiCheckCircle />
+                {isSubmitting ? "প্রসেসিং হচ্ছে..." : "টাকা উত্তোলন করুন"} <FiCheckCircle />
               </span>
             </div>
-            {/* Shine Animation */}
-            <div className="absolute top-0 -left-[100%] h-full w-full bg-gradient-to-r from-transparent via-white/30 to-transparent transition-all duration-700 group-hover/btn:left-[100%]"></div>
+            {!isSubmitting && (
+                <div className="absolute top-0 -left-[100%] h-full w-full bg-gradient-to-r from-transparent via-white/30 to-transparent transition-all duration-700 group-hover/btn:left-[100%]"></div>
+            )}
           </button>
 
-          {/* RULES SECTION (Tech Style) */}
+          {/* RULES SECTION */}
           <div className="bg-[#151825] border border-white/5 rounded-2xl p-5 mt-8">
             <div className="flex items-center gap-2 mb-4 border-b border-white/5 pb-2">
               <FiAlertTriangle className="text-yellow-500" />
@@ -224,17 +224,14 @@ export default function Withdraw() {
             </div>
             <ul className="space-y-3">
               {[
-                "সময়:সকাল ৮টা থেকে - রাত ৮টা পর্যন্ত",
+                "সময়: সকাল ৮টা থেকে - রাত ৮টা পর্যন্ত",
                 `সর্বনিম্ন উত্তোলন: ৳১২০ টাকা`,
                 `সর্বোচ্চ উত্তোলন: ৳${max} টাকা`,
                 "প্রত্যেক ট্রান্স্যাকশনে ফি ১০%",
                 "দৈনিক সর্বোচ্চ ৫ বার উত্তোলন সম্ভব",
                 "ভুল তথ্য দিলে লেনদেন বাতিল হতে পারে",
               ].map((rule, i) => (
-                <li
-                  key={i}
-                  className="flex items-start gap-3 text-sm text-gray-400"
-                >
+                <li key={i} className="flex items-start gap-3 text-sm text-gray-400">
                   <div className="w-1.5 h-1.5 rounded-full bg-cyan-500 mt-1.5 shrink-0"></div>
                   {rule}
                 </li>
