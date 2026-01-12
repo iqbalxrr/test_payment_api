@@ -5,7 +5,8 @@ import { FiX } from "react-icons/fi";
 import Swal from "sweetalert2";
 import { DotLottieReact } from "@lottiefiles/dotlottie-react";
 import { useAuth } from "@/hooks/useAuth";
-import DotsLoader from "./Loader";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import api from "@/lib/axios";
 
 const Toast = Swal.mixin({
   toast: true,
@@ -15,43 +16,59 @@ const Toast = Swal.mixin({
   timerProgressBar: true,
 });
 
+const submitCheckIn = async () => {
+    const response = await api.post("/checkin");
+    return response.data;
+};
+
 export default function CheckInModal({ closeModal }) {
   const [showClickAnimation, setShowClickAnimation] = useState(false);
-  const [loading, setLoading] = useState(false);
-
   const { user } = useAuth();
-
   const rewardAmount = 10;
+  const queryClient = useQueryClient();
 
-  const handleCheckin = async () => {
+  const mutation = useMutation({
+      mutationFn: submitCheckIn,
+      onSuccess: (data) => {
+          if (data.ok) {
+            Toast.fire({
+              icon: "success",
+              title: "চেক-ইন টাস্কটি সম্পূর্ণ হয়েছে!",
+            });
+            closeModal();
+            queryClient.invalidateQueries(["user"]); // Invalidate user data if needed
+            setTimeout(() => window.location.reload(), 1000); // Reload for now as per original logic, though invalidation is better
+          } else {
+            Toast.fire({
+              icon: "error",
+              title: data.error || "কিছু সমস্যা হয়েছে",
+            });
+          }
+      },
+      onError: (error) => {
+          const errorMessage = error.response?.data?.error || "কিছু সমস্যা হয়েছে";
+          Toast.fire({
+            icon: "error",
+            title: errorMessage,
+          });
+      },
+      onSettled: () => {
+          // Additional cleanup if needed
+      }
+  });
+
+
+  const handleCheckin = () => {
     if (!user) {
       window.location.href = "/signin";
       return;
     }
 
-    setLoading(true);
     setShowClickAnimation(true);
 
-    setTimeout(async () => {
-      const res = await fetch("/api/checkin", { method: "POST" });
-      const data = await res.json();
-
-      if (data.ok) {
-        Toast.fire({
-          icon: "success",
-          title: "চেক-ইন টাস্কটি সম্পূর্ণ হয়েছে!",
-        });
-
-        closeModal();
-        setTimeout(() => window.location.reload(), 1000);
-      } else {
-        Toast.fire({
-          icon: "error",
-          title: data.error || "কিছু সমস্যা হয়েছে",
-        });
-      }
-
-      setLoading(false);
+    // Add a slight delay to show animation before API call if desired, or just call immediately
+    setTimeout(() => {
+        mutation.mutate();
     }, 1500);
   };
 
@@ -115,9 +132,10 @@ export default function CheckInModal({ closeModal }) {
 
             <button
               onClick={handleCheckin}
-              className="w-full bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 text-white font-bold py-3 rounded-full shadow-lg"
+              disabled={mutation.isPending}
+              className="w-full bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 text-white font-bold py-3 rounded-full shadow-lg disabled:opacity-75"
             >
-              নিশ্চিত করুন
+              {mutation.isPending ? "অপেক্ষা করুন..." : "নিশ্চিত করুন"}
             </button>
           </div>
         </div>

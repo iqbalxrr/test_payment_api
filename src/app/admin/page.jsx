@@ -1,43 +1,35 @@
-
 "use client";
 import React, { useState } from "react";
 import Link from "next/link";
 import { FiArrowRight } from "react-icons/fi";
+import { useMutation } from "@tanstack/react-query";
+import api from "@/lib/axios";
+
+const adminLogin = async (data) => {
+    const response = await api.post("/admin/auth/login", data);
+    return response.data;
+};
 
 export default function AdminLoginPage() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(false);
   const [msg, setMsg] = useState("");
 
-  const handleSubmit = async (e) => {
+  const mutation = useMutation({
+      mutationFn: adminLogin,
+      onSuccess: () => {
+          window.location.href = "/admin/dashboard"; // login success
+      },
+      onError: (error) => {
+          const errorMessage = error.response?.data?.error || "Login failed";
+          setMsg(errorMessage);
+      }
+  });
+
+  const handleSubmit = (e) => {
     e.preventDefault();
     setMsg("");
-    setLoading(true);
-
-    try {
-      const res = await fetch("/api/admin/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ username, password }),
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        setMsg(data.error || "Login failed");
-        setLoading(false);
-        return;
-      }
-
-      window.location.href = "/admin/dashboard"; // login success
-
-    } catch {
-      setMsg("Something went wrong");
-    } finally {
-      setLoading(false);
-    }
+    mutation.mutate({ username, password });
   };
 
   return (
@@ -76,10 +68,10 @@ export default function AdminLoginPage() {
 
           <button
             type="submit"
-            disabled={loading}
+            disabled={mutation.isPending}
             className="w-full bg-green-500/80 hover:bg-green-600 text-white font-bold py-3 rounded-md flex justify-center items-center"
           >
-            {loading ? "লোড হচ্ছে..." : <FiArrowRight size={24} />}
+            {mutation.isPending ? "লোড হচ্ছে..." : <FiArrowRight size={24} />}
           </button>
         </form>
 

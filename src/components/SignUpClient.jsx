@@ -1,10 +1,14 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import Swal from "sweetalert2";
 import { FiSend, FiEye, FiEyeOff } from "react-icons/fi";
+import { useMutation } from "@tanstack/react-query";
+import api from "@/lib/axios";
+import Image from "next/image";
+
 
 /* ---------------- TOAST ---------------- */
 const Toast = Swal.mixin({
@@ -29,6 +33,12 @@ const generateCaptcha = () => {
   return captcha;
 };
 
+// Signup Mutation Function
+const signupUser = async (data) => {
+  const response = await api.post("/auth/signup", data);
+  return response.data;
+};
+
 export default function SignUpClient() {
   const searchParams = useSearchParams();
 
@@ -36,22 +46,13 @@ export default function SignUpClient() {
   const [mobile, setMobile] = useState("");
   const [captchaInput, setCaptchaInput] = useState("");
   const [password, setPassword] = useState("");
-  const [referCode, setReferCode] = useState("");
-  const [captchaText, setCaptchaText] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [inputReferCode, setInputReferCode] = useState("");
+  const referCode = searchParams.get("refCode") || inputReferCode;
+  const [captchaText, setCaptchaText] = useState(() => generateCaptcha());
 
-  /* ---------------- INIT CAPTCHA ---------------- */
-  useEffect(() => {
-    setCaptchaText(generateCaptcha());
-  }, []);
 
-  /* ---------------- AUTO REFER CODE ---------------- */
-  useEffect(() => {
-    const codeFromUrl = searchParams.get("refCode");
-    if (codeFromUrl) {
-      setReferCode(codeFromUrl);
-    }
-  }, [searchParams]);
+
+
 
   /* ---------------- CAPTCHA STYLE ---------------- */
   const captchaStyles = [
@@ -60,6 +61,20 @@ export default function SignUpClient() {
     { transform: "rotate(-4deg) translateY(-1px)", color: "#c084fc", textShadow: "0 0 5px #c084fc" },
     { transform: "rotate(6deg) translateY(1px)", color: "#4ade80", textShadow: "0 0 5px #4ade80" },
   ];
+
+  // React Query Mutation
+  const mutation = useMutation({
+    mutationFn: signupUser,
+    onSuccess: () => {
+        Toast.fire({ icon: "success", title: "সাইন আপ সম্পূর্ণ!" });
+        setTimeout(() => (window.location.href = "/"), 800);
+    },
+    onError: (error) => {
+        const errorMessage = error.response?.data?.error || "সাইন আপ ব্যর্থ!";
+        Toast.fire({ icon: "error", title: errorMessage });
+    }
+  });
+
 
   /* ---------------- SIGNUP ---------------- */
   const handleSignUp = async (e) => {
@@ -88,28 +103,7 @@ export default function SignUpClient() {
       return;
     }
 
-    setLoading(true);
-    try {
-      const res = await fetch("/api/auth/signup", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ mobile, password, referCode }),
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        Toast.fire({ icon: "error", title: data.error || "সাইন আপ ব্যর্থ!" });
-      } else {
-        Toast.fire({ icon: "success", title: "সাইন আপ সম্পূর্ণ!" });
-        setTimeout(() => (window.location.href = "/"), 800);
-      }
-    } catch {
-      Toast.fire({ icon: "error", title: "নেটওয়ার্ক সমস্যা!" });
-    } finally {
-      setLoading(false);
-    }
+    mutation.mutate({ mobile, password, referCode });
   };
 
   return (
@@ -118,7 +112,7 @@ export default function SignUpClient() {
         <div className="px-2 w-9/10 z-10">
           {/* Logo */}
           <div className="text-center relative z-10">
-            <img src="/amd.png" alt="AMD" className="w-36 mx-auto drop-shadow-lg" />
+            <Image src="/amd.png" alt="AMD" className="w-36 mx-auto drop-shadow-lg" />
             <h1 className="text-4xl font-bold text-white mt-4">নিবন্ধন করুন</h1>
             <p className="text-green-300 text-sm mt-1">আপনার অ্যাকাউন্ট তৈরি করুন</p>
           </div>
@@ -164,6 +158,7 @@ export default function SignUpClient() {
               </div>
               <div
                 onClick={() => setCaptchaText(generateCaptcha())}
+                suppressHydrationWarning
                 className="bg-white/10 px-4 h-[52px] rounded-xl flex items-center cursor-pointer border border-white/5 active:scale-95 transition"
               >
                 {captchaText.split("").map((char, i) => (
@@ -206,7 +201,7 @@ export default function SignUpClient() {
                 type="text"
                 value={referCode}
                 readOnly={!!searchParams.get("refCode")}
-                onChange={(e) => setReferCode(e.target.value)}
+                onChange={(e) => setInputReferCode(e.target.value)}
                 className="block w-full px-4 py-3 text-white bg-white/10 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-400 peer placeholder-transparent disabled:opacity-70"
                 placeholder=" "
               />
@@ -221,10 +216,10 @@ export default function SignUpClient() {
             {/* Submit Button */}
             <button
               type="submit"
-              disabled={loading}
+              disabled={mutation.isPending}
               className="w-full bg-green-600 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-green-500/40 hover:bg-green-500 transition active:scale-95 disabled:opacity-50"
             >
-              {loading ? "লোড হচ্ছে..." : (
+              {mutation.isPending ? "লোড হচ্ছে..." : (
                 <>
                   <FiSend className="inline mr-2" /> সাইন আপ
                 </>

@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import Swal from "sweetalert2";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import api from "@/lib/axios";
 
 // --- Translations Object ---
 const translations = {
@@ -90,6 +92,18 @@ function getRandomNumber(arr) {
   return arr[Math.floor(Math.random() * arr.length)];
 }
 
+// Fetch payment methods
+const fetchPaymentMethods = async () => {
+    const response = await api.get("/admin/payment-methods");
+    return response.data;
+};
+
+// Deposit Mutation
+const submitDeposit = async (data) => {
+    const response = await api.post("/deposit/request", data);
+    return response.data;
+};
+
 export default function DepositClient() {
   const search = useSearchParams();
   const packageId = search.get("packageId");
@@ -103,34 +117,48 @@ export default function DepositClient() {
 
   const t = translations[language];
 
-  // Fetch payment methods
-  useEffect(() => {
-    const loadPayment = async () => {
-      try {
-        const res = await fetch("/api/admin/payment-methods");
-        const data = await res.json();
+  // React Query for payment methods
+  const { data: paymentMethodsData } = useQuery({
+      queryKey: ["paymentMethods"],
+      queryFn: fetchPaymentMethods,
+      staleTime: 5 * 60 * 1000 // 5 minutes
+  });
 
-        if (data.ok) {
-          setPaymentInfo({
+  // Mutation
+  const mutation = useMutation({
+      mutationFn: submitDeposit,
+      onSuccess: (data) => {
+          if (data.ok) {
+              Toast.fire({ icon: "success", title: t.toastDepositSuccess });
+              setTimeout(() => (window.location.href = "/packages"), 800);
+          } else {
+             const errorMessage = data.error || t.toastError;
+             Toast.fire({ icon: "error", title: errorMessage });
+          }
+      },
+      onError: (error) => {
+          const errorMessage = error.response?.data?.error || t.toastError;
+          Toast.fire({ icon: "error", title: errorMessage });
+      }
+  });
+
+  // Effect to process payment methods data
+  useEffect(() => {
+    if (paymentMethodsData && paymentMethodsData.ok) {
+        setPaymentInfo({
             bKash: {
               name: "bKash",
-              numbers: data.data?.bKash || [],
+              numbers: paymentMethodsData.data?.bKash || [],
               logo: "/bakash.webp",
             },
             Nagad: {
               name: "Nagad",
-              numbers: data.data?.nagad || [],
+              numbers: paymentMethodsData.data?.nagad || [],
               logo: "/nagad.webp",
             },
           });
-        }
-      } catch (error) {
-        console.error("Payment Fetch Error:", error);
-      }
-    };
-
-    loadPayment();
-  }, []);
+    }
+  }, [paymentMethodsData]);
 
   // Set initial random number when paymentInfo or method changes
   useEffect(() => {
@@ -170,25 +198,12 @@ export default function DepositClient() {
       return;
     }
 
-    const res = await fetch("/api/deposit/request", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
+    mutation.mutate({
         method: paymentMethod,
         trxId,
         amount: Number(amount),
         packageId,
-      }),
     });
-
-    const data = await res.json();
-
-    if (data.ok) {
-      Toast.fire({ icon: "success", title: t.toastDepositSuccess });
-      setTimeout(() => (window.location.href = "/packages"), 800);
-    } else {
-      Toast.fire({ icon: "error", title: data.error || t.toastError });
-    }
   };
 
   return (
@@ -377,14 +392,14 @@ export default function DepositClient() {
 
               <button
                 type="submit"
-                disabled={trxId?.length === 0 || (!packageId && !amount)}
+                disabled={trxId?.length === 0 || (!packageId && !amount) || mutation.isPending}
                 className={`w-full text-white font-bold py-4 rounded-lg transition-colors ${
-                  trxId?.length === 0 || (!packageId && !amount)
+                  trxId?.length === 0 || (!packageId && !amount) || mutation.isPending
                     ? "bg-[#DEDEDE] cursor-not-allowed"
                     : "bg-[#016647]"
                 }`}
               >
-                {t.submit}
+                {mutation.isPending ? "Processing..." : t.submit}
               </button>
             </form>
           </div>

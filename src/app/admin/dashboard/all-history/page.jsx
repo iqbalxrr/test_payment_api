@@ -16,6 +16,8 @@ import {
   FiChevronRight,
 } from "react-icons/fi";
 import { format } from "date-fns";
+import { useQuery } from "@tanstack/react-query";
+import api from "@/lib/axios";
 
 // Configuration
 const ITEMS_PER_PAGE = 20;
@@ -55,58 +57,54 @@ const CompactDetailItem = ({ label, value, highlight = false }) => (
   </p>
 );
 
+
+// API Function
+const fetchHistory = async ({ queryKey }) => {
+    const [_, mobile] = queryKey;
+    const url = mobile
+        ? `/admin/admin-history?mobile=${mobile}`
+        : `/admin/admin-history`;
+    const response = await api.get(url);
+    return response.data;
+};
+
+
 /* ------------------------------------------------------
    MAIN COMPONENT
 ------------------------------------------------------ */
 export default function AdminHistoryPage() {
   const [mobile, setMobile] = useState("");
+  // Debounced search for API
+  const [debouncedMobile, setDebouncedMobile] = useState("");
+
   const [activeTab, setActiveTab] = useState("deposit");
-  const [loading, setLoading] = useState(false);
-
-  const [user, setUser] = useState(null);
-  const [deposits, setDeposits] = useState([]);
-  const [withdraws, setWithdraws] = useState([]);
-  const [others, setOthers] = useState([]);
-
   const [currentPage, setCurrentPage] = useState(1);
 
-  useEffect(() => setCurrentPage(1), [activeTab, mobile]);
-
+  // Debounce logic
   useEffect(() => {
-    const t = setTimeout(fetchData, 400);
-    return () => clearTimeout(t);
+    const handler = setTimeout(() => {
+        setDebouncedMobile(mobile);
+    }, 400);
+
+    return () => {
+        clearTimeout(handler);
+    };
   }, [mobile]);
 
-  const fetchData = async () => {
-    setLoading(true);
-    try {
-      const url = mobile
-        ? `/api/admin/admin-history?mobile=${mobile}`
-        : `/api/admin/admin-history`;
+  useEffect(() => setCurrentPage(1), [activeTab, debouncedMobile]);
 
-      const res = await fetch(url);
-      const data = await res.json();
+  // Use Query
+  const { data, isLoading: loading } = useQuery({
+      queryKey: ["adminHistory", debouncedMobile],
+      queryFn: fetchHistory,
+      staleTime: 1000 * 60, // 1 minute
+  });
 
-      if (data.ok) {
-        setUser(data.user || null);
-        setDeposits(data.deposits || []);
-        setWithdraws(data.withdraws || []);
-        setOthers(data.others || []);
-      } else {
-        setUser(null);
-        setDeposits([]);
-        setWithdraws([]);
-        setOthers([]);
-      }
-    } catch (e) {
-      // console.log(e);
-    }
-    setLoading(false);
-  };
+  const user = data?.ok ? data.user : null;
+  const deposits = data?.ok ? (data.deposits || []) : [];
+  const withdraws = data?.ok ? (data.withdraws || []) : [];
+  const others = data?.ok ? (data.others || []) : [];
 
-  useEffect(() => {
-    fetchData();
-  }, []);
 
   const TabButton = ({ id, label, icon: Icon, colorClass }) => (
     <button

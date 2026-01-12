@@ -4,20 +4,27 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import { FiLoader, FiPackage, FiBarChart2, FiClock, FiCalendar, FiDollarSign } from "react-icons/fi";
 import Link from "next/link";
-import useSWR from "swr";
+import { useQuery } from "@tanstack/react-query";
+import api from "@/lib/axios";
 
-const fetcher = (url) => fetch(url).then((res) => res.json());
+// Fetcher function using Axios
+const fetchMyOrders = async () => {
+  const response = await api.get("/packages/myorders");
+  return response.data;
+};
 
 export default function MyPurchases() {
-  // SWR দিয়ে ডাটা ফেচিং (লজিক আপডেট)
-  const { data, isLoading } = useSWR("/api/packages/myorders", fetcher, {
-    refreshInterval: 60000, 
-    revalidateOnFocus: true,
+  // TanStack Query replacement for SWR
+  const { data, isLoading } = useQuery({
+    queryKey: ["myOrders"],
+    queryFn: fetchMyOrders,
+    refetchInterval: 60000, 
+    refetchOnWindowFocus: true,
   });
 
   const orders = data?.orders || [];
 
-  // Countdown Logic (অপরিবর্তিত)
+  // Countdown Logic (Unchanged)
   const getTimeLeft = (nextPayout) => {
     const now = new Date();
     const payout = new Date(nextPayout);
@@ -33,7 +40,7 @@ export default function MyPurchases() {
       .padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
   };
 
-  // Clock Refresh (প্রতি সেকেন্ডে কাউন্টডাউন আপডেট করার জন্য)
+  // Clock Refresh
   const [, setRefresh] = useState(0);
   useEffect(() => {
     const i = setInterval(() => setRefresh((p) => p + 1), 1000);
@@ -70,7 +77,7 @@ export default function MyPurchases() {
             </div>
           )}
 
-          {/* ACTIVE PACKAGE LIST (আপনার অরিজিনাল ডিজাইন) */}
+          {/* ACTIVE PACKAGE LIST */}
           <div className="space-y-4">
             {orders.map((o) => (
               <div 

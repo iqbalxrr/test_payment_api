@@ -2,52 +2,47 @@
 import { useState } from "react";
 import Swal from "sweetalert2";
 import { FaSave, FaSpinner } from 'react-icons/fa'; // Import icons for better UX
+import { useMutation } from "@tanstack/react-query";
+import api from "@/lib/axios";
+
+// API call
+const updateNotice = async (data) => {
+    const response = await api.post("/admin/notice", data);
+    return response.data;
+};
 
 export default function AdminNotice() {
   // Use a more descriptive name for the state variable
   const [noticeText, setNoticeText] = useState("");
-  // New state for handling loading/saving state
-  const [isSaving, setIsSaving] = useState(false);
 
-  const saveNotice = async () => {
+  const mutation = useMutation({
+      mutationFn: updateNotice,
+      onSuccess: () => {
+          Swal.fire({
+            icon: 'success',
+            title: 'Saved!',
+            text: 'Global notice has been updated successfully.',
+            showConfirmButton: false,
+            timer: 2000
+          });
+      },
+      onError: (error) => {
+          const errorMessage = error.response?.data?.message || "Failed to save notice. Please try again.";
+          Swal.fire("Error", errorMessage, "error");
+      }
+  });
+
+  const saveNotice = () => {
     // Basic validation to prevent saving empty notices
     if (!noticeText.trim()) {
       Swal.fire("Error", "Notice cannot be empty.", "error");
       return;
     }
 
-    setIsSaving(true); // Start loading state
-    
-    try {
-      const res = await fetch("/api/admin/notice", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        // Use the descriptive state variable
-        body: JSON.stringify({ text: noticeText }),
-      });
-
-      if (res.ok) {
-        // Clear the text area on successful save (optional, but good UX)
-        // setNoticeText(""); 
-        Swal.fire({
-          icon: 'success',
-          title: 'Saved!',
-          text: 'Global notice has been updated successfully.',
-          showConfirmButton: false,
-          timer: 2000
-        });
-      } else {
-        // Handle API errors more specifically
-        const errorData = await res.json();
-        Swal.fire("Error", errorData.message || "Failed to save notice. Please try again.", "error");
-      }
-    } catch (error) {
-      console.error("Save Notice Error:", error);
-      Swal.fire("Error", "A network error occurred. Please check your connection.", "error");
-    } finally {
-      setIsSaving(false); // End loading state
-    }
+    mutation.mutate({ text: noticeText });
   };
+
+  const isSaving = mutation.isPending;
 
   return (
     // Updated container design for a more polished look

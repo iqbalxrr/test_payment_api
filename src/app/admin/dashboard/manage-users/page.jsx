@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useCallback, useMemo } from "react";
+import { useState, useMemo } from "react";
 import Swal from "sweetalert2";
 import { 
     FiUsers, 
@@ -20,9 +20,10 @@ import {
     FiChevronLeft, // For Pagination
     FiChevronRight // For Pagination
 } from "react-icons/fi";
-import { format } from 'date-fns';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import api from "@/lib/axios";
 
-// --- Toast Setup (unchanged) ---
+// --- Toast Setup ---
 const Toast = Swal.mixin({
   toast: true,
   position: "top-end",
@@ -34,7 +35,7 @@ const Toast = Swal.mixin({
   }
 });
 
-// --- CompactDetailItem (unchanged) ---
+// --- CompactDetailItem ---
 const CompactDetailItem = ({ label, value, icon: Icon, highlight = false }) => (
     <p className={`text-[14px] truncate flex items-center`}>
         {Icon && <Icon className="w-3 h-3 text-gray-400 mr-1.5" />}
@@ -46,48 +47,58 @@ const CompactDetailItem = ({ label, value, icon: Icon, highlight = false }) => (
 );
 
 // --- Pagination Constants ---
-const USERS_PER_PAGE = 12; // প্রতি পৃষ্ঠায় ইউজার সংখ্যা
+const USERS_PER_PAGE = 12;
+
+// --- API Functions ---
+const fetchUsers = async () => {
+    const response = await api.get("/admin/user-manage/users");
+    return response.data.users;
+};
+
+const updateUserBalance = async (data) => {
+    const response = await api.post("/admin/user-manage/update-balance", data);
+    return response.data;
+};
 
 export default function AdminManageUsersPage() {
-  const [users, setUsers] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [isProcessing, setIsProcessing] = useState(false);
+  const queryClient = useQueryClient();
   
   // States for Filter and Pagination
   const [filterText, setFilterText] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
 
-  // States for Balance Modal (unchanged)
+  // States for Balance Modal
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState(null);
   const [amount, setAmount] = useState('');
   const [updateType, setUpdateType] = useState('add');
 
-  // 🚀 Fetch Users (unchanged logic)
-  const loadUsers = useCallback(async () => {
-    try {
-      setLoading(true);
-      // NOTE: You are using "/api/admin/user-manage/users" now, ensure this path is correct.
-      const res = await fetch("/api/admin/user-manage/users"); 
-      const data = await res.json();
+  // 🚀 Fetch Users
+  const { data: users = [], isLoading: loading, refetch: loadUsers } = useQuery({
+      queryKey: ["adminUsers"],
+      queryFn: fetchUsers,
+      select: (data) => data.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)),
+  });
 
-      if (data.ok) {
-        const sortedUsers = data.users.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-        setUsers(sortedUsers);
-        setCurrentPage(1); // Reset to first page after loading new data
-      } else {
-        Toast.fire({ icon: "error", title: data.error || "Failed to load users" });
+  // Balance Mutation
+  const balanceMutation = useMutation({
+      mutationFn: updateUserBalance,
+      onSuccess: (data) => {
+          if (data.ok) {
+            Toast.fire({ icon: "success", title: data.message });
+            setModalOpen(false);
+            queryClient.invalidateQueries(["adminUsers"]); // Refresh data
+          } else {
+            Toast.fire({ icon: "error", title: data.error || "Balance update failed" });
+          }
+      },
+      onError: (error) => {
+          const errorMessage = error.response?.data?.error || "Server Error during balance update";
+          Toast.fire({ icon: "error", title: errorMessage });
       }
-    } catch (err) {
-      Toast.fire({ icon: "error", title: "Server error while loading users" });
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  });
 
-  useEffect(() => {
-    loadUsers();
-  }, [loadUsers]);
+  const isProcessing = balanceMutation.isPending;
 
   // --- Filtering Logic ---
   const filteredUsers = useMemo(() => {
@@ -122,7 +133,7 @@ export default function AdminManageUsersPage() {
     setCurrentPage(prev => Math.max(prev - 1, 1));
   };
 
-  // 💰 Open Balance Modal (unchanged)
+  // 💰 Open Balance Modal
   const openBalanceModal = (user) => {
     setSelectedUser(user);
     setAmount('');
@@ -130,8 +141,8 @@ export default function AdminManageUsersPage() {
     setModalOpen(true);
   };
 
-  // 💾 Handle Balance Update Submission (unchanged)
-  const handleBalanceUpdate = async (e) => {
+  // 💾 Handle Balance Update Submission
+  const handleBalanceUpdate = (e) => {
     e.preventDefault();
     if (isProcessing || !selectedUser || !amount) return;
 
@@ -141,34 +152,11 @@ export default function AdminManageUsersPage() {
         return;
     }
 
-    setIsProcessing(true);
-    
-    try {
-      // NOTE: Ensure your POST API path is correct
-      const res = await fetch("/api/admin/user-manage/update-balance", { 
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ 
-            userId: selectedUser._id, 
-            amount: numericAmount, 
-            type: updateType 
-        }),
-      });
-
-      const data = await res.json();
-
-      if (data.ok) {
-        Toast.fire({ icon: "success", title: data.message });
-        loadUsers(); // Refresh data
-        setModalOpen(false);
-      } else {
-        Toast.fire({ icon: "error", title: data.error || "Balance update failed" });
-      }
-    } catch (err) {
-      Toast.fire({ icon: "error", title: "Server Error during balance update" });
-    } finally {
-      setIsProcessing(false);
-    }
+    balanceMutation.mutate({
+        userId: selectedUser._id,
+        amount: numericAmount,
+        type: updateType
+    });
   };
 
   return (
@@ -183,7 +171,7 @@ export default function AdminManageUsersPage() {
           
           {/* Reload Button */}
           <button
-            onClick={loadUsers}
+            onClick={() => loadUsers()}
             disabled={loading || isProcessing}
             className={`flex items-center gap-1 px-4 py-2 rounded-full text-sm font-semibold transition duration-300 ease-in-out shadow-lg 
               ${loading || isProcessing 
@@ -366,7 +354,7 @@ export default function AdminManageUsersPage() {
         )}
       </div>
 
-      {/* 💰 Balance Management Modal (unchanged) */}
+      {/* 💰 Balance Management Modal */}
       {modalOpen && selectedUser && (
         <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4" onClick={() => setModalOpen(false)}>
           <div className="bg-slate-800 rounded-lg shadow-2xl w-full max-w-md p-6" onClick={(e) => e.stopPropagation()}>

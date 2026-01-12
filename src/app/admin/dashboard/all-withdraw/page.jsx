@@ -1,7 +1,6 @@
-
 "use client";
 
-import { useEffect, useState, useCallback, useMemo } from "react";
+import { useEffect, useState, useMemo } from "react";
 import Swal from "sweetalert2";
 import { 
     FiCheck, 
@@ -16,6 +15,8 @@ import {
     FiUser
 } from "react-icons/fi";
 import { format } from 'date-fns';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import api from "@/lib/axios";
 
 const Toast = Swal.mixin({
   toast: true,
@@ -55,75 +56,80 @@ const StatusBadge = ({ status }) => {
   );
 };
 
+// API Functions
+const fetchWithdraws = async () => {
+    const response = await api.get("/admin/withdraw/list");
+    return response.data.list;
+};
+
+const approveWithdrawApi = async (id) => {
+    const response = await api.post("/admin/withdraw/approve", { withdrawId: id });
+    return response.data;
+};
+
+const cancelWithdrawApi = async (id) => {
+    const response = await api.post("/admin/withdraw/cancel", { withdrawId: id });
+    return response.data;
+};
 
 export default function AdminWithdrawsPage() {
-  const [withdraws, setWithdraws] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [isProcessing, setIsProcessing] = useState(false);
+  const queryClient = useQueryClient();
   const [selectedStatus, setSelectedStatus] = useState('all');
 
   // 🚀 Fetch Withdraws
-  const loadWithdraws = useCallback(async () => {
-    try {
-      setLoading(true);
-      // NOTE: Assuming your GET API endpoint is /api/admin/withdraw
-      const res = await fetch("/api/admin/withdraw/list");
-      const data = await res.json();
-
-      if (data.ok) {
-        // Sort withdraws: Pending first, then by date (latest first)
-        const sortedWithdraws = data.list.sort((a, b) => { // Using data.list as per your GET API response
-          if (a.status === 'pending' && b.status !== 'pending') return -1;
-          if (a.status !== 'pending' && b.status === 'pending') return 1;
-          return new Date(b.createdAt) - new Date(a.createdAt);
-        });
-        
-        setWithdraws(sortedWithdraws);
-      } else {
-        Toast.fire({
-          icon: "error",
-          title: data.error || "Failed to load withdraws",
-        });
+  const { data: withdraws = [], isLoading: loading, refetch: loadWithdraws } = useQuery({
+      queryKey: ["adminWithdraws"],
+      queryFn: fetchWithdraws,
+       select: (data) => {
+          return data.sort((a, b) => {
+            if (a.status === 'pending' && b.status !== 'pending') return -1;
+            if (a.status !== 'pending' && b.status === 'pending') return 1;
+            return new Date(b.createdAt) - new Date(a.createdAt);
+          });
       }
-    } catch (err) {
-      Toast.fire({ icon: "error", title: "Server error while loading withdraws" });
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  });
 
-  useEffect(() => {
-    loadWithdraws();
-  }, [loadWithdraws]);
+  // Approve Mutation
+  const approveMutation = useMutation({
+      mutationFn: approveWithdrawApi,
+      onSuccess: (data) => {
+          if ((data && data.ok) || (data && data.success) || (data && !data.error)) { // Check for various success indicators
+            Toast.fire({ icon: "success", title: "Withdraw Approved" });
+            queryClient.invalidateQueries(["adminWithdraws"]);
+          } else {
+             Toast.fire({ icon: "error", title: data.error || "Failed to Approve" });
+          }
+      },
+      onError: (error) => {
+           Toast.fire({ icon: "error", title: error.response?.data?.error || "Server Error during approval" });
+      }
+  });
 
-  // ✅ Approve Withdraw (Using the provided POST /api/admin/withdraw/approve)
-  const approveWithdraw = async (id) => {
+  // Cancel Mutation
+  const cancelMutation = useMutation({
+      mutationFn: cancelWithdrawApi,
+      onSuccess: (data) => {
+          if (data.ok) {
+            Toast.fire({ icon: "success", title: "Withdraw Cancelled & Refunded" });
+            queryClient.invalidateQueries(["adminWithdraws"]);
+          } else {
+             Toast.fire({ icon: "error", title: data.error || "Failed to Cancel/Refund" });
+          }
+      },
+      onError: (error) => {
+           Toast.fire({ icon: "error", title: error.response?.data?.error || "Server Error during cancellation" });
+      }
+  });
+
+  const isProcessing = approveMutation.isPending || cancelMutation.isPending;
+
+  // ✅ Approve Withdraw
+  const approveWithdraw = (id) => {
     if (isProcessing) return;
-    setIsProcessing(true);
-    
-    try {
-      const res = await fetch("/api/admin/withdraw/approve", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ withdrawId: id }),
-      });
-
-      const data = await res.json();
-
-      if (data.ok) {
-        Toast.fire({ icon: "success", title: "Withdraw Approved" });
-        loadWithdraws();
-      } else {
-        Toast.fire({ icon: "error", title: data.error || "Failed to Approve" });
-      }
-    } catch (err) {
-      Toast.fire({ icon: "error", title: "Server Error during approval" });
-    } finally {
-      setIsProcessing(false);
-    }
+    approveMutation.mutate(id);
   };
 
-  // ❌ Cancel/Reject Withdraw (Using the provided POST /api/admin/withdraw/cancel - which refunds)
+  // ❌ Cancel/Reject Withdraw
   const cancelWithdraw = (id) => {
     if (isProcessing) return;
 
@@ -140,30 +146,9 @@ export default function AdminWithdrawsPage() {
         title: 'text-white',
         content: 'text-gray-200'
       }
-    }).then(async (result) => {
-      if (!result.isConfirmed) return;
-      
-      setIsProcessing(true);
-      try {
-        // NOTE: Assuming your Cancel API endpoint is /api/admin/withdraw/cancel
-        const res = await fetch("/api/admin/withdraw/cancel", { 
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ withdrawId: id }),
-        });
-
-        const data = await res.json();
-
-        if (data.ok) {
-          Toast.fire({ icon: "success", title: "Withdraw Cancelled & Refunded" });
-          loadWithdraws();
-        } else {
-          Toast.fire({ icon: "error", title: data.error || "Failed to Cancel/Refund" });
-        }
-      } catch (err) {
-        Toast.fire({ icon: "error", title: "Server Error during cancellation" });
-      } finally {
-        setIsProcessing(false);
+    }).then((result) => {
+      if (result.isConfirmed) {
+         cancelMutation.mutate(id);
       }
     });
   };
@@ -219,7 +204,7 @@ export default function AdminWithdrawsPage() {
           
           {/* Reload Button */}
           <button
-            onClick={loadWithdraws}
+            onClick={() => loadWithdraws()}
             disabled={loading || isProcessing}
             className={`flex items-center gap-1 px-4 py-2 rounded-full text-sm font-semibold transition duration-300 ease-in-out shadow-lg 
               ${loading || isProcessing 

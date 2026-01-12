@@ -8,6 +8,8 @@ import {
   FiHash, FiSend, FiEdit3 
 } from "react-icons/fi";
 import Link from "next/link";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import api from "@/lib/axios";
 
 // Toast
 const Toast = Swal.mixin({
@@ -22,8 +24,14 @@ const Toast = Swal.mixin({
   },
 });
 
+const submitBindCard = async (data) => {
+    const response = await api.post("/bindcard/edit", data);
+    return response.data;
+};
+
 export default function BindCard() {
   const { user, refreshUser, loading } = useAuth();
+  const queryClient = useQueryClient();
 
   useEffect(() => {
     if (!loading && !user) {
@@ -38,6 +46,26 @@ export default function BindCard() {
   const [number, setNumber] = useState(user?.bindCard?.number || "");
   const [bankName, setBankName] = useState(user?.bindCard?.bankName || "bKash");
 
+  const mutation = useMutation({
+      mutationFn: submitBindCard,
+      onSuccess: async (data, variables) => {
+          if (data.ok) {
+            Toast.fire({
+                icon: "success",
+                title: binded ? "সফলভাবে আপডেট হয়েছে!" : "সফলভাবে সংরক্ষণ করা হয়েছে!",
+            });
+            await refreshUser();
+            queryClient.invalidateQueries(["user"]);
+          } else {
+             Toast.fire({ icon: "error", title: data.error || "ত্রুটি!" });
+          }
+      },
+      onError: (error) => {
+         const errorMessage = error.response?.data?.error || "ত্রুটি!";
+          Toast.fire({ icon: "error", title: errorMessage });
+      }
+  });
+
   // Submit
   const handleSubmit = async () => {
     if (!name || !number || !bankName) {
@@ -48,25 +76,7 @@ export default function BindCard() {
       return Toast.fire({ icon: "error", title: "সঠিক অ্যাকাউন্ট নাম্বার দিন!" });
     }
 
-    const res = await fetch("/api/bindcard/edit", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, number, bankName }),
-    });
-
-    const data = await res.json();
-
-    if (data.ok) {
-      Toast.fire({
-        icon: "success",
-        title: binded ? "সফলভাবে আপডেট হয়েছে!" : "সফলভাবে সংরক্ষণ করা হয়েছে!",
-      });
-
-      await refreshUser();
-      
-    } else {
-      Toast.fire({ icon: "error", title: data.error || "ত্রুটি!" });
-    }
+    mutation.mutate({ name, number, bankName });
   };
 
   return (
@@ -156,13 +166,14 @@ export default function BindCard() {
             {/* Button */}
             <button
               onClick={handleSubmit}
-              className="w-full rounded-xl py-4 bg-gradient-to-r from-green-600 to-cyan-600 mt-6 font-bold text-lg flex items-center justify-center gap-2"
+              disabled={mutation.isPending}
+              className="w-full rounded-xl py-4 bg-gradient-to-r from-green-600 to-cyan-600 mt-6 font-bold text-lg flex items-center justify-center gap-2 disabled:opacity-75"
             >
-              {binded ? (
+              {mutation.isPending ? "অপেক্ষা করুন..." : (binded ? (
                 <> আপডেট করুন <FiEdit3/> </>
               ) : (
                 <> সংরক্ষণ করুন <FiSend/> </>
-              )}
+              ))}
             </button>
           </div>
 

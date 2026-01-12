@@ -3,6 +3,9 @@
 import { useEffect, useState } from "react";
 import Swal from "sweetalert2";
 import { FiPlus, FiEdit, FiTrash2, FiSave, FiX } from "react-icons/fi";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import api from "@/lib/axios";
+import axios from "axios"; // For external ImgBB upload
 
 const Toast = Swal.mixin({
   toast: true,
@@ -11,8 +14,29 @@ const Toast = Swal.mixin({
   showConfirmButton: false,
 });
 
+// API Functions
+const fetchPackages = async () => {
+    const response = await api.get("/admin/package/list");
+    return response.data.packages.map((p) => ({
+        ...p,
+        id: p._id,
+    }));
+};
+
+const savePackageApi = async (data) => {
+    const endpoint = data.id
+      ? "/admin/package/update"
+      : "/admin/package/addpackage";
+    const response = await api.post(endpoint, data);
+    return response.data;
+};
+
+const deletePackageApi = async (id) => {
+    const response = await api.post("/admin/package/delete", { id });
+    return response.data;
+};
+
 export default function AdminManagePackages() {
-  const [packages, setPackages] = useState([]);
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({
     id: null,
@@ -20,9 +44,53 @@ export default function AdminManagePackages() {
     amount: "",
     dailyIncome: "",
     validDays: "",
-    totalIncome: "",
     image: "",
   });
+
+  // Derived State
+  const d = parseFloat(form.dailyIncome) || 0;
+  const v = parseFloat(form.validDays) || 0;
+  const derivedTotalIncome = d * v;
+
+  const queryClient = useQueryClient();
+
+  // Load Packages
+  const { data: packages = [] } = useQuery({
+      queryKey: ["adminPackages"],
+      queryFn: fetchPackages
+  });
+
+  // Save Mutation
+  const saveMutation = useMutation({
+      mutationFn: savePackageApi,
+      onSuccess: (data) => {
+          if (data.ok) {
+            Toast.fire({ icon: "success", title: "Saved!" });
+            setOpen(false);
+            queryClient.invalidateQueries(["adminPackages"]);
+          } else {
+             Toast.fire({ icon: "error", title: data.error || "Failed to save" });
+          }
+      },
+      onError: (error) => {
+           Toast.fire({ icon: "error", title: error.response?.data?.error || "Error saving" });
+      }
+  });
+
+  // Delete Mutation
+  const deleteMutation = useMutation({
+      mutationFn: deletePackageApi,
+      onSuccess: (data) => {
+           if (data.ok) {
+              Toast.fire({ icon: "success", title: "Deleted!" });
+              queryClient.invalidateQueries(["adminPackages"]);
+            }
+      },
+       onError: (error) => {
+           Toast.fire({ icon: "error", title: "Error deleting" });
+      }
+  });
+
 
   // ===============================
   // 🔥 ImgBB Upload Function (GLOBAL)
@@ -34,12 +102,10 @@ export default function AdminManagePackages() {
     formData.append("image", file);
 
     try {
-      const res = await fetch(`https://api.imgbb.com/1/upload?key=${apiKey}`, {
-        method: "POST",
-        body: formData,
-      });
+      // Use raw axios for external call to avoid base URL issues if configured globally
+      const res = await axios.post(`https://api.imgbb.com/1/upload?key=${apiKey}`, formData);
 
-      const data = await res.json();
+      const data = res.data;
 
       if (data.success) {
         return data.data.url;
@@ -55,26 +121,6 @@ export default function AdminManagePackages() {
   };
 
   // ===============================
-  // 🔄 Load Packages
-  // ===============================
-  const loadPackages = async () => {
-    const res = await fetch("/api/admin/package/list");
-    const data = await res.json();
-    if (data.ok) {
-      setPackages(
-        data.packages.map((p) => ({
-          ...p,
-          id: p._id,
-        }))
-      );
-    }
-  };
-
-  useEffect(() => {
-    loadPackages();
-  }, []);
-
-  // ===============================
   // ➕ Open Modal
   // ===============================
   const openModal = (pkg = null) => {
@@ -85,7 +131,6 @@ export default function AdminManagePackages() {
         amount: pkg.amount,
         dailyIncome: pkg.dailyIncome,
         validDays: pkg.validDays,
-        totalIncome: pkg.totalIncome,
         image: pkg.image,
       });
     } else {
@@ -95,7 +140,6 @@ export default function AdminManagePackages() {
         amount: "",
         dailyIncome: "",
         validDays: "",
-        totalIncome: "",
         image: "",
       });
     }
@@ -105,41 +149,20 @@ export default function AdminManagePackages() {
   // ===============================
   // 🔢 Auto Calculate Total Income
   // ===============================
-  useEffect(() => {
-    const d = parseFloat(form.dailyIncome) || 0;
-    const v = parseFloat(form.validDays) || 0;
 
-    setForm((prev) => ({
-      ...prev,
-      totalIncome: d * v,
-    }));
-  }, [form.dailyIncome, form.validDays]);
 
   // ===============================
   // 💾 Save Package
   // ===============================
-  const savePackage = async () => {
+  const savePackage = () => {
     if (!form.name)
       return Toast.fire({ icon: "warning", title: "Name required" });
 
-    const endpoint = form.id
-      ? "/api/admin/package/update"
-      : "/api/admin/package/addpackage";
+    if (!form.name)
+      return Toast.fire({ icon: "warning", title: "Name required" });
 
-    const res = await fetch(endpoint, {
-      method: "POST",
-      body: JSON.stringify(form),
-    });
-
-    const data = await res.json();
-
-    if (data.ok) {
-      Toast.fire({ icon: "success", title: "Saved!" });
-      setOpen(false);
-      loadPackages();
-    } else {
-      Toast.fire({ icon: "error", title: data.error });
-    }
+    // Include derivedTotalIncome in the payload
+    saveMutation.mutate({ ...form, totalIncome: derivedTotalIncome });
   };
 
   // ===============================
@@ -150,17 +173,9 @@ export default function AdminManagePackages() {
       title: "Delete?",
       showCancelButton: true,
       confirmButtonColor: "#d33",
-    }).then(async (r) => {
+    }).then((r) => {
       if (r.isConfirmed) {
-        const res = await fetch("/api/admin/package/delete", {
-          method: "POST",
-          body: JSON.stringify({ id }),
-        });
-        const data = await res.json();
-        if (data.ok) {
-          Toast.fire({ icon: "success", title: "Deleted!" });
-          loadPackages();
-        }
+        deleteMutation.mutate(id);
       }
     });
   };
@@ -251,9 +266,10 @@ export default function AdminManagePackages() {
               ))}
 
               {/* Total Income */}
+              {/* Total Income */}
               <input
                 disabled
-                value={form.totalIncome}
+                value={derivedTotalIncome}
                 className="w-full p-2 bg-slate-700 rounded opacity-70"
               />
 
@@ -302,9 +318,10 @@ export default function AdminManagePackages() {
 
               <button
                 onClick={savePackage}
-                className="w-full bg-purple-600 py-2 rounded flex items-center justify-center gap-2"
+                disabled={saveMutation.isPending}
+                className="w-full bg-purple-600 py-2 rounded flex items-center justify-center gap-2 disabled:opacity-75"
               >
-                <FiSave /> Save
+                {saveMutation.isPending ? "Saving..." : <><FiSave /> Save</>}
               </button>
             </div>
           </div>

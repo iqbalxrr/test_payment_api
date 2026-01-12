@@ -1,23 +1,22 @@
 "use client";
 import { FiCpu } from "react-icons/fi";
-import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import api from "@/lib/axios";
+
+const fetchNotice = async () => {
+    const response = await api.get("/notice");
+    return response.data;
+};
 
 const Notice = () => {
-  const [text, setText] = useState("");
+  const { data } = useQuery({
+      queryKey: ["notice"],
+      queryFn: fetchNotice,
+      staleTime: 5 * 60 * 1000, // 5 minutes cache
+      refetchOnWindowFocus: false,
+  });
 
-  useEffect(() => {
-    const loadNotice = async () => {
-      try {
-        const res = await fetch("/api/notice");
-        const data = await res.json();
-        if (data.ok && data.text) setText(data.text);
-      } catch (err) {
-        console.error("Notice load failed");
-      }
-    };
-
-    loadNotice();
-  }, []);
+  const text = data?.ok && data?.text ? data.text : null;
 
   if (!text) return null; // notice off থাকলে দেখাবে না
 

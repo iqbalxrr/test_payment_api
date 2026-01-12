@@ -1,6 +1,6 @@
 "use client";
 
-import useSWR from "swr";
+import { useQuery } from "@tanstack/react-query";
 import DotsLoader from "@/components/Loader";
 import { useAuth } from "@/hooks/useAuth";
 import { useState, useEffect } from "react";
@@ -13,9 +13,13 @@ import {
   FiTrendingUp,
 } from "react-icons/fi";
 import Swal from "sweetalert2";
+import api from "@/lib/axios";
 
-// Fetcher function for SWR
-const fetcher = (url) => fetch(url).then((res) => res.json());
+// Fetcher function using Axios
+const fetchTeamData = async () => {
+  const response = await api.get("/team");
+  return response.data;
+};
 
 const Toast = Swal.mixin({
   toast: true,
@@ -29,17 +33,15 @@ export default function MyTeam() {
   const { user, loading } = useAuth();
   const [activeTab, setActiveTab] = useState(1);
 
-  const { data: resData, isLoading } = useSWR(
-    user ? "/api/team" : null,
-    fetcher,
-    {
-      keepPreviousData: true,
-      dedupingInterval: 60000,
-      revalidateOnFocus: true,
-      refreshInterval: 20000,
-      shouldRetryOnError: true,
-    }
-  );
+  // TanStack Query replacement for SWR
+  const { data: resData, isLoading } = useQuery({
+    queryKey: ["team", user?._id], // Include user ID in key to invalidate on user change
+    queryFn: fetchTeamData,
+    enabled: !!user, // Only fetch if user extends
+    refetchInterval: 20000,
+    refetchOnWindowFocus: true,
+    retry: true,
+  });
 
   useEffect(() => {
     if (!loading && !user) {

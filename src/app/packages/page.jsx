@@ -1,20 +1,27 @@
 "use client";
 
-import useSWR from "swr";
+import { useQuery } from "@tanstack/react-query";
 import Image from "next/image";
 import { FiShoppingCart, FiZap, FiClock, FiTrendingUp } from "react-icons/fi";
 import { BiSolidOffer as OfferIcon } from "react-icons/bi";
 import { useRouter } from "next/navigation";
+import api from "@/lib/axios";
 
-const fetcher = (url) => fetch(url).then((res) => res.json());
+// Fetcher function using Axios
+const fetchPackages = async () => {
+  const response = await api.get("/packages/list");
+  return response.data;
+};
 
 export default function PackagesPage() {
   const router = useRouter();
 
-  // SWR for fetching and caching packages
-  const { data, isLoading } = useSWR("/api/packages/list", fetcher,  {
-    revalidateOnFocus: false, 
-    dedupingInterval: 60000,
+  // TanStack Query replacement for SWR
+  const { data, isLoading } = useQuery({
+    queryKey: ["packages"],
+    queryFn: fetchPackages,
+    staleTime: 60 * 1000, // 1 minute stale time
+    refetchOnWindowFocus: false,
   });
 
   const packages = data?.packages || [];

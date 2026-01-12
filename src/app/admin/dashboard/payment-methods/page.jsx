@@ -2,34 +2,57 @@
 
 import { useEffect, useState } from "react";
 import Swal from "sweetalert2";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import api from "@/lib/axios";
+
+// API Functions
+const fetchPaymentMethods = async () => {
+    const response = await api.get("/admin/payment-methods");
+    return response.data.data;
+};
+
+const updatePaymentMethodsApi = async (data) => {
+    const response = await api.post("/admin/payment-methods/update", data);
+    return response.data;
+};
+
 
 export default function PaymentMethodsPage() {
   const [bKashNumbers, setBkashNumbers] = useState([""]);
   const [nagadNumbers, setNagadNumbers] = useState([""]);
-  const [loading, setLoading] = useState(false);
+  
+  const queryClient = useQueryClient();
 
-  // Load Existing Numbers (Array)
+  // Load Existing Numbers
+  const { data } = useQuery({
+      queryKey: ["paymentMethods"],
+      queryFn: fetchPaymentMethods
+  });
+
   useEffect(() => {
-    const loadPaymentMethods = async () => {
-      try {
-        const res = await fetch("/api/admin/payment-methods", {
-          method: "GET",
-          credentials: "include",
-        });
+    if (data) {
+        setBkashNumbers((data.bKash && data.bKash.length > 0) ? data.bKash : [""]);
+        setNagadNumbers((data.nagad && data.nagad.length > 0) ? data.nagad : [""]);
+    }
+  }, [data]);
 
-        const json = await res.json();
 
-        if (json.ok && json.data) {
-          setBkashNumbers(json.data.bKash || [""]);
-          setNagadNumbers(json.data.nagad || [""]);
-        }
-      } catch (err) {
-        // console.log("Load error", err);
+  // Mutation
+  const mutation = useMutation({
+      mutationFn: updatePaymentMethodsApi,
+      onSuccess: (data) => {
+          if (data.ok) {
+            Swal.fire("Success", "Payment numbers saved", "success");
+            queryClient.invalidateQueries(["paymentMethods"]);
+          } else {
+            Swal.fire("Error", data.error || "Something went wrong", "error");
+          }
+      },
+      onError: (error) => {
+          Swal.fire("Error", error.message, "error");
       }
-    };
+  });
 
-    loadPaymentMethods();
-  }, []);
 
   // Add New Input Field
   const addField = (set, list) => {
@@ -51,7 +74,7 @@ export default function PaymentMethodsPage() {
   };
 
   // Submit
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
 
     // Remove empty numbers
@@ -63,32 +86,13 @@ export default function PaymentMethodsPage() {
       return;
     }
 
-    try {
-      setLoading(true);
-
-      const res = await fetch("/api/admin/payment-methods/update", {
-        method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          bKashNumbers: cleanBkash,
-          nagadNumbers: cleanNagad,
-        }),
-      });
-
-      const json = await res.json();
-
-      if (json.ok) {
-        Swal.fire("Success", "Payment numbers saved", "success");
-      } else {
-        Swal.fire("Error", json.error || "Something went wrong", "error");
-      }
-    } catch (err) {
-      Swal.fire("Error", err.message, "error");
-    }
-
-    setLoading(false);
+    mutation.mutate({
+        bKashNumbers: cleanBkash,
+        nagadNumbers: cleanNagad,
+    });
   };
+
+  const loading = mutation.isPending;
 
   return (
     <div className="max-w-2xl mx-auto mt-10 p-6 rounded-lg shadow-lg border ">

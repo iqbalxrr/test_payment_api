@@ -2,8 +2,9 @@
 import { useState } from "react";
 import Link from "next/link";
 import { FiSend, FiEye, FiEyeOff } from "react-icons/fi";
-import amdimage from "../../assets/amd.png";
 import Swal from "sweetalert2";
+import { useMutation } from "@tanstack/react-query";
+import api from "@/lib/axios";
 
 const Toast = Swal.mixin({
   toast: true,
@@ -17,11 +18,35 @@ const Toast = Swal.mixin({
   },
 });
 
+const loginUser = async (data) => {
+    const response = await api.post("/auth/signin", data);
+    return response.data;
+};
+
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [mobile, setMobile] = useState("");
   const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(false);
+
+  const mutation = useMutation({
+    mutationFn: loginUser,
+    onSuccess: (data) => {
+        Toast.fire({
+            icon: "success",
+            title: "সফলভাবে লগইন হয়েছে!",
+        });
+        setTimeout(() => {
+            window.location.href = "/";
+        }, 800);
+    },
+    onError: (error) => {
+        const errorMessage = error.response?.data?.error || "সঠিক তথ্য দিন!";
+        Toast.fire({
+            icon: "error",
+            title: errorMessage,
+        });
+    }
+  });
 
   const handleSignIn = async (e) => {
     e.preventDefault();
@@ -35,41 +60,7 @@ export default function LoginPage() {
       return;
     }
 
-    setLoading(true);
-    try {
-      const res = await fetch("/api/auth/signin", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ mobile, password }),
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        Toast.fire({
-          icon: "error",
-          title: data.error || "সঠিক তথ্য দিন!",
-        });
-        return;
-      }
-
-      Toast.fire({
-        icon: "success",
-        title: "সফলভাবে লগইন হয়েছে!",
-      });
-
-      setTimeout(() => {
-        window.location.href = "/";
-      }, 800);
-    } catch (err) {
-      Toast.fire({
-        icon: "error",
-        title: "নেটওয়ার্ক সমস্যা!",
-      });
-    } finally {
-      setLoading(false);
-    }
+    mutation.mutate({ mobile, password });
   };
 
   return (
@@ -147,10 +138,10 @@ export default function LoginPage() {
             {/* Submit */}
             <button
               type="submit"
-              disabled={loading}
+              disabled={mutation.isPending}
               className="w-full bg-green-600 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-green-500/40 hover:bg-green-500 transition active:scale-95 disabled:opacity-50"
             >
-              {loading ? "লোড হচ্ছে..." : (
+              {mutation.isPending ? "লোড হচ্ছে..." : (
                 <>
                   <FiSend className="inline mr-2" /> সাইন ইন
                 </>

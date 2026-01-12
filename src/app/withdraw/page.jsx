@@ -11,6 +11,8 @@ import {
 } from "react-icons/fi";
 import Link from "next/link";
 import { useAuth } from "@/hooks/useAuth";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import api from "@/lib/axios";
 
 import Swal from "sweetalert2";
 
@@ -26,11 +28,36 @@ const Toast = Swal.mixin({
   },
 });
 
+const submitWithdraw = async (data) => {
+  const response = await api.post("/withdraw", data);
+  return response.data;
+};
+
 export default function Withdraw() {
   const { user, refreshUser, loading: authLoading } = useAuth();
   const [amount, setAmount] = useState("");
-  // নতুন স্টেট: রিকোয়েস্ট চলাকালীন বাটন লক করার জন্য
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const queryClient = useQueryClient();
+
+  // React Query Mutation
+  const mutation = useMutation({
+    mutationFn: submitWithdraw,
+    onSuccess: async (data) => {
+      Toast.fire({
+        icon: "success",
+        title: "উত্তোলনের আবেদন সফলভাবে জমা হয়েছে!",
+      });
+      setAmount("");
+      await refreshUser();
+      queryClient.invalidateQueries(["user"]); // Invalidate user data if fetched via query elsewhere
+    },
+    onError: (error) => {
+      const errorMessage = error.response?.data?.error || "Failed";
+      Toast.fire({
+        icon: "error",
+        title: errorMessage,
+      });
+    },
+  });
 
   /* ---------- Auto Redirect ---------- */
   useEffect(() => {
@@ -46,11 +73,11 @@ export default function Withdraw() {
   const min = 120;
   const max = 20000;
 
-  const handleWithdraw = async () => {
+  const handleWithdraw = () => {
     const amt = Number(amount);
 
     // ১. প্রাথমিক ভ্যালিডেশন
-    if (isSubmitting) return; // যদি অলরেডি প্রসেসিং থাকে তবে কাজ করবে না
+    if (mutation.isPending) return; 
     if (!amt) return Toast.fire({ icon: "error", title: "পরিমান লিখুন!" });
     if (!isCardSet)
       return Toast.fire({
@@ -67,42 +94,11 @@ export default function Withdraw() {
     if (amt > max)
       return Toast.fire({ icon: "error", title: `সর্বোচ্চ ${max} টাকা` });
 
-    try {
-      setIsSubmitting(true); // বাটন লক করা হলো
-
-      const res = await fetch("/api/withdraw", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({
-          amount: amt,
-          method: bankName,
-          account: bankNumber,
-        }),
-      });
-
-      const data = await res.json();
-      
-      if (!res.ok) {
-        setIsSubmitting(false); // এরর হলে বাটন আবার খুলে দেওয়া হলো
-        return Toast.fire({
-          icon: "error",
-          title: data.error || "Failed",
-        });
-      }
-
-      Toast.fire({
-        icon: "success",
-        title: "উত্তোলনের আবেদন সফলভাবে জমা হয়েছে!",
-      });
-
-      setAmount("");
-      await refreshUser();
-    } catch (error) {
-      Toast.fire({ icon: "error", title: "Something went wrong!" });
-    } finally {
-      setIsSubmitting(false); // কাজ শেষ হলে বাটন আনলক হবে
-    }
+    mutation.mutate({
+      amount: amt,
+      method: bankName,
+      account: bankNumber,
+    });
   };
 
   return (
@@ -188,7 +184,7 @@ export default function Withdraw() {
                 <FiDollarSign size={20} />
               </div>
               <input
-                disabled={isSubmitting}
+                disabled={mutation.isPending}
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
                 className="w-full pl-12 pr-4 py-4 rounded-xl bg-[#0f111a] border border-white/10 text-white font-bold text-lg placeholder-gray-600 focus:outline-none focus:border-green-500/50 focus:ring-1 focus:ring-green-500/50 transition-all shadow-inner"
@@ -200,18 +196,18 @@ export default function Withdraw() {
 
           {/* WITHDRAW BUTTON */}
           <button
-            disabled={isSubmitting} // সাবমিট হওয়ার সময় বাটন ক্লিক হবে না
+            disabled={mutation.isPending} 
             onClick={handleWithdraw}
             className={`relative w-full group/btn overflow-hidden rounded-xl p-[1px] transition-all duration-300 mt-4 ${
-                isSubmitting ? "opacity-70 cursor-not-allowed" : "bg-gradient-to-r from-green-600 to-emerald-600 shadow-[0_0_20px_rgba(16,185,129,0.3)] hover:shadow-[0_0_30px_rgba(16,185,129,0.5)]"
+                mutation.isPending ? "opacity-70 cursor-not-allowed" : "bg-gradient-to-r from-green-600 to-emerald-600 shadow-[0_0_20px_rgba(16,185,129,0.3)] hover:shadow-[0_0_30px_rgba(16,185,129,0.5)]"
             }`}
           >
             <div className="relative h-full w-full bg-gradient-to-r from-green-600 to-emerald-600 rounded-xl flex items-center justify-center py-4 transition-all group-hover/btn:bg-opacity-90">
               <span className="font-bold text-white text-lg tracking-wide flex items-center gap-2">
-                {isSubmitting ? "প্রসেসিং হচ্ছে..." : "টাকা উত্তোলন করুন"} <FiCheckCircle />
+                {mutation.isPending ? "প্রসেসিং হচ্ছে..." : "টাকা উত্তোলন করুন"} <FiCheckCircle />
               </span>
             </div>
-            {!isSubmitting && (
+            {!mutation.isPending && (
                 <div className="absolute top-0 -left-[100%] h-full w-full bg-gradient-to-r from-transparent via-white/30 to-transparent transition-all duration-700 group-hover/btn:left-[100%]"></div>
             )}
           </button>

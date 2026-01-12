@@ -1,6 +1,5 @@
-"use client"; // Next.js App Router-এর জন্য
+"use client"; 
 
-import { useState, useEffect } from 'react';
 import {
   LineChart,
   Line,
@@ -11,43 +10,36 @@ import {
   Legend,
   ResponsiveContainer
 } from 'recharts'; // গ্রাফের জন্য
+import { useQuery } from '@tanstack/react-query';
+import api from '@/lib/axios';
 
 // ড্যাশবোর্ড কার্ড কম্পোনেন্ট
 const StatCard = ({ title, value, unit = '' }) => (
   <div className="p-6 bg-slate-800 rounded-xl border border-slate-700 shadow-lg transition duration-300 hover:border-blue-500">
     <h3 className="text-lg text-slate-300">{title}</h3>
     <p className="text-4xl font-extrabold mt-2 text-white">
-      {unit} {value.toLocaleString('bn-BD')} {/* বাংলা ফরম্যাট ব্যবহার */}
+      {unit} {value?.toLocaleString('bn-BD')} {/* বাংলা ফরম্যাট ব্যবহার */}
     </p>
   </div>
 );
 
+const fetchDashboardData = async () => {
+    const response = await api.get('/admin/overview');
+    return response.data.data;
+};
+
 // মেইন ড্যাশবোর্ড কম্পোনেন্ট
 export default function AdminDashboard() {
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
 
-  useEffect(() => {
-    async function fetchData() {
-      try {
-        const response = await fetch('/api/admin/overview');
-        if (!response.ok) {
-          throw new Error('Failed to fetch dashboard data');
-        }
-        const result = await response.json();
-        setData(result.data);
-      } catch (err) {
-        setError(err.message);
-      } finally {
-        setLoading(false);
-      }
-    }
-    fetchData();
-  }, []);
+  const { data, isLoading: loading, error } = useQuery({
+      queryKey: ['adminOverview'],
+      queryFn: fetchDashboardData,
+      // Refetch every minute to keep dashboard fresh
+      refetchInterval: 60000, 
+  });
 
   if (loading) return <div className="text-white text-center p-10">Loading Dashboard Data...</div>;
-  if (error) return <div className="text-red-400 text-center p-10">Error: {error}</div>;
+  if (error) return <div className="text-red-400 text-center p-10">Error: {error.message}</div>;
   if (!data) return <div className="text-slate-400 text-center p-10">No data found.</div>;
 
   // দৈনিক রেজিস্ট্রেশন ডেটা গ্রাফের জন্য প্রস্তুত করা

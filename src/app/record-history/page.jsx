@@ -1,6 +1,6 @@
 "use client";
 
-import useSWR from "swr";
+import { useQuery } from "@tanstack/react-query";
 import DotsLoader from "@/components/Loader";
 import { useState } from "react";
 import {
@@ -14,46 +14,48 @@ import {
   FiGift,
   FiStar,
 } from "react-icons/fi";
+import api from "@/lib/axios";
 
-const fetcher = (url) => fetch(url).then((res) => res.json());
+// Fetcher functions
+const fetchDepositHistory = async () => {
+  const response = await api.get("/deposit/history");
+  return response.data;
+};
+
+const fetchWithdrawHistory = async () => {
+  const response = await api.get("/withdraw/history");
+  return response.data;
+};
+
+const fetchOtherHistory = async () => {
+  const response = await api.get("/other-history");
+  return response.data;
+};
 
 export default function RecordHistory() {
   const [activeTab, setActiveTab] = useState("deposit");
 
-  // SWR Caching for all 3 histories
-  const { data: depData, isLoading: depLoading } = useSWR(
-    "/api/deposit/history",
-    fetcher,
-    {
-      revalidateOnFocus: false,
-      dedupingInterval: 60000,
-      revalidateOnFocus: true,
-      refreshInterval: 60000,
-      keepPreviousData: true,
-    }
-  );
-  const { data: withData, isLoading: withLoading } = useSWR(
-    "/api/withdraw/history",
-    fetcher,
-    {
-      revalidateOnFocus: false,
-      dedupingInterval: 60000,
-      revalidateOnFocus: true,
-      refreshInterval: 60000,
-      keepPreviousData: true,
-    }
-  );
-  const { data: otherData, isLoading: otherLoading } = useSWR(
-    "/api/other-history",
-    fetcher,
-    {
-      revalidateOnFocus: false,
-      dedupingInterval: 60000,
-      revalidateOnFocus: true,
-      refreshInterval: 60000,
-      keepPreviousData: true,
-    }
-  );
+  // TanStack Query replacement for SWR
+  const { data: depData, isLoading: depLoading } = useQuery({
+    queryKey: ["depositHistory"],
+    queryFn: fetchDepositHistory,
+    refetchInterval: 60000,
+    refetchOnWindowFocus: true,
+  });
+
+  const { data: withData, isLoading: withLoading } = useQuery({
+    queryKey: ["withdrawHistory"],
+    queryFn: fetchWithdrawHistory,
+    refetchInterval: 60000,
+    refetchOnWindowFocus: true,
+  });
+
+  const { data: otherData, isLoading: otherLoading } = useQuery({
+    queryKey: ["otherHistory"],
+    queryFn: fetchOtherHistory,
+    refetchInterval: 60000,
+    refetchOnWindowFocus: true,
+  });
 
   const loading = depLoading || withLoading || otherLoading;
   const depositList = depData?.list || [];

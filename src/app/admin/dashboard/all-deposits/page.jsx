@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useState, useCallback, useMemo } from "react";
+import { useEffect, useState, useMemo } from "react";
 import Swal from "sweetalert2";
-import { FiCheck, FiX, FiRefreshCcw, FiList, FiAlertCircle, FiLoader, FiClock, FiCheckCircle, FiXCircle } from "react-icons/fi"; // Added new icons
+import { FiCheck, FiX, FiRefreshCcw, FiList, FiAlertCircle, FiLoader, FiClock, FiCheckCircle, FiXCircle } from "react-icons/fi"; 
 import { format } from 'date-fns';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import api from "@/lib/axios";
 
 const Toast = Swal.mixin({
   toast: true,
@@ -17,11 +19,6 @@ const Toast = Swal.mixin({
 });
 
 // --- Status Badge Component (Unchanged) ---
-/**
- * Renders the status badge based on the deposit status.
- * @param {string} status - The status of the deposit.
- * @returns {JSX.Element} The status badge element.
- */
 const StatusBadge = ({ status }) => {
   let colorClass = "bg-gray-500";
   let text = status?.toUpperCase() || 'UNKNOWN';
@@ -48,79 +45,82 @@ const StatusBadge = ({ status }) => {
   );
 };
 
+// API Functions
+const fetchDeposits = async () => {
+    const response = await api.get("/admin/deposit");
+    return response.data.deposits;
+};
+
+const approveDepositApi = async (id) => {
+    const response = await api.post("/admin/deposit/approve", { depositId: id });
+    return response.data;
+};
+
+const rejectDepositApi = async (id) => {
+    const response = await api.post("/admin/deposit/reject", { depositId: id });
+    return response.data;
+};
+
 
 export default function AdminDepositsPage() {
-  const [deposits, setDeposits] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [isProcessing, setIsProcessing] = useState(false);
-  
-  // 🆕 New State for Status Filtering: Default to 'all'
+  const queryClient = useQueryClient();
   const [selectedStatus, setSelectedStatus] = useState('all');
 
-  // 🚀 Fetch Deposits (Unchanged logic)
-  const loadDeposits = useCallback(async () => {
-    try {
-      setLoading(true);
-      const res = await fetch("/api/admin/deposit");
-      const data = await res.json();
-
-      if (data.ok) {
-        // Sort deposits: Pending first, then by date (latest first)
-        const sortedDeposits = data.deposits.sort((a, b) => {
-          if (a.status === 'pending' && b.status !== 'pending') return -1;
-          if (a.status !== 'pending' && b.status === 'pending') return 1;
-          return new Date(b.createdAt) - new Date(a.createdAt);
-        });
-        
-        setDeposits(sortedDeposits);
-      } else {
-        Toast.fire({
-          icon: "error",
-          title: data.error || "Failed to load deposits",
-        });
+  // 🚀 Fetch Deposits
+  const { data: deposits = [], isLoading: loading, refetch: loadDeposits } = useQuery({
+      queryKey: ["adminDeposits"],
+      queryFn: fetchDeposits,
+      select: (data) => {
+          return data.sort((a, b) => {
+            if (a.status === 'pending' && b.status !== 'pending') return -1;
+            if (a.status !== 'pending' && b.status === 'pending') return 1;
+            return new Date(b.createdAt) - new Date(a.createdAt);
+          });
       }
-    } catch (err) {
-      Toast.fire({ icon: "error", title: "Server error while loading deposits" });
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  });
 
-  useEffect(() => {
-    loadDeposits();
-  }, [loadDeposits]);
+  // Approve Mutation
+  const approveMutation = useMutation({
+      mutationFn: approveDepositApi,
+      onSuccess: (data) => {
+          if (data.ok) {
+            Toast.fire({ icon: "success", title: "Deposit Approved" });
+            queryClient.invalidateQueries(["adminDeposits"]);
+          } else {
+            Toast.fire({ icon: "error", title: data.error || "Failed to Approve" });
+          }
+      },
+      onError: (error) => {
+           Toast.fire({ icon: "error", title: error.response?.data?.error || "Server Error during approval" });
+      }
+  });
 
-  // ✅ Approve Deposit (Unchanged logic)
-  const approveDeposit = async (id) => {
-    // ... [Approve logic remains the same] ...
+  // Reject Mutation
+  const rejectMutation = useMutation({
+      mutationFn: rejectDepositApi,
+      onSuccess: (data) => {
+          if (data.ok) {
+            Toast.fire({ icon: "success", title: "Deposit Rejected" });
+            queryClient.invalidateQueries(["adminDeposits"]);
+          } else {
+            Toast.fire({ icon: "error", title: data.error || "Failed to Reject" });
+          }
+      },
+      onError: (error) => {
+          Toast.fire({ icon: "error", title: error.response?.data?.error || "Server Error during rejection" });
+      }
+  });
+
+  const isProcessing = approveMutation.isPending || rejectMutation.isPending;
+
+  // ✅ Approve Deposit
+  const approveDeposit = (id) => {
     if (isProcessing) return;
-    setIsProcessing(true);
-    
-    try {
-      const res = await fetch("/api/admin/deposit/approve", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ depositId: id }),
-      });
-
-      const data = await res.json();
-
-      if (data.ok) {
-        Toast.fire({ icon: "success", title: "Deposit Approved" });
-        loadDeposits();
-      } else {
-        Toast.fire({ icon: "error", title: data.error || "Failed to Approve" });
-      }
-    } catch (err) {
-      Toast.fire({ icon: "error", title: "Server Error during approval" });
-    } finally {
-      setIsProcessing(false);
-    }
+    approveMutation.mutate(id);
   };
 
-  // ❌ Reject Deposit (Unchanged logic)
+  // ❌ Reject Deposit
   const rejectDeposit = (id) => {
-    // ... [Reject logic remains the same] ...
     if (isProcessing) return;
 
     Swal.fire({
@@ -136,29 +136,9 @@ export default function AdminDepositsPage() {
         title: 'text-white',
         content: 'text-gray-200'
       }
-    }).then(async (result) => {
-      if (!result.isConfirmed) return;
-      
-      setIsProcessing(true);
-      try {
-        const res = await fetch("/api/admin/deposit/reject", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ depositId: id }),
-        });
-
-        const data = await res.json();
-
-        if (data.ok) {
-          Toast.fire({ icon: "success", title: "Deposit Rejected" });
-          loadDeposits();
-        } else {
-          Toast.fire({ icon: "error", title: data.error || "Failed to Reject" });
-        }
-      } catch (err) {
-        Toast.fire({ icon: "error", title: "Server Error during rejection" });
-      } finally {
-        setIsProcessing(false);
+    }).then((result) => {
+      if (result.isConfirmed) {
+         rejectMutation.mutate(id);
       }
     });
   };
@@ -205,7 +185,7 @@ export default function AdminDepositsPage() {
           
           {/* Reload Button */}
           <button
-            onClick={loadDeposits}
+            onClick={() => loadDeposits()}
             disabled={loading || isProcessing}
             className={`flex items-center gap-1 px-4 py-2 rounded-full text-sm font-semibold transition duration-300 ease-in-out shadow-lg 
               ${loading || isProcessing 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
 import {
@@ -15,6 +15,8 @@ import {
 import { BiSolidOffer } from "react-icons/bi";
 import Swal from "sweetalert2";
 import { useAuth } from "@/hooks/useAuth";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import api from "@/lib/axios";
 
 // SweetAlert2 Toast Mixin
 const Toast = Swal.mixin({
@@ -29,47 +31,74 @@ const Toast = Swal.mixin({
   },
 });
 
+// Fetcher
+const fetchPackageDetails = async (id) => {
+  const response = await api.get(`/packages/${id}`);
+  return response.data?.package || response.data;
+};
+
+// Mutation for purchase
+const purchasePackage = async (packageId) => {
+  const response = await api.post("/packages/purchase", { packageId });
+  return response.data;
+};
+
 export default function PackageDetailsPage() {
-  const {user} = useAuth();
+  const { user } = useAuth();
   const router = useRouter();
   const { id } = useParams();
-  const [pkg, setPkg] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
 
-  // console.log("PACKAGE PAGE PARAMS:", useParams());
-  // ডাটা লোড করা
-  useEffect(() => {
-    async function loadPackage() {
-      try {
-        const res = await fetch(`/api/packages/${id}`);
+  // Query for package details
+  const {
+    data: pkg,
+    isLoading: loading,
+    isError,
+  } = useQuery({
+    queryKey: ["package", id],
+    queryFn: () => fetchPackageDetails(id),
+    enabled: !!id,
+    retry: false,
+  });
 
-        if (res.ok) {
-          const data = await res.json();
-          // console.log(data);
-          setPkg(data?.package || data);
-        }
-      } catch (error) {
-        console.error("Failed to load package details", error);
-        Toast.fire({ icon: "error", title: "প্যাকেজ লোড ব্যর্থ!" });
-      } finally {
-        setLoading(false);
+  // Mutation for purchase
+  const purchaseMutation = useMutation({
+    mutationFn: purchasePackage,
+    onSuccess: (data) => {
+      if (data.action === "REDIRECTION") {
+        router.push(data.url);
+        return;
       }
-    }
 
-    if (id) loadPackage();
-  }, [id]);
+      if (data.ok) {
+        Toast.fire({ icon: "success", title: "সফলভাবে কেনা হয়েছে!" });
+        // Invalidate queries if needed, e.g., user balance, my orders
+        queryClient.invalidateQueries(["myOrders"]); 
+        router.push("/my-order");
+      } else {
+        Toast.fire({ icon: "error", title: data.error || "সমস্যা হয়েছে!" });
+      }
+    },
+    onError: (error) => {
+      console.error(error);
+      const errorMessage =
+        error.response?.data?.message ||
+        error.response?.data?.error ||
+        "সার্ভার কানেকশন এরর!";
+      Toast.fire({ icon: "error", title: errorMessage });
+    },
+  });
 
-  // কেনা ফাংশন (আপনার আগের পেজ থেকে নেওয়া)
+  // কেনা ফাংশন
   const handlePurchase = async () => {
-
-    if(!user){
+    if (!user) {
       router.push("/signin");
       return;
     }
 
     if (!pkg) return;
 
-    // কনফার্মেশন অ্যালার্ট (অপশনাল, ইউজার এক্সপেরিয়েন্সের জন্য ভালো)
+    // কনফার্মেশন অ্যালার্ট
     const result = await Swal.fire({
       title: "আপনি কি নিশ্চিত?",
       text: `${pkg.amount} টাকা দিয়ে প্যাকেজটি কিনতে চান?`,
@@ -85,30 +114,7 @@ export default function PackageDetailsPage() {
 
     if (!result.isConfirmed) return;
 
-    try {
-      const res = await fetch("/api/packages/purchase", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ packageId: pkg._id }),
-      });
-
-      const data = await res.json();
-
-      // যদি আমাদের পাঠানো রিডাইরেক্ট অ্যাকশন থাকে
-      if (data.action === "REDIRECTION") {
-        router.push(data.url); // Next.js router দিয়ে পুশ করুন
-        return;
-      }
-
-      if (data.ok) {
-        Toast.fire({ icon: "success", title: "সফলভাবে কেনা হয়েছে!" });
-        router.push("/my-order");
-      } else {
-        Toast.fire({ icon: "error", title: data.error || "সমস্যা হয়েছে!" });
-      }
-    } catch (err) {
-      Toast.fire({ icon: "error", title: "সার্ভার কানেকশন এরর!" });
-    }
+    purchaseMutation.mutate(pkg._id);
   };
 
   if (loading) {
@@ -119,7 +125,7 @@ export default function PackageDetailsPage() {
     );
   }
 
-  if (!pkg) {
+  if (isError || !pkg) {
     return (
       <div className="min-h-screen max-w-lg mx-auto bg-[#080a14] flex flex-col items-center justify-center text-white">
         <p>প্যাকেজ পাওয়া যায়নি</p>
@@ -289,12 +295,21 @@ export default function PackageDetailsPage() {
       <div className=" max-w-lg mx-auto p-4  bg-gradient-to-t from-[#080a14] via-[#080a14] to-transparent z-40">
         <button
           onClick={handlePurchase}
-          className="relative w-full group overflow-hidden rounded-xl bg-gradient-to-r from-violet-600 via-fuchsia-600 to-pink-600 p-[1px] shadow-[0_0_20px_rgba(192,38,211,0.5)] hover:shadow-[0_0_40px_rgba(192,38,211,0.7)] transition-all duration-300 transform active:scale-95"
+          disabled={purchaseMutation.isPending}
+          className="relative w-full group overflow-hidden rounded-xl bg-gradient-to-r from-violet-600 via-fuchsia-600 to-pink-600 p-[1px] shadow-[0_0_20px_rgba(192,38,211,0.5)] hover:shadow-[0_0_40px_rgba(192,38,211,0.7)] transition-all duration-300 transform active:scale-95 disabled:opacity-50 disabled:pointer-events-none"
         >
           <div className="relative h-full w-full bg-gradient-to-r from-violet-600 via-fuchsia-600 to-pink-600 rounded-xl flex items-center justify-center py-4 transition-all group-hover:bg-opacity-90">
             <span className="font-bold text-white text-lg tracking-wide flex items-center gap-2">
-              <FiShoppingCart className="animate-bounce" /> নিশ্চিত করুন -{" "}
-              {pkg.amount}৳
+              {purchaseMutation.isPending ? (
+                <>
+                  <FiClock className="animate-spin" /> প্রসেসিং...
+                </>
+              ) : (
+                <>
+                  <FiShoppingCart className="animate-bounce" /> নিশ্চিত করুন -{" "}
+                  {pkg.amount}৳
+                </>
+              )}
             </span>
           </div>
           {/* Shine Animation */}
