@@ -14,7 +14,7 @@ if (!cached) {
 
 export default async function getDB() {
   const client = await cached;
-  const db = client.db("amd_invest-webapp");
+  const db = client.db("test_amd_invest");
   return { client, db };
 }
 

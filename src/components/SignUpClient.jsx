@@ -112,7 +112,7 @@ export default function SignUpClient() {
         <div className="px-2 w-9/10 z-10">
           {/* Logo */}
           <div className="text-center relative z-10">
-            <Image src="/amd.png" alt="AMD" className="w-36 mx-auto drop-shadow-lg" />
+            <Image src="/amd.png" alt="AMD" width={150} height={150} className="w-36 mx-auto drop-shadow-lg" priority />
             <h1 className="text-4xl font-bold text-white mt-4">নিবন্ধন করুন</h1>
             <p className="text-green-300 text-sm mt-1">আপনার অ্যাকাউন্ট তৈরি করুন</p>
           </div>
