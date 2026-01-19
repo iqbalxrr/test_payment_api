@@ -11,22 +11,25 @@ import CheckInModal from "@/components/CheckInModal";
  */
 export default function DailyCheckInPage() {
     const [openModal, setOpenModal] = useState(false);
-    const [isCheckedIn, setIsCheckedIn] = useState(false); 
     const [lastCheckInDate, setLastCheckInDate] = useState(null); 
+
+    // Derived state: Check if the last check-in date matches today
+    const today = new Date().toDateString();
+    const isCheckedIn = lastCheckInDate === today;
 
     const BONUS_AMOUNT = 10; // দৈনিক বোনাসের পরিমাণ
 
 
     useEffect(() => {
         // ডেমো: localStorage থেকে শেষ চেক-ইন তারিখ লোড করা
-        const storedDate = localStorage.getItem('lastCheckInDate');
-        if (storedDate) {
-            setLastCheckInDate(storedDate);
-            const today = new Date().toDateString();
-            if (storedDate === today) {
-                setIsCheckedIn(true);
+        // Use setTimeout to avoid synchronous state update warning
+        const timer = setTimeout(() => {
+            const storedDate = localStorage.getItem('lastCheckInDate');
+            if (storedDate) {
+                setLastCheckInDate(storedDate); 
             }
-        }
+        }, 0);
+        return () => clearTimeout(timer);
     }, []);
 
     // 🚀 চেক-ইন হ্যান্ডলার
@@ -38,10 +41,8 @@ export default function DailyCheckInPage() {
         }
 
         // 1. ডেমো: চেক-ইন সম্পন্ন করা
-        const today = new Date().toDateString();
         localStorage.setItem('lastCheckInDate', today);
         setLastCheckInDate(today);
-        setIsCheckedIn(true);
         
         // 2. মডাল ওপেন করা (আপনার আসল মডাল)
         setOpenModal(true);

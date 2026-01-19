@@ -76,19 +76,6 @@ const AboutSection = () => {
                     />
                 </div>
 
-                {/* 4. Contact/Action */}
-                <div className="text-center pt-4">
-                    <p className="text-gray-400 mb-4">
-                        আমাদের সম্পর্কে আরও জানতে বা কোনো প্রশ্ন থাকলে, আমাদের সাথে যোগাযোগ করুন।
-                    </p>
-                    <a 
-                        href="/contact" // আপনার যোগাযোগ রুট দিন
-                        className="inline-block px-6 py-3 bg-gradient-to-r from-blue-600 to-cyan-500 font-bold rounded-full transition-all duration-300 hover:shadow-xl hover:shadow-blue-500/50"
-                    >
-                        যোগাযোগ করুন
-                    </a>
-                </div>
-
             </div>
         </div>
     );

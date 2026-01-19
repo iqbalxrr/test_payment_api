@@ -56,6 +56,32 @@ const StatusBadge = ({ status }) => {
   );
 };
 
+// 🆕 Status Filter Button Component (Moved Outside)
+const StatusFilterButton = ({ status, label, icon: Icon, colorClass, selectedStatus, onSelect, data }) => {
+  // Translate 'rejected' filter to 'cancelled' API status for counting
+  const statusForCount = status === 'rejected' ? 'cancelled' : status;
+  const isActive = (selectedStatus === status) || (selectedStatus === 'rejected' && status === 'cancelled');
+
+  return (
+      <button
+          onClick={() => onSelect(status)}
+          className={`flex items-center gap-1.5 px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200 shadow-md ${
+              isActive
+                  ? `${colorClass} text-white ring-2 ring-offset-2 ring-offset-slate-900 ${colorClass.replace('bg-', 'ring-')}`
+                  : `bg-slate-700 hover:bg-slate-600 text-gray-300`
+          }`}
+      >
+          <Icon className="w-4 h-4" />
+          {label}
+          <span className="ml-1 text-xs font-bold px-2 py-0.5 rounded-full bg-slate-800 bg-opacity-50">
+              {status === 'all' 
+                  ? data.length
+                  : data.filter(w => w.status === statusForCount).length}
+          </span>
+      </button>
+  );
+};
+
 // API Functions
 const fetchWithdraws = async () => {
     const response = await api.get("/admin/withdraw/list");
@@ -75,6 +101,7 @@ const cancelWithdrawApi = async (id) => {
 export default function AdminWithdrawsPage() {
   const queryClient = useQueryClient();
   const [selectedStatus, setSelectedStatus] = useState('all');
+  const [searchMobile, setSearchMobile] = useState(''); // Search State
 
   // 🚀 Fetch Withdraws
   const { data: withdraws = [], isLoading: loading, refetch: loadWithdraws } = useQuery({
@@ -155,41 +182,22 @@ export default function AdminWithdrawsPage() {
   
   // 🆕 Filtered Withdraws Calculation
   const filteredWithdraws = useMemo(() => {
-    if (selectedStatus === 'all') {
-      return withdraws;
+    let result = withdraws;
+    if (selectedStatus !== 'all') {
+        const statusToFilter = selectedStatus === 'rejected' ? 'cancelled' : selectedStatus;
+        result = result.filter(w => w.status === statusToFilter);
     }
-    // API uses 'cancelled', but the button is called 'rejected' for clarity
-    const statusToFilter = selectedStatus === 'rejected' ? 'cancelled' : selectedStatus;
     
-    return withdraws.filter(w => w.status === statusToFilter);
-  }, [withdraws, selectedStatus]);
+    // Filter by Mobile (if searched)
+    if (searchMobile) {
+        result = result.filter(w => w.mobile?.includes(searchMobile));
+    }
+
+    return result;
+  }, [withdraws, selectedStatus, searchMobile]);
 
 
-  // 🆕 Status Filter Button Component
-  const StatusFilterButton = ({ status, label, icon: Icon, colorClass }) => {
-    // Translate 'rejected' filter to 'cancelled' API status for counting
-    const statusForCount = status === 'rejected' ? 'cancelled' : status;
-    const isActive = (selectedStatus === status) || (selectedStatus === 'rejected' && status === 'cancelled');
 
-    return (
-        <button
-            onClick={() => setSelectedStatus(status)}
-            className={`flex items-center gap-1.5 px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200 shadow-md ${
-                isActive
-                    ? `${colorClass} text-white ring-2 ring-offset-2 ring-offset-slate-900 ${colorClass.replace('bg-', 'ring-')}`
-                    : `bg-slate-700 hover:bg-slate-600 text-gray-300`
-            }`}
-        >
-            <Icon className="w-4 h-4" />
-            {label}
-            <span className="ml-1 text-xs font-bold px-2 py-0.5 rounded-full bg-slate-800 bg-opacity-50">
-                {status === 'all' 
-                    ? withdraws.length
-                    : withdraws.filter(w => w.status === statusForCount).length}
-            </span>
-        </button>
-    );
-  };
 
 
   return (
@@ -201,6 +209,18 @@ export default function AdminWithdrawsPage() {
           <h1 className="text-2xl sm:text-3xl font-extrabold text-white flex items-center gap-2">
           Withdraw Requests
           </h1>
+
+          {/* Search Input */}
+          <div className="relative">
+            <FiUser className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+            <input 
+              type="text" 
+              placeholder="Search User Mobile..." 
+              value={searchMobile}
+              onChange={(e) => setSearchMobile(e.target.value)}
+              className="bg-slate-800 text-white pl-10 pr-4 py-2 rounded-lg border border-slate-700 focus:outline-none focus:border-blue-500"
+            />
+          </div>
           
           {/* Reload Button */}
           <button
@@ -223,25 +243,37 @@ export default function AdminWithdrawsPage() {
                 status="all" 
                 label="All" 
                 icon={FiDollarSign} 
-                colorClass="bg-blue-600" 
+                colorClass="bg-blue-600"
+                selectedStatus={selectedStatus}
+                onSelect={setSelectedStatus}
+                data={withdraws}
             />
             <StatusFilterButton 
                 status="pending" 
                 label="Pending" 
                 icon={FiClock} 
-                colorClass="bg-yellow-600" 
+                colorClass="bg-yellow-600"
+                selectedStatus={selectedStatus}
+                onSelect={setSelectedStatus}
+                data={withdraws}
             />
             <StatusFilterButton 
                 status="approved" 
                 label="Approved" 
                 icon={FiCheckCircle} 
-                colorClass="bg-green-600" 
+                colorClass="bg-green-600"
+                selectedStatus={selectedStatus}
+                onSelect={setSelectedStatus}
+                data={withdraws}
             />
             <StatusFilterButton 
                 status="cancelled" // Using 'cancelled' as the internal status name
                 label="Cancelled/Refunded" // Displayed label
                 icon={FiXCircle} 
-                colorClass="bg-red-600" 
+                colorClass="bg-red-600"
+                selectedStatus={selectedStatus}
+                onSelect={setSelectedStatus}
+                data={withdraws}
             />
         </div>
 

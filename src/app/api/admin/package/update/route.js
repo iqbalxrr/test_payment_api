@@ -36,6 +36,7 @@ export async function POST(req) {
           dailyIncome: dailyIncome,
           validDays: validDays,
           totalIncome: totalIncome,
+          returnRate: data.returnRate || "",
           image: data.image || "",
           updatedAt: new Date(),
         },

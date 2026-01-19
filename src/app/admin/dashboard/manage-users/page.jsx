@@ -18,7 +18,8 @@ import {
     FiZap,
     FiSearch, // For Search/Filter
     FiChevronLeft, // For Pagination
-    FiChevronRight // For Pagination
+    FiChevronRight, // For Pagination
+    FiLock // For Password Reset
 } from "react-icons/fi";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "@/lib/axios";
@@ -159,6 +160,143 @@ export default function AdminManageUsersPage() {
     });
   };
 
+  // --- Package Management States ---
+  const [pkgModalOpen, setPkgModalOpen] = useState(false);
+  const [activePackages, setActivePackages] = useState([]);
+  const [availablePackages, setAvailablePackages] = useState([]);
+  const [selectedPkgId, setSelectedPkgId] = useState("");
+  const [pkgLoading, setPkgLoading] = useState(false);
+
+  // 📦 Open Package Modal
+  const openPackageModal = async (user) => {
+    setSelectedUser(user);
+    setPkgModalOpen(true);
+    setPkgLoading(true);
+    try {
+        // Fetch Active Packages for User
+        const resOrders = await api.post("/admin/user-manage/packages", { 
+            action: "fetch_active_packages", 
+            userId: user._id 
+        });
+        setActivePackages(resOrders.data.activeOrders || resOrders.data.orders || []);
+
+        // Fetch All Available Packages (for dropdown)
+        const resPkgs = await api.post("/admin/user-manage/packages", { 
+            action: "list_packages" 
+        });
+        setAvailablePackages(resPkgs.data.packages || []);
+        
+    } catch (err) {
+        Toast.fire({ icon: "error", title: "Failed to load package info" });
+    } finally {
+        setPkgLoading(false);
+    }
+  };
+
+  // ➕ Activate Package
+  const handleActivatePackage = async () => {
+    if (!selectedPkgId) {
+        Toast.fire({ icon: "warning", title: "Please select a package" });
+        return;
+    }
+    try {
+        setPkgLoading(true);
+        const res = await api.post("/admin/user-manage/packages", {
+            action: "activate",
+            userId: selectedUser._id,
+            packageId: selectedPkgId
+        });
+        if (res.data.ok) {
+            Toast.fire({ icon: "success", title: res.data.message });
+            // Refresh Active List
+            openPackageModal(selectedUser);
+        } else {
+            Toast.fire({ icon: "error", title: res.data.error });
+        }
+    } catch (err) {
+        Toast.fire({ icon: "error", title: err.response?.data?.error || "Failed to activate" });
+    } finally {
+        setPkgLoading(false);
+    }
+  };
+
+  // ❌ Deactivate Package
+  const handleDeactivatePackage = async (orderId) => {
+    if (!confirm("Are you sure you want to deactivate and remove this package?")) return;
+    try {
+        setPkgLoading(true);
+        const res = await api.post("/admin/user-manage/packages", {
+            action: "deactivate",
+            orderId
+        });
+        if (res.data.ok) {
+            Toast.fire({ icon: "success", title: res.data.message });
+            // Refresh Active List
+            openPackageModal(selectedUser);
+        } else {
+            Toast.fire({ icon: "error", title: res.data.error });
+        }
+    } catch (err) {
+        Toast.fire({ icon: "error", title: err.response?.data?.error || "Failed to deactivate" });
+    } finally {
+        setPkgLoading(false);
+    }
+  };
+
+  // --- Password Management States ---
+  const [passwordModalOpen, setPasswordModalOpen] = useState(false);
+  const [newPassword, setNewPassword] = useState("");
+  const [passLoading, setPassLoading] = useState(false);
+
+  // 🔑 Open Password Modal
+  const openPasswordModal = (user) => {
+    setSelectedUser(user);
+    setNewPassword("");
+    setPasswordModalOpen(true);
+  };
+
+  // 💾 Handle Password Update
+  const handlePasswordUpdate = async (e) => {
+    e.preventDefault();
+    if (!newPassword || newPassword.length < 6) {
+        Toast.fire({ icon: "error", title: "Password must be at least 6 characters" });
+        return;
+    }
+
+    const result = await Swal.fire({
+        title: 'Are you sure?',
+        text: `Do you want to change the password for ${selectedUser.mobile}?`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d33',
+        cancelButtonColor: '#3085d6',
+        confirmButtonText: 'Yes, change it!',
+        background: '#1e293b',
+        color: '#fff'
+    });
+
+    if (!result.isConfirmed) return;
+
+    try {
+        setPassLoading(true);
+        const res = await api.post("/admin/user-manage/update-password", {
+            userId: selectedUser._id,
+            newPassword
+        });
+
+        if (res.data.ok) {
+            Toast.fire({ icon: "success", title: res.data.message });
+            setPasswordModalOpen(false);
+        } else {
+            Toast.fire({ icon: "error", title: res.data.error });
+        }
+    } catch (err) {
+        Toast.fire({ icon: "error", title: err.response?.data?.error || "Failed to update password" });
+    } finally {
+        setPassLoading(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-slate-900 text-gray-100 p-3 sm:p-4 lg:p-4">
       <div className="">
@@ -219,11 +357,6 @@ export default function AdminManageUsersPage() {
             {/* User Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4"> 
               {paginatedUsers.map((user) => {
-                  const referringTotal = 
-                      (user.level1Income || 0) + 
-                      (user.level2Income || 0) + 
-                      (user.level3Income || 0);
-
                   const hasBindCard = user.bindCard && user.bindCard.number;
                   
                   return (
@@ -270,12 +403,6 @@ export default function AdminManageUsersPage() {
                               icon={FiUsers} 
                           />
                           <CompactDetailItem 
-                              label="Referring Income" 
-                              value={`${referringTotal.toFixed(2)} ৳`} 
-                              icon={FiZap} 
-                              highlight={referringTotal > 0} 
-                          />
-                          <CompactDetailItem 
                               label="Total Withdraw" 
                               value={`${user.totalWithdraw || 0} ৳`} 
                               icon={FiCalendar} 
@@ -312,14 +439,40 @@ export default function AdminManageUsersPage() {
                           )}
                       </div>
                       
-                      {/* Action Button */}
-                      <button
-                          onClick={() => openBalanceModal(user)}
-                          className="w-full mt-4 flex items-center justify-center gap-1 bg-purple-600 hover:bg-purple-700 text-white px-3 py-1.5 text-sm rounded-md font-medium transition duration-200 active:scale-[0.98] disabled:opacity-50"
-                          disabled={isProcessing}
-                      >
-                          <FiEdit /> Manage Balance
-                      </button>
+                      {/* Action Buttons */}
+                      <div className="grid grid-cols-2 gap-2 mb-3 bg-slate-700/50 p-2 rounded">
+                    <p className="text-xs text-gray-400">Total Income: <span className="text-white font-bold">{user.level1Income + user.level2Income + user.level3Income + user.level4Income + user.level5Income || 0}</span></p>
+                    <p className="text-xs text-gray-400">L1: <span className="text-yellow-400">{user.level1Income || 0}</span></p>
+                    <p className="text-xs text-gray-400">L2: <span className="text-yellow-400">{user.level2Income || 0}</span></p>
+                    <p className="text-xs text-gray-400">L3: <span className="text-yellow-400">{user.level3Income || 0}</span></p>
+                    <p className="text-xs text-gray-400">L4: <span className="text-yellow-400">{user.level4Income || 0}</span></p>
+                    <p className="text-xs text-gray-400">L5: <span className="text-yellow-400">{user.level5Income || 0}</span></p>
+                  </div>
+                  
+                  <div className="flex gap-2 mt-4">
+                        <button
+                            onClick={() => openBalanceModal(user)}
+                            className="flex-1 flex items-center justify-center gap-1 bg-purple-600 hover:bg-purple-700 text-white px-3 py-1.5 text-sm rounded-md font-medium transition duration-200 active:scale-[0.98] disabled:opacity-50"
+                            disabled={isProcessing}
+                        >
+                            <FiEdit /> Balance
+                        </button>
+                        <button
+                            onClick={() => openPackageModal(user)}
+                            className="flex-1 flex items-center justify-center gap-1 bg-teal-600 hover:bg-teal-700 text-white px-3 py-1.5 text-sm rounded-md font-medium transition duration-200 active:scale-[0.98] disabled:opacity-50"
+                            disabled={isProcessing}
+                        >
+                            <FiZap /> Packages
+                        </button>
+                         <button
+                            onClick={() => openPasswordModal(user)}
+                            className="flex items-center justify-center gap-1 bg-gray-600 hover:bg-gray-700 text-white px-3 py-1.5 text-sm rounded-md font-medium transition duration-200 active:scale-[0.98] disabled:opacity-50"
+                            disabled={isProcessing}
+                            title="Change Password"
+                        >
+                            <FiLock />
+                        </button>
+                      </div>
                   </div>
                   );
               })}
@@ -423,6 +576,134 @@ export default function AdminManageUsersPage() {
                   {isProcessing ? <FiLoader className="animate-spin inline mr-2" /> : 'Confirm Update'}
                 </button>
               </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* 📦 Package Management Modal */}
+      {pkgModalOpen && selectedUser && (
+        <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4" onClick={() => setPkgModalOpen(false)}>
+          <div className="bg-slate-800 rounded-lg shadow-2xl w-full max-w-2xl p-6 overflow-hidden max-h-[90vh] flex flex-col" onClick={(e) => e.stopPropagation()}>
+            <div className="flex justify-between items-center mb-4 border-b border-slate-700 pb-2">
+                <h2 className="text-xl font-bold text-white flex items-center gap-2">
+                    <FiZap className="text-teal-400" /> Manage Packages ({selectedUser.mobile})
+                </h2>
+                <button onClick={() => setPkgModalOpen(false)} className="text-gray-400 hover:text-white">✕</button>
+            </div>
+
+            <div className="overflow-y-auto flex-1 pr-2">
+                {/* 1. Add New Package */}
+                <div className="mb-6 p-4 bg-slate-700/50 rounded-lg border border-slate-600">
+                    <h3 className="text-md font-semibold text-teal-300 mb-3 flex items-center">
+                        <FiPlus className="mr-1" /> Manually Activate Package
+                    </h3>
+                    <div className="flex flex-col sm:flex-row gap-2">
+                        <select 
+                            className="flex-1 bg-slate-800 border border-slate-600 rounded px-3 py-2 text-white"
+                            value={selectedPkgId}
+                            onChange={(e) => setSelectedPkgId(e.target.value)}
+                        >
+                            <option value="">-- Select a Package --</option>
+                            {availablePackages.map(pkg => (
+                                <option key={pkg._id} value={pkg._id}>
+                                    {pkg.name} - {pkg.amount}৳ (Daily: {pkg.dailyIncome}৳)
+                                </option>
+                            ))}
+                        </select>
+                        <button 
+                            onClick={handleActivatePackage}
+                            disabled={pkgLoading}
+                            className="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded font-medium disabled:opacity-50"
+                        >
+                            {pkgLoading ? 'Processing...' : 'Activate'}
+                        </button>
+                    </div>
+                </div>
+
+                {/* 2. Active Packages List */}
+                <div>
+                    <h3 className="text-md font-semibold text-gray-300 mb-3">Active Packages</h3>
+                    {pkgLoading && activePackages.length === 0 ? (
+                        <p className="text-gray-400">Loading...</p>
+                    ) : activePackages.length === 0 ? (
+                        <p className="text-gray-500 italic">No active packages found.</p>
+                    ) : (
+                        <div className="space-y-3">
+                            {activePackages.map(order => (
+                                <div key={order._id} className="p-3 bg-slate-700 rounded-lg flex justify-between items-center group hover:bg-slate-600 transition">
+                                    <div>
+                                        <p className="font-bold text-white">{order.packageName}</p>
+                                        <div className="flex gap-3 text-xs text-gray-400 mt-1">
+                                            <span>Price: {order.amount}৳</span>
+                                            <span>Daily: {order.dailyIncome}৳</span>
+                                            <span>Valid: {order.validDays} days</span>
+                                        </div>
+                                        {order.isAdminActivated && (
+                                            <span className="inline-block mt-1 px-2 py-0.5 bg-yellow-600/30 text-yellow-300 text-[10px] rounded border border-yellow-600/50">
+                                                By Admin
+                                            </span>
+                                        )}
+                                    </div>
+                                    <button 
+                                        onClick={() => handleDeactivatePackage(order._id)}
+                                        className="text-red-400 hover:text-red-300 p-2 rounded hover:bg-red-900/30 transition"
+                                        title="Deactivate & Delete"
+                                    >
+                                        Delete
+                                    </button>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            </div>
+          </div>
+        </div>
+      )}
+      {/* 🔐 Password Reset Modal */}
+      {passwordModalOpen && selectedUser && (
+        <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4" onClick={() => setPasswordModalOpen(false)}>
+          <div className="bg-slate-800 rounded-lg shadow-2xl w-full max-w-sm p-6" onClick={(e) => e.stopPropagation()}>
+             <h2 className="text-xl font-bold mb-4 text-white border-b border-slate-700 pb-2 flex items-center gap-2">
+                <FiLock className="text-red-400" /> Change Password
+            </h2>
+            <p className="text-sm text-gray-400 mb-4">
+                Updating password for: <span className="text-white font-bold">{selectedUser.mobile}</span>
+            </p>
+            
+            <form onSubmit={handlePasswordUpdate}>
+                <div className="mb-6">
+                    <label className="block text-sm font-medium text-gray-400 mb-1">New Password</label>
+                    <input
+                        type="text"
+                        value={newPassword}
+                        onChange={(e) => setNewPassword(e.target.value)}
+                        className="w-full px-3 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white focus:ring-red-500 focus:border-red-500"
+                        placeholder="Enter new password"
+                        minLength={6}
+                        required
+                    />
+                </div>
+
+                <div className="flex justify-end gap-3">
+                    <button
+                        type="button"
+                        onClick={() => setPasswordModalOpen(false)}
+                        className="px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded-md font-medium transition"
+                    >
+                        Cancel
+                    </button>
+                    <button
+                        type="submit"
+                        disabled={passLoading}
+                        className={`px-4 py-2 rounded-md font-medium transition ${
+                           passLoading ? 'bg-red-800 text-red-300 cursor-not-allowed' : 'bg-red-600 hover:bg-red-700 text-white active:scale-95'
+                        }`}
+                    >
+                        {passLoading ? <FiLoader className="animate-spin inline mr-2" /> : 'Update Password'}
+                    </button>
+                </div>
             </form>
           </div>
         </div>

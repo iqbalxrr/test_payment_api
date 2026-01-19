@@ -10,12 +10,7 @@ export function useAuth() {
   const { user, loading, error } = useSelector((state) => state.auth);
 
   useEffect(() => {
-    // Only fetch if not already loaded or if no user (depending on desired logic)
-    // Here we fetch on mount if not already there or to validate session
-    // Ideally, we might want to do this once in the root, but doing it here ensures
-    // any component using useAuth triggers a check.
-    // For a cleaner approach, fetchMe could be dispatched in the Providers or a RootAuth component.
-    // However, maintaining compatibility with previous behavior:
+
     if (!user && loading) { // Simple check to avoid infinite loops if loading is managed correctly
         dispatch(fetchMe());
     }

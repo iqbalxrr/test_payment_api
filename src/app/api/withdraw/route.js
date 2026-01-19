@@ -36,7 +36,34 @@ export async function POST(req) {
     const user = await users.findOne({ _id: new ObjectId(decoded.userId) });
     if (!user) return NextResponse.json({ error: "User not found" }, { status: 404 });
 
-    if (!user.depositCount || user.depositCount === 0) {
+    // 🔥 Fix: Atomic Lock for Double Request Protection (10s cooldown)
+    const lockTime = new Date(Date.now() - 10000); // 10 seconds ago
+    const lockResult = await users.updateOne(
+      { 
+        _id: user._id, 
+        $or: [
+          { lastWithdrawTry: { $exists: false } }, 
+          { lastWithdrawTry: { $lt: lockTime } }
+        ]
+      },
+      { $set: { lastWithdrawTry: new Date() } }
+    );
+
+    if (lockResult.modifiedCount === 0) {
+      return NextResponse.json(
+        { error: "অনুগ্রহ করে ১০ সেকেন্ড অপেক্ষা করুন পরবর্তী রিকোয়েস্টের জন্য।" },
+        { status: 429 }
+      );
+    }
+
+    // 🔥 Check for Admin Activated Packages
+    const hasAdminPackage = await db.collection("orders").countDocuments({ 
+        userId: user._id, 
+        status: "active", 
+        isAdminActivated: true 
+    });
+
+    if ((!user.depositCount || user.depositCount === 0) && hasAdminPackage === 0) {
       return NextResponse.json({ error: "উত্তোলন করার জন্য প্রথমে পণ্য কেনা আবশ্যক" }, { status: 400 });
     }
 
@@ -49,6 +76,25 @@ export async function POST(req) {
     if (pendingRequest) {
       return NextResponse.json(
         { error: "আপনার একটি রিকোয়েস্ট ইতিমধ্যে পেন্ডিং আছে। সেটি সম্পন্ন হওয়া পর্যন্ত অপেক্ষা করুন।" },
+        { status: 400 }
+      );
+    }
+
+    // 🔥 নতুন সুরক্ষা: দৈনিক লিমিট চেক (সর্বোচ্চ ৫ বার)
+    // BD Time: UTC + 6
+    const bdTimeMs = now.getTime() + (6 * 60 * 60 * 1000);
+    const bdDate = new Date(bdTimeMs);
+    bdDate.setUTCHours(0, 0, 0, 0); // Reset to 00:00:00 BD time
+    const startOfTodayUTC = new Date(bdDate.getTime() - (6 * 60 * 60 * 1000));
+
+    const todayWithdrawCount = await withdraws.countDocuments({
+      userId: user._id,
+      createdAt: { $gte: startOfTodayUTC }
+    });
+
+    if (todayWithdrawCount >= 5) {
+      return NextResponse.json(
+        { error: "দৈনিক সর্বোচ্চ ৫ বার উইথড্র করা যাবে।" },
         { status: 400 }
       );
     }

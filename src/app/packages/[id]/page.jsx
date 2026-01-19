@@ -223,6 +223,21 @@ export default function PackageDetailsPage() {
               {pkg?.validDays} দিন
             </p>
           </div>
+
+
+          {/* Return Rate */}
+          <div className="bg-[#1a1d2d] rounded-2xl p-4 border border-white/5 relative overflow-hidden">
+             <div className="absolute top-0 right-0 w-12 h-12 bg-yellow-500/10 rounded-bl-full"></div>
+             <div className="flex items-start justify-between mb-2">
+               <div className="p-2 rounded-lg bg-yellow-500/20 text-yellow-400">
+                 <FiTrendingUp size={20} />
+               </div>
+             </div>
+             <p className="text-gray-400 text-xs font-bold uppercase">রিটার্নের হার</p>
+             <p className="text-xl font-bold text-yellow-100 mt-1">
+               {pkg?.returnRate ? `${pkg?.returnRate}%` : "N/A"}
+             </p>
+           </div>
         </div>
 
         {/* TOTAL INCOME HIGHLIGHT CARD */}
@@ -262,6 +277,10 @@ export default function PackageDetailsPage() {
           <div className="flex justify-between items-center text-sm">
             <span className="text-gray-400">মোট দিন</span>
             <span className="text-white font-bold">{pkg?.validDays} দিন</span>
+          </div>
+          <div className="flex justify-between items-center text-sm">
+            <span className="text-gray-400">রিটার্নের হার</span>
+            <span className="text-white font-bold">{pkg?.returnRate ? `${pkg?.returnRate}%` : "N/A"}</span>
           </div>
           <div className="border-t border-dashed border-white/10 my-2"></div>
           <div className="flex justify-between items-center text-sm">

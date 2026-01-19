@@ -6,6 +6,8 @@ export const REFERRAL_LEVELS = [
   { level: 1, percent: 0.20 },
   { level: 2, percent: 0.02 },
   { level: 3, percent: 0.01 },
+  { level: 4, percent: 0.01 },
+  { level: 5, percent: 0.01 },
 ];
 
 export async function distributeReferral(userId, amount) {
@@ -16,7 +18,7 @@ export async function distributeReferral(userId, amount) {
   let currentUser = await users.findOne({ _id: new ObjectId(userId) });
   let level = 1;
 
-  while (currentUser?.referBy && level <= 3) {
+  while (currentUser?.referBy && level <= 5) {
     const referrer = await users.findOne({ _id: currentUser.referBy });
     if (!referrer) break;
 

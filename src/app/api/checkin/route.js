@@ -21,48 +21,49 @@ export async function POST(req) {
      const otherHistory = db.collection("otherHistory");
 
 
-    const today = new Date().toISOString().split("T")[0];
+    // 🕒 Bangladesh Time Logic (UTC+6)
+    const now = new Date();
+    const bdTimeMs = now.getTime() + (6 * 60 * 60 * 1000);
+    const bdDate = new Date(bdTimeMs);
+    const bdToday = bdDate.toISOString().split("T")[0]; // YYYY-MM-DD
 
-    const user = await db.collection("users").findOne({ _id: userId });
+    const bonus = 10; // Fixed 10 Taka
 
-    if (!user)
-      return NextResponse.json(
-        { error: "User not found" },
-        { status: 404 }
-      );
-
-    // Already checked today?
-    if (user.lastCheckin === today) {
-      return NextResponse.json(
-        { error: "চেক-ইন টাস্কটি সম্পূর্ণ হয়েছে!" },
-        { status: 400 }
-      );
-    }
-
-    const bonus = 10;
-
-    // Update user: balance + dailyCheckinIncome + lastCheckin
-    await db.collection("users").updateOne(
-      { _id: userId },
+    // 🔥 Atomic Update: Only update if lastCheckin != bdToday
+    const updateResult = await db.collection("users").updateOne(
+      { 
+        _id: userId, 
+        lastCheckin: { $ne: bdToday } 
+      },
       {
-        $set: { lastCheckin: today },
+        $set: { lastCheckin: bdToday },
         $inc: {
           balance: bonus,
-          dailyCheckinIncome: bonus, // total checkin income
+          dailyCheckinIncome: bonus, 
         },
       }
     );
 
+    if (updateResult.modifiedCount === 0) {
+      return NextResponse.json(
+        { error: "আজকের চেক-ইন ইতিমধ্যে সম্পন্ন হয়েছে!" },
+        { status: 400 }
+      );
+    }
+
+    // Record History (Side Effect - Safe to do after successful user update)
     await otherHistory.insertOne({
-      userId: user._id,
-      checkin_bonus: bonus,
+      userId: userId, // optimized: use userId directly
+      type: "daily_checkin",
+      amount: bonus,
+      date: bdToday,
+      description: "Daily Check-in Bonus",
       createdAt: new Date(),
     });
-    
 
     return NextResponse.json({
       ok: true,
-      message: `আজকের ${bonus} টাকা বোনাস যোগ হয়েছে!`,
+      message: `অভিনন্দন! আপনি আজকের ${bonus} টাকা বোনাস পেয়েছেন।`,
     });
 
   } catch (err) {

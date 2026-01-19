@@ -45,6 +45,26 @@ const StatusBadge = ({ status }) => {
   );
 };
 
+// 🆕 Status Filter Button Component (Moved Outside)
+const StatusFilterButton = ({ status, label, icon: Icon, colorClass, selectedStatus, onSelect, data }) => (
+  <button
+    onClick={() => onSelect(status)}
+    className={`flex items-center gap-1.5 px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200 shadow-md ${
+      selectedStatus === status
+        ? `${colorClass} text-white ring-2 ring-offset-2 ring-offset-slate-900 ${colorClass.replace('bg-', 'ring-')}` // Highlighted state
+        : `bg-slate-700 hover:bg-slate-600 text-gray-300` // Default state
+    }`}
+  >
+    <Icon className="w-4 h-4" />
+    {label}
+    <span className="ml-1 text-xs font-bold px-2 py-0.5 rounded-full bg-slate-800 bg-opacity-50">
+      {status === 'all' 
+          ? data.length // Show total count for 'All'
+          : data.filter(d => d.status === status).length}
+    </span>
+  </button>
+);
+
 // API Functions
 const fetchDeposits = async () => {
     const response = await api.get("/admin/deposit");
@@ -65,6 +85,7 @@ const rejectDepositApi = async (id) => {
 export default function AdminDepositsPage() {
   const queryClient = useQueryClient();
   const [selectedStatus, setSelectedStatus] = useState('all');
+  const [searchMobile, setSearchMobile] = useState(''); // Search state
 
   // 🚀 Fetch Deposits
   const { data: deposits = [], isLoading: loading, refetch: loadDeposits } = useQuery({
@@ -148,29 +169,20 @@ export default function AdminDepositsPage() {
     if (selectedStatus === 'all') {
       return deposits;
     }
-    return deposits.filter(d => d.status === selectedStatus);
-  }, [deposits, selectedStatus]);
+    let result = deposits;
+    if (selectedStatus !== 'all') {
+      result = result.filter(d => d.status === selectedStatus);
+    }
+    
+    // Filter by Mobile
+    if (searchMobile) {
+        result = result.filter(d => d.mobile?.includes(searchMobile));
+    }
+    return result;
+  }, [deposits, selectedStatus, searchMobile]);
 
 
-  // 🆕 Status Filter Button Component
-  const StatusFilterButton = ({ status, label, icon: Icon, colorClass }) => (
-    <button
-      onClick={() => setSelectedStatus(status)}
-      className={`flex items-center gap-1.5 px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200 shadow-md ${
-        selectedStatus === status
-          ? `${colorClass} text-white ring-2 ring-offset-2 ring-offset-slate-900 ${colorClass.replace('bg-', 'ring-')}` // Highlighted state
-          : `bg-slate-700 hover:bg-slate-600 text-gray-300` // Default state
-      }`}
-    >
-      <Icon className="w-4 h-4" />
-      {label}
-      <span className="ml-1 text-xs font-bold px-2 py-0.5 rounded-full bg-slate-800 bg-opacity-50">
-        {status === 'all' 
-            ? deposits.length // Show total count for 'All'
-            : deposits.filter(d => d.status === status).length}
-      </span>
-    </button>
-  );
+
 
 
   return (
@@ -182,6 +194,17 @@ export default function AdminDepositsPage() {
           <h1 className="text-2xl sm:text-3xl font-extrabold text-white flex items-center gap-2">
              Deposit Requests
           </h1>
+
+          {/* Search Input */}
+          <div className="relative mx-4">
+            <input 
+              type="text" 
+              placeholder="Search Mobile..." 
+              value={searchMobile}
+              onChange={(e) => setSearchMobile(e.target.value)}
+              className="bg-slate-800 text-white px-4 py-2 rounded-lg border border-slate-700 focus:outline-none focus:border-blue-500"
+            />
+          </div>
           
           {/* Reload Button */}
           <button
@@ -204,25 +227,37 @@ export default function AdminDepositsPage() {
                 status="all" 
                 label="All Requests" 
                 icon={FiList} 
-                colorClass="bg-blue-600" 
+                colorClass="bg-blue-600"
+                selectedStatus={selectedStatus}
+                onSelect={setSelectedStatus}
+                data={deposits}
             />
             <StatusFilterButton 
                 status="pending" 
                 label="Pending" 
                 icon={FiClock} 
-                colorClass="bg-yellow-600" 
+                colorClass="bg-yellow-600"
+                selectedStatus={selectedStatus}
+                onSelect={setSelectedStatus}
+                data={deposits}
             />
             <StatusFilterButton 
                 status="approved" 
                 label="Approved" 
                 icon={FiCheckCircle} 
-                colorClass="bg-green-600" 
+                colorClass="bg-green-600"
+                selectedStatus={selectedStatus}
+                onSelect={setSelectedStatus}
+                data={deposits}
             />
             <StatusFilterButton 
                 status="rejected" 
                 label="Rejected" 
                 icon={FiXCircle} 
-                colorClass="bg-red-600" 
+                colorClass="bg-red-600"
+                selectedStatus={selectedStatus}
+                onSelect={setSelectedStatus}
+                data={deposits}
             />
         </div>
 

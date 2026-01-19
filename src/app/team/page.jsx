@@ -69,7 +69,7 @@ export default function MyTeam() {
 
   const teamData = resData?.ok ? resData : null;
   const totalreferIncome =
-    user?.level1Income + user?.level2Income + user?.level3Income || 0;
+    user?.level1Income + user?.level2Income + user?.level3Income + user?.level4Income + user?.level5Income || 0;
 
   if (!teamData) return <DotsLoader />;
 
@@ -107,7 +107,9 @@ export default function MyTeam() {
                   <p className="text-xl font-black text-white">
                     {(teamData?.counts?.level1 || 0) + 
                      (teamData?.counts?.level2 || 0) + 
-                     (teamData?.counts?.level3 || 0)}
+                     (teamData?.counts?.level3 || 0) +
+                     (teamData?.counts?.level4 || 0) + 
+                     (teamData?.counts?.level5 || 0)}
                   </p>
                   <p className="text-[11px] text-gray-400 font-bold uppercase tracking-wider">
                     মোট সদস্য
@@ -133,8 +135,8 @@ export default function MyTeam() {
           </div>
 
           {/* INCOME BREAKDOWN (Level wise - Total Income) */}
-          <div className="grid grid-cols-3 gap-2">
-            {[1, 2, 3].map((l) => {
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+            {[1, 2, 3, 4, 5].map((l) => {
               // এখানে পরিবর্তন করা হয়েছে: today এর বদলে মোট ইনকাম নেওয়া হয়েছে
               const levelTotalInc = teamData?.income[`level${l}Income`] || 0;
               const totalM = teamData?.counts[`level${l}`] || 0;
@@ -188,8 +190,8 @@ export default function MyTeam() {
 
           {/* TEAM LIST SECTION */}
           <div className="bg-[#131520] border border-white/5 rounded-3xl p-5 shadow-2xl relative overflow-hidden">
-            <div className="flex bg-[#080a14] p-1.5 rounded-xl mb-6 border border-white/5">
-              {[1, 2, 3].map((l) => (
+            <div className="flex bg-[#080a14] p-1.5 rounded-xl mb-6 border border-white/5 overflow-x-auto">
+              {[1, 2, 3, 4, 5].map((l) => (
                 <button
                   key={l}
                   onClick={() => setActiveTab(l)}

@@ -6,11 +6,38 @@ export async function GET() {
   try {
     const { db } = await getDB();
 
-    const list = await db
-      .collection("withdraws")
-      .find({})
-      .sort({ createdAt: -1 })
-      .toArray();
+    // Aggregation to join users and get mobile number
+    const list = await db.collection("withdraws").aggregate([
+      {
+        $lookup: {
+          from: "users",
+          localField: "userId",
+          foreignField: "_id",
+          as: "userDetails"
+        }
+      },
+      {
+        $unwind: {
+          path: "$userDetails",
+          preserveNullAndEmptyArrays: true
+        }
+      },
+      { $sort: { createdAt: -1 } },
+      {
+        $project: {
+          _id: 1,
+          amount: 1,
+          finalAmount: 1,
+          fee: 1,
+          method: 1,
+          account: 1,
+          status: 1,
+          userId: 1,
+          createdAt: 1,
+          mobile: "$userDetails.mobile" // Add mobile from userDetails
+        }
+      }
+    ]).toArray();
 
     return NextResponse.json({ ok: true, list });
 

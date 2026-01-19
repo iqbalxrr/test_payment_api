@@ -89,7 +89,7 @@ export default function PackagesPage() {
                 </div>
 
                 {/* Stats Grid */}
-                <div className="grid grid-cols-3 gap-3 mb-6 relative z-10">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6 relative z-10">
                   <div className="bg-[#1a1d2d] rounded-2xl p-3 border border-gray-800 flex flex-col items-center justify-center text-center shadow-lg hover:bg-[#202436] transition-colors">
                     <FiZap className="text-blue-400 mb-2" />
                     <p className="text-[10px] text-gray-400 font-bold uppercase">দৈনিক আয়</p>
@@ -106,6 +106,12 @@ export default function PackagesPage() {
                     <FiTrendingUp className="text-green-400 mb-2" />
                     <p className="text-[10px] text-gray-400 font-bold uppercase">মোট লাভ</p>
                     <p className="text-sm font-bold text-green-100">{pkg.totalIncome} ৳</p>
+                  </div>
+
+                  <div className="bg-[#1a1d2d] rounded-2xl p-3 border border-gray-800 flex flex-col items-center justify-center text-center shadow-lg hover:bg-[#202436] transition-colors">
+                    <FiTrendingUp className="text-yellow-400 mb-2" />
+                    <p className="text-[10px] text-gray-400 font-bold uppercase">রিটার্নের হার</p>
+                    <p className="text-sm font-bold text-yellow-100">{pkg.returnRate ? `${pkg.returnRate}%` : "N/A"}</p>
                   </div>
                 </div>
 

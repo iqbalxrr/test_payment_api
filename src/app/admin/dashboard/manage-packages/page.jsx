@@ -44,6 +44,7 @@ export default function AdminManagePackages() {
     amount: "",
     dailyIncome: "",
     validDays: "",
+    returnRate: "",
     image: "",
   });
 
@@ -131,6 +132,7 @@ export default function AdminManagePackages() {
         amount: pkg.amount,
         dailyIncome: pkg.dailyIncome,
         validDays: pkg.validDays,
+        returnRate: pkg.returnRate,
         image: pkg.image,
       });
     } else {
@@ -140,6 +142,7 @@ export default function AdminManagePackages() {
         amount: "",
         dailyIncome: "",
         validDays: "",
+        returnRate: "",
         image: "",
       });
     }
@@ -203,6 +206,7 @@ export default function AdminManagePackages() {
             <p>Amount: ৳{p.amount}</p>
             <p>Daily Income: ৳{p.dailyIncome}</p>
             <p>Valid Days: {p.validDays}</p>
+            <p>Return Rate: {p.returnRate}%</p>
             <p>Total: ৳{p.totalIncome}</p>
             </div>
 
@@ -253,7 +257,7 @@ export default function AdminManagePackages() {
 
             {/* Form */}
             <div className="space-y-3">
-              {["name", "amount", "dailyIncome", "validDays"].map((field) => (
+              {["name", "amount", "dailyIncome", "validDays", "returnRate"].map((field) => (
                 <input
                   key={field}
                   placeholder={field}

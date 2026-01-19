@@ -37,6 +37,8 @@ export async function POST(req) {
     let referBy = null;
     let referBy2 = null;
     let referBy3 = null;
+    let referBy4 = null;
+    let referBy5 = null;
 
     if (referCode) {
       const level1 = await users.findOne({ referCode });
@@ -64,6 +66,16 @@ export async function POST(req) {
           const level2 = await users.findOne({ _id: level1.referBy });
           if (level2 && level2.referBy) {
             referBy3 = level2.referBy; // Level 3
+
+            const level3 = await users.findOne({ _id: level2.referBy });
+            if (level3 && level3.referBy) {
+              referBy4 = level3.referBy; // Level 4
+
+              const level4 = await users.findOne({ _id: level3.referBy });
+              if (level4 && level4.referBy) {
+                referBy5 = level4.referBy; // Level 5
+              }
+            }
           }
         }
       }
@@ -90,6 +102,8 @@ export async function POST(req) {
       referBy,
       referBy2,
       referBy3,
+      referBy4,
+      referBy5,
       balance: 100,
       depositCount: 0,
       depositTotal: 0,
@@ -98,6 +112,8 @@ export async function POST(req) {
       level1Income: 0,
       level2Income: 0,
       level3Income: 0,
+      level4Income: 0,
+      level5Income: 0,
       tasksCompleted: [],
       createdAt: new Date(),
     };
@@ -131,6 +147,7 @@ export async function POST(req) {
 
     return res;
   } catch (err) {
+    console.error("SIGNUP_ERROR_DETAILS:", err); // Added for debugging
     return NextResponse.json(
       { error: "Server Error", details: err.message },
       { status: 500 }
