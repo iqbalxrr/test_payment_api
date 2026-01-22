@@ -5,14 +5,13 @@ import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
 import {
   FiShoppingCart,
-  FiZap,
   FiClock,
-  FiTrendingUp,
-  FiCheckCircle,
-  FiInfo,
   FiChevronLeft,
+  FiTrendingUp,
+  FiDollarSign,
+  FiCalendar,
+  FiPercent,
 } from "react-icons/fi";
-import { BiSolidOffer } from "react-icons/bi";
 import Swal from "sweetalert2";
 import { useAuth } from "@/hooks/useAuth";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -72,11 +71,10 @@ export default function PackageDetailsPage() {
 
       if (data.ok) {
         Toast.fire({ icon: "success", title: "সফলভাবে কেনা হয়েছে!" });
-        // Invalidate queries if needed, e.g., user balance, my orders
         queryClient.invalidateQueries(["myOrders"]); 
         router.push("/my-order");
       } else {
-        Toast.fire({ icon: "error", title: data.error || "সমস্যা হয়েছে!" });
+        Toast.fire({ icon: "error", title: data.error || "সমস্যা হয়েছে!" });
       }
     },
     onError: (error) => {
@@ -89,7 +87,6 @@ export default function PackageDetailsPage() {
     },
   });
 
-  // কেনা ফাংশন
   const handlePurchase = async () => {
     if (!user) {
       router.push("/signin");
@@ -98,16 +95,15 @@ export default function PackageDetailsPage() {
 
     if (!pkg) return;
 
-    // কনফার্মেশন অ্যালার্ট
     const result = await Swal.fire({
       title: "আপনি কি নিশ্চিত?",
-      text: `${pkg.amount} টাকা দিয়ে প্যাকেজটি কিনতে চান?`,
+      text: `${pkg.amount} টাকা দিয়ে প্যাকেজটি কিনতে চান?`,
       icon: "question",
+      showCancelButton: true,
       confirmButtonText: "হ্যাঁ, কিনুন!",
       cancelButtonText: "না",
-      customClass: {
-        container: 'my-swal',
-      }
+      confirmButtonColor: "#ec4899",
+      cancelButtonColor: "#64748b",
     });
 
     if (!result.isConfirmed) return;
@@ -117,17 +113,20 @@ export default function PackageDetailsPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen max-w-lg mx-auto bg-white flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[#4A90E2]"></div>
+      <div className="min-h-screen max-w-lg mx-auto bg-gradient-to-br from-pink-50 to-blue-50 flex items-center justify-center">
+        <div className="animate-spin rounded-full h-16 w-16 border-4 border-pink-500 border-t-transparent"></div>
       </div>
     );
   }
 
   if (isError || !pkg) {
     return (
-      <div className="min-h-screen max-w-lg mx-auto bg-white flex flex-col items-center justify-center text-slate-800">
-        <p>প্যাকেজ পাওয়া যায়নি</p>
-        <button onClick={() => router.back()} className="mt-4 text-[#4A90E2] font-black underline">
+      <div className="min-h-screen max-w-lg mx-auto bg-gradient-to-br from-pink-50 to-blue-50 flex flex-col items-center justify-center text-slate-800 p-6">
+        <p className="text-lg font-bold mb-4">প্যাকেজ পাওয়া যায়নি</p>
+        <button 
+          onClick={() => router.back()} 
+          className="px-6 py-3 bg-pink-500 text-white rounded-2xl font-bold hover:bg-pink-600 transition"
+        >
           ফিরে যান
         </button>
       </div>
@@ -135,183 +134,145 @@ export default function PackageDetailsPage() {
   }
 
   return (
-    <div className="min-h-screen max-w-lg mx-auto bg-white pb-32 font-sans relative overflow-x-hidden">
+    <div className="min-h-screen max-w-lg mx-auto bg-gradient-to-br from-pink-50 via-purple-50 to-blue-50 pb-32 font-sans relative overflow-x-hidden">
       {/* HEADER */}
-      <header className="sticky top-0 z-50 bg-white border-b border-gray-100 shadow-sm transition-all duration-300">
-        <div className="max-w-lg mx-auto py-3 px-4 flex items-center justify-between">
+      <header className="">
+        <div className="max-w-lg mx-auto py-4 px-5 flex items-center justify-between">
           <button
             onClick={() => router.back()}
-            className="text-slate-400 hover:text-slate-800 transition"
+            className="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center transition"
           >
-            <FiChevronLeft size={24} />
+            <FiChevronLeft size={20} className="text-slate-700" />
           </button>
-          <h1 className="text-xl font-black text-slate-800 tracking-tight">
-            প্যাকেজ তথ্য
+          <h1 className="text-sm font-black text-slate-800">
+            প্যাকেজ বিস্তারিত
           </h1>
-          <div className="w-6"></div> {/* Spacer for alignment */}
+          <div className="w-10"></div>
         </div>
       </header>
 
-      <div className="relative z-10 px-5 mt-6 space-y-6">
-        {/* MAIN IMAGE & TITLE SECTION */}
-        <div className="relative rounded-[30px] overflow-hidden border border-white/5 shadow-2xl">
-          {/* Full Card Background Image */}
-          <div className="relative w-full  h-64">
+      <div className="px-5 mt-3 space-y-5">
+        {/* HERO IMAGE */}
+        <div className="relative rounded overflow-hidden shadow-2xl">
+          <div className="relative w-full h-62">
             <Image
-              src={
-                pkg?.image ||
-                "https://i.ibb.co/Tq0Qp57T/Gemini-Generated-Image-mj5urmj5urmj5urm.png"
-              }
+              src={pkg?.image || "/prosesor2.jpeg"}
               alt={pkg?.name}
               fill
               className="object-cover"
             />
-
-            {/* Dark Overlay */}
-            <div className="absolute inset-0 bg-black/10 w-full h-full"></div>
+            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent"></div>
+          </div>
+          
+          {/* Badge */}
+          <div className="absolute top-4 right-4 bg-lime-400 text-slate-900 px-4 py-2 rounded-full text-xs font-black shadow-xl flex items-center gap-1">
+            <FiCalendar size={14} />
+            {pkg?.validDays} দিন
           </div>
 
-          {/* TEXT OVER IMAGE */}
-          <div className="absolute inset-0 flex flex-col items-center justify-end px-4 py-4 text-center">
-            {/* Tag */}
-            <div className="flex items-center gap-2 text-xs font-bold text-cyan-300 bg-black/40 px-3 py-1 rounded-full uppercase tracking-widest border border-cyan-500/20 backdrop-blur-sm">
-              <BiSolidOffer size={14} /> Premium Plan
-            </div>
-
-            {/* Package Name */}
-            <h2 className="text-3xl font-black text-white mt-3 drop-shadow-xl">
+          {/* Title Overlay */}
+          <div className="absolute bottom-0 left-0 right-0 p-6">
+            <h2 className="text-3xl font-black text-white drop-shadow-2xl mb-2">
               {pkg?.name}
             </h2>
-
-            {/* Price */}
-            <h3 className="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-br from-yellow-300 to-yellow-400 drop-shadow-xl mt-2">
-              {pkg?.amount} ৳
-            </h3>
+            <div className="flex items-baseline gap-2">
+              <span className="text-sm text-white/80 font-medium">মূল্য</span>
+              <span className="text-4xl font-black text-white drop-shadow-xl">
+                ৳{pkg?.amount}
+              </span>
+            </div>
           </div>
         </div>
 
-        {/* DETAILED STATS GRID */}
-        <div className="grid grid-cols-2 gap-4">
+        {/* STATS - Simple List Style */}
+        <div className="space-y-3">
           {/* Daily Income */}
-          <div className="bg-[#1a1d2d] rounded-2xl p-4 border border-white/5 relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-12 h-12 bg-blue-500/10 rounded-bl-full"></div>
-            <div className="flex items-start justify-between mb-2">
-              <div className="p-2 rounded-lg bg-blue-500/20 text-blue-400">
-                <FiZap size={20} />
+          <div className="flex items-center justify-between py-4 px-5 bg-gradient-to-r from-pink-500 to-rose-600 rounded-2xl shadow-lg">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
+                <FiDollarSign size={20} className="text-white" />
               </div>
+              <span className="text-white/90 text-sm font-medium">দৈনিক আয়</span>
             </div>
-            <p className="text-gray-400 text-xs font-bold uppercase">
-              দৈনিক আয়
-            </p>
-            <p className="text-xl font-bold text-blue-100 mt-1">
-              {pkg?.dailyIncome} ৳
-            </p>
+            <span className="text-2xl font-black text-white">৳{pkg?.dailyIncome}</span>
           </div>
-
-          {/* Validity */}
-          <div className="bg-[#1a1d2d] rounded-2xl p-4 border border-white/5 relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-12 h-12 bg-purple-500/10 rounded-bl-full"></div>
-            <div className="flex items-start justify-between mb-2">
-              <div className="p-2 rounded-lg bg-purple-500/20 text-purple-400">
-                <FiClock size={20} />
-              </div>
-            </div>
-            <p className="text-gray-400 text-xs font-bold uppercase">মেয়াদ</p>
-            <p className="text-xl font-bold text-purple-100 mt-1">
-              {pkg?.validDays} দিন
-            </p>
-          </div>
-
 
           {/* Return Rate */}
-          <div className="bg-[#1a1d2d] rounded-2xl p-4 border border-white/5 relative overflow-hidden">
-             <div className="absolute top-0 right-0 w-12 h-12 bg-yellow-500/10 rounded-bl-full"></div>
-             <div className="flex items-start justify-between mb-2">
-               <div className="p-2 rounded-lg bg-yellow-500/20 text-yellow-400">
-                 <FiTrendingUp size={20} />
-               </div>
-             </div>
-             <p className="text-gray-400 text-xs font-bold uppercase">রিটার্নের হার</p>
-             <p className="text-xl font-bold text-yellow-100 mt-1">
-               {pkg?.returnRate ? `${pkg?.returnRate}%` : "N/A"}
-             </p>
-           </div>
-        </div>
-
-        {/* TOTAL INCOME HIGHLIGHT CARD */}
-        <div className="bg-blue-50/50 border border-blue-100 rounded-3xl p-6 flex items-center justify-between shadow-xl shadow-blue-50">
-          <div>
-            <p className="text-[9px] font-black uppercase tracking-widest text-[#4A90E2] mb-1 flex items-center gap-1">
-              <FiTrendingUp /> মোট লাভ (ROI)
-            </p>
-            <h3 className="text-4xl font-black text-[#4A90E2] tracking-tighter">
-              <span className="text-base mr-1">৳</span>{pkg?.amount}
-            </h3>
+          <div className="flex items-center justify-between py-4 px-5 bg-gradient-to-r from-purple-500 to-indigo-600 rounded-2xl shadow-lg">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
+                <FiPercent size={20} className="text-white" />
+              </div>
+              <span className="text-white/90 text-sm font-medium">রিটার্ন রেট</span>
+            </div>
+            <span className="text-2xl font-black text-white">
+              {pkg?.returnRate ? `${pkg?.returnRate}%` : "N/A"}
+            </span>
           </div>
-          <div className="text-right">
-            <p className="text-[9px] font-black uppercase tracking-widest text-slate-400 mb-1">নেট প্রফিট</p>
-            <p className="text-lg font-black text-green-500 tracking-tight">
+
+          {/* Total Income */}
+          <div className="flex items-center justify-between py-4 px-5 bg-gradient-to-r from-blue-500 to-cyan-600 rounded-2xl shadow-lg">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
+                <FiTrendingUp size={20} className="text-white" />
+              </div>
+              <span className="text-white/90 text-sm font-medium">মোট লাভ</span>
+            </div>
+            <span className="text-2xl font-black text-white">৳{pkg?.totalIncome}</span>
+          </div>
+
+          {/* Net Profit */}
+          <div className="flex items-center justify-between py-4 px-5 bg-gradient-to-r from-green-500 to-emerald-600 rounded-2xl shadow-lg">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
+                <FiTrendingUp size={20} className="text-white" />
+              </div>
+              <span className="text-white/90 text-sm font-medium">নেট প্রফিট</span>
+            </div>
+            <span className="text-2xl font-black text-lime-300">
               +৳{pkg?.totalIncome - pkg?.amount}
-            </p>
-          </div>
-        </div>
-
-        {/* DETAILS LIST / DESCRIPTION */}
-        <div className="bg-white rounded-4xl p-6 border border-gray-100 shadow-lg shadow-gray-100/50 space-y-4">
-          <h4 className="text-sm font-black text-slate-800 uppercase tracking-widest border-b border-slate-50 pb-4 mb-2 flex items-center gap-2">
-            <FiInfo className="text-[#4A90E2]" /> বিস্তারিত তথ্য
-          </h4>
-
-          <div className="flex justify-between items-center text-xs font-black">
-            <span className="text-slate-400 uppercase tracking-widest">প্যাকেজের মূল্য</span>
-            <span className="text-slate-800">৳{pkg?.amount}</span>
-          </div>
-          <div className="flex justify-between items-center text-xs font-black">
-            <span className="text-slate-400 uppercase tracking-widest">দৈনিক আয়</span>
-            <span className="text-slate-800">৳{pkg?.dailyIncome}</span>
-          </div>
-          <div className="flex justify-between items-center text-xs font-black">
-            <span className="text-slate-400 uppercase tracking-widest">মেয়াদকাল</span>
-            <span className="text-slate-800">{pkg?.validDays} দিন</span>
-          </div>
-          <div className="flex justify-between items-center text-xs font-black">
-            <span className="text-slate-400 uppercase tracking-widest">রিটার্ন রেট</span>
-            <span className="text-slate-800">{pkg?.returnRate ? `${pkg?.returnRate}%` : "N/A"}</span>
-          </div>
-          <div className="border-t border-dashed border-gray-100 my-4"></div>
-          <div className="flex justify-between items-center">
-            <span className="text-xs font-black text-slate-800 uppercase tracking-widest">সর্বমোট রিটার্ন</span>
-            <span className="text-green-500 font-black text-xl tracking-tighter">
-              ৳{pkg?.totalIncome}
             </span>
           </div>
         </div>
 
-        {/* TERMS TEXT */}
-        <div className="flex gap-4 items-start bg-blue-50/30 p-5 rounded-2xl border border-blue-100">
-          <FiCheckCircle className="text-[#4A90E2] mt-1 shrink-0" size={18} />
-          <p className="text-[11px] text-slate-500 font-medium leading-relaxed">
-            এই প্যাকেজটি আপনি একাধিকবার কিনতে পারবেন। প্রতিটি প্যাকেজ আলাদা হিসেবে গণ্য হবে এবং ইনকাম প্রদান করবে। ইনকাম অটোমেটিক আপনার ওয়ালেটে জমা হবে।
-          </p>
+        {/* INFO BOX */}
+        <div className="bg-white/60 backdrop-blur-sm rounded-2xl p-5 border border-white/50">
+          <div className="flex gap-3">
+            <p className="text-sm text-slate-700 leading-relaxed">
+              <span className="text-pink-500 font-black"> এই প্যাকেজটি আপনি একাধিকবার কিনতে পারবেন।</span>
+               প্রতিটি প্যাকেজ আলাদা হিসেবে গণ্য হবে এবং ইনকাম প্রদান করবে। ইনকাম অটোমেটিক আপনার ওয়ালেটে জমা হবে।
+            </p>
+          </div>
         </div>
       </div>
 
-      {/* BOTTOM FLOATING ACTION BUTTON */}
-      <div className="fixed bottom-0 left-0 right-0 max-w-lg mx-auto p-5 bg-white/80 backdrop-blur-xl border-t border-gray-100 z-50">
+      {/* PURCHASE BUTTON */}
+      <div className="max-w-lg mx-auto px-5 pt-5">
         <button
           onClick={handlePurchase}
           disabled={purchaseMutation.isPending}
-          className="w-full py-5 bg-linear-to-br from-[#4A90E2] to-[#2C3E50] text-white rounded-3xl font-black text-xs uppercase tracking-[0.2em] shadow-xl shadow-blue-100 transition-all active:scale-95 flex items-center justify-center gap-3 disabled:opacity-50"
+          className="relative w-full py-4 bg-orange-500 hover:bg-orange-600 rounded-xl  text-white  font-black text-base transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed overflow-hidden group"
         >
-          {purchaseMutation.isPending ? (
-            <>
-              <FiClock className="animate-spin" size={18} /> প্রসেসিং...
-            </>
-          ) : (
-            <>
-              <FiShoppingCart size={18} /> নিশ্চিত করুন - ৳{pkg.amount}
-            </>
-          )}
+          
+          <div className="relative flex items-center justify-center gap-3">
+            {purchaseMutation.isPending ? (
+              <>
+                <div className="w-6 h-6 border-3 border-white border-t-transparent rounded-full animate-spin"></div>
+                <span className="tracking-wide">প্রসেসিং হচ্ছে...</span>
+              </>
+            ) : (
+              <>
+                <div className="flex items-center gap-2">
+                  <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center">
+                    <FiShoppingCart size={20} />
+                  </div>
+                  <span className="tracking-wide">এখনই কিনুন</span>
+                </div>
+                <div className="h-8 w-px bg-white/30"></div>
+                <span className="text-2xl font-black">৳{pkg.amount}</span>
+              </>
+            )}
+          </div>
         </button>
       </div>
     </div>

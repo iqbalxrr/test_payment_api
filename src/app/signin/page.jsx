@@ -1,7 +1,8 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { FiSend, FiEye, FiEyeOff } from "react-icons/fi";
+import Image from "next/image";
+import { FiPhone, FiLock, FiEye, FiEyeOff, FiArrowRight } from "react-icons/fi";
 import Swal from "sweetalert2";
 import { useMutation } from "@tanstack/react-query";
 import api from "@/lib/axios";
@@ -33,7 +34,7 @@ export default function LoginPage() {
     onSuccess: (data) => {
         Toast.fire({
             icon: "success",
-            title: "সফলভাবে লগইন হয়েছে!",
+            title: "সফলভাবে লগইন হয়েছে!",
         });
         setTimeout(() => {
             window.location.href = "/";
@@ -51,7 +52,7 @@ export default function LoginPage() {
   const handleSignIn = async (e) => {
     e.preventDefault();
 
-    const mobileRegex = /^01[3-9][0-9]{8}$/;
+   const mobileRegex = /^1[3-9][0-9]{8}$/;
     if (!mobileRegex.test(mobile)) {
       Toast.fire({
         icon: "error",
@@ -64,99 +65,109 @@ export default function LoginPage() {
   };
 
   return (
-    <div className=" max-w-lg mx-auto flex items-center justify-center bg-gradient-to-r from-violet-600 via-fuchsia-600 to-pink-600 relative">
+    <div className="min-h-screen max-w-lg mx-auto font-sans relative overflow-hidden bg-gradient-to-b from-[#4A90E2] via-blue-100 to-blue-50">
+      {/* Decorative Circles */}
+      <div className="absolute top-0 left-0 w-64 h-64 bg-white/10 rounded-full -translate-x-1/2 -translate-y-1/2 blur-3xl"></div>
+      <div className="absolute bottom-0 right-0 w-64 h-64 bg-blue-300/20 rounded-full translate-x-1/2 translate-y-1/2 blur-3xl"></div>
 
-      {/* BORDER WRAPPER */}
-      <div className="w-full min-h-screen flex justify-center items-center bg-gray-950/85 backdrop-blur-xl relative">
-
-        {/* GLASS CARD */}
-        <div className=" px-2 w-9/10  z-10">
-
-           {/* Logo */}
-          <div className="text-center relative z-10">
-            <img
-              src="/amd.png"
-              alt="AMD"
-              className="w-36 mx-auto drop-shadow-lg"
+      <div className="relative z-10 flex flex-col items-center justify-center min-h-screen p-5">
+        {/* LOGO & TITLE */}
+        <div className="text-center mb-6">
+          <div className="inline-block p-4 rounded-3xl shadow-xl mb-3">
+            <Image
+              src="/logo.png"
+              alt="Logo"
+              width={100}
+              height={33}
+              className="mx-auto "
             />
-            <h1 className="text-4xl font-bold text-white mt-4">প্রবেশ করুন</h1>
-            <p className="text-green-300 text-sm mt-1">
-              আপনার অ্যাকাউন্টে লগইন করুন
-            </p>
           </div>
+          <h1 className="text-3xl font-black text-blue-700 mb-2">স্বাগতম!</h1>
+          <p className="text-sm text-slate-800">আপনার অ্যাকাউন্টে প্রবেশ করুন</p>
+        </div>
 
-          {/* FORM */}
-          <form onSubmit={handleSignIn} className="space-y-6 relative z-10 mt-8">
-
+        {/* FORM CONTAINER */}
+        <div className="w-full max-w-sm">
+          <form onSubmit={handleSignIn} className="space-y-4">
             {/* Mobile Field */}
-            <div className="relative">
-              <input
-                id="mobile"
-                type="text"
-                value={mobile}
-                onChange={(e) => setMobile(e.target.value)}
-                className="block w-full px-4 py-3 text-white bg-white/10 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-400 peer placeholder-transparent"
-                placeholder=" "
-              />
-              <label
-                htmlFor="mobile"
-                className="absolute text-gray-300 duration-300 transform -translate-y-4 scale-75 top-2 left-4 z-10 origin-[0]
-                peer-focus:text-green-300 peer-placeholder-shown:scale-100 peer-placeholder-shown:top-1/2 
-                peer-placeholder-shown:-translate-y-1/2 peer-focus:top-2 peer-focus:scale-75"
-              >
-                মোবাইল নম্বর
-              </label>
+            <div className="group">
+              <div className="bg-white/95 backdrop-blur-sm rounded-2xl p-1 shadow-lg transition-all group-focus-within:shadow-xl">
+                <div className="flex items-center gap-3 px-4 py-3">
+                  <div className="flex items-center gap-2 text-[#4A90E2]">
+                    <FiPhone size={20} />
+                    <span className="text-sm font-bold">+880</span>
+                  </div>
+                  <div className="w-px h-6 bg-gray-200"></div>
+                  <input
+                    type="text"
+                    value={mobile}
+                    onChange={(e) => setMobile(e.target.value)}
+                    className="flex-1 bg-transparent text-slate-800 font-medium placeholder-slate-400 focus:outline-none"
+                    placeholder="মোবাইল নম্বর"
+                    maxLength={11}
+                  />
+                </div>
+              </div>
             </div>
 
-            {/* Password */}
-            <div className="relative">
-              <input
-                id="password"
-                type={showPassword ? "text" : "password"}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="block w-full px-4 py-3 text-white bg-white/10 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-400 peer placeholder-transparent"
-                placeholder=" "
-              />
-              <label
-                htmlFor="password"
-                className="absolute text-gray-300 duration-300 transform -translate-y-4 scale-75 top-2 left-4 z-10 origin-[0]
-                peer-focus:text-green-300 peer-placeholder-shown:scale-100 peer-placeholder-shown:top-1/2 
-                peer-placeholder-shown:-translate-y-1/2 peer-focus:top-2 peer-focus:scale-75"
-              >
-                পাসওয়ার্ড
-              </label>
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute inset-y-0 right-0 pr-4 text-gray-300 hover:text-green-300 flex items-center"
-              >
-                {showPassword ? <FiEyeOff /> : <FiEye />}
-              </button>
+            {/* Password Field */}
+            <div className="group">
+              <div className="bg-white/95 backdrop-blur-sm rounded-2xl p-1 shadow-lg transition-all group-focus-within:shadow-xl">
+                <div className="flex items-center gap-3 px-4 py-3">
+                  <FiLock className="text-[#4A90E2]" size={20} />
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="flex-1 bg-transparent text-slate-800 font-medium placeholder-slate-400 focus:outline-none"
+                    placeholder="পাসওয়ার্ড"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="text-slate-400 hover:text-[#4A90E2] transition"
+                  >
+                    {showPassword ? <FiEyeOff size={20} /> : <FiEye size={20} />}
+                  </button>
+                </div>
+              </div>
             </div>
 
-            {/* Submit */}
+            {/* Submit Button */}
             <button
               type="submit"
               disabled={mutation.isPending}
-              className="w-full bg-green-600 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-green-500/40 hover:bg-green-500 transition active:scale-95 disabled:opacity-50"
+              className={`w-full py-4 rounded-2xl font-black text-base transition-all shadow-xl active:scale-95 flex items-center justify-center gap-3 ${
+                mutation.isPending
+                  ? "bg-slate-300 text-slate-500 cursor-not-allowed"
+                  : "bg-white text-[#4A90E2] hover:shadow-2xl"
+              }`}
             >
-              {mutation.isPending ? "লোড হচ্ছে..." : (
+              {mutation.isPending ? (
                 <>
-                  <FiSend className="inline mr-2" /> সাইন ইন
+                  <div className="w-5 h-5 border-2 border-[#4A90E2] border-t-transparent rounded-full animate-spin"></div>
+                  লোড হচ্ছে...
+                </>
+              ) : (
+                <>
+                  প্রবেশ করুন
+                  <FiArrowRight size={20} />
                 </>
               )}
             </button>
           </form>
 
-          {/* Bottom */}
-          <div className="text-center mt-6 relative z-10">
-            <p className="text-gray-400 text-sm">অ্যাকাউন্ট নেই?</p>
-            <Link href="/signup" className="text-green-400 font-semibold hover:text-green-300">
+          {/* Bottom Link */}
+          <div className="text-center mt-8">
+            <p className="text-sm text-slate-800 mb-3">অ্যাকাউন্ট নেই?</p>
+            <Link
+              href="/signup"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-white/20 backdrop-blur-sm text-slate-800 font-bold text-sm rounded-xl hover:bg-white/30 transition border border-white/30"
+            >
               নিবন্ধন করুন
+              <FiArrowRight size={16} />
             </Link>
           </div>
-
         </div>
       </div>
     </div>

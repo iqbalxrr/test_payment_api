@@ -2,15 +2,15 @@
 "use client"; 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { FiHome, FiBox, FiUsers, FiUser } from 'react-icons/fi';
+import { FiHome, FiBox, FiUsers, FiUser, FiFileText } from 'react-icons/fi';
 
 const NavberBottom = () => {
     const pathname = usePathname(); 
 
     const navItems = [
         { href: "/", label: "হোম", icon: FiHome },
-        { href: "/packages", label: "পণ্য", icon: FiBox },
         { href: "/team", label: "টিম", icon: FiUsers },
+        { href: "/my-order", label: "রেকর্ড", icon: FiFileText },
         { href: "/my-profile", label: "আমার", icon: FiUser },
     ];
 

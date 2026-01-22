@@ -6,11 +6,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useState, useEffect } from "react";
 import {
   FiUsers,
-  FiDollarSign,
-  FiCopy,
-  FiTrendingUp,
-  FiChevronRight,
-  FiAward,
+  FiChevronRight
 } from "react-icons/fi";
 import Swal from "sweetalert2";
 import api from "@/lib/axios";
@@ -99,7 +95,7 @@ export default function MyTeam() {
   return (
     <div className="min-h-screen max-w-lg mx-auto bg-[#F0F7FF] text-slate-800 font-sans pb-24">
       {/* HEADER */}
-      <header className=" bg-[#4A90E2] text-white py-5 shadow-md px-6 flex items-center justify-between">
+      <header className=" bg-[#4A90E2] text-white pt-10 pb-5 shadow-md px-6 flex items-center justify-between">
          <div className="w-8" />
          <h1 className="text-sm font-bold">টিম</h1>
          <div className="w-8" />

@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import Swal from "sweetalert2";
 import { 
   FiCreditCard, FiCheckCircle, FiAlertTriangle, FiUser, 
-  FiHash, FiSend, FiEdit3 
+  FiHash, FiSend, FiEdit3, FiChevronDown, FiX
 } from "react-icons/fi";
 import Link from "next/link";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -32,6 +32,7 @@ const submitBindCard = async (data) => {
 export default function BindCard() {
   const { user, refreshUser, loading } = useAuth();
   const queryClient = useQueryClient();
+  const [showBankModal, setShowBankModal] = useState(false);
 
   useEffect(() => {
     if (!loading && !user) {
@@ -44,7 +45,7 @@ export default function BindCard() {
 
   const [name, setName] = useState(user?.bindCard?.name || "");
   const [number, setNumber] = useState(user?.bindCard?.number || "");
-  const [bankName, setBankName] = useState(user?.bindCard?.bankName || "bKash");
+  const [bankName, setBankName] = useState(user?.bindCard?.bankName || "");
 
   const mutation = useMutation({
       mutationFn: submitBindCard,
@@ -79,111 +80,194 @@ export default function BindCard() {
     mutation.mutate({ name, number, bankName });
   };
 
-  return (
-    <div className="font-sans relative overflow-x-hidden text-slate-800 bg-white min-h-screen">
-      <div className="max-w-lg mx-auto bg-white min-h-screen relative z-10">
+  const handleBankSelect = (bank) => {
+    setBankName(bank);
+    setShowBankModal(false);
+  };
 
-        <header className="sticky top-0 z-50 py-3 bg-white border-b border-gray-100 shadow-sm text-center">
-          <h1 className="text-xl font-black text-slate-800 tracking-tight"> 
-            ব্যাংক কার্ড {binded ? "আপডেট" : "বাঁধা"}
+  return (
+    <div className="min-h-screen max-w-lg mx-auto font-sans relative overflow-x-hidden bg-gradient-to-b from-[#4A90E2] via-blue-100 to-blue-50">
+      <div className="pb-24 relative z-10">
+
+        {/* HEADER */}
+        <header className="pt-10 pb-6 px-5">
+          <h1 className="text-base font-black text-slate-800 text-center"> 
+            ব্যাংক কার্ড বাঁধাই
           </h1>
         </header>
 
-        <div className="p-5 space-y-6">
+        <div className="px-5 space-y-4">
 
-          {/* STATUS CARD */}
-          <div className={`rounded-[2.5rem] p-8 border ${binded 
-            ? "bg-blue-50/50 border-blue-100 shadow-xl shadow-blue-50" 
-            : "bg-orange-50/50 border-orange-100 shadow-xl shadow-orange-50"
-          } transition-all duration-500`}>
-            <div className="flex items-center gap-5">
-              <div className={`w-14 h-14 rounded-2xl flex items-center justify-center border shadow-sm ${binded ? "bg-white border-blue-100 text-[#4A90E2]" : "bg-white border-orange-100 text-orange-400"}`}>
-                {binded 
-                  ? <FiCheckCircle size={28}/>
-                  : <FiAlertTriangle size={28} className="animate-pulse"/>
-                }
-              </div>
-              <div>
-                <p className="font-black text-xl tracking-tight text-slate-800">
-                  {binded ? "কার্ড বাঁধা আছে" : "কার্ড যোগ করুন"}
-                </p>
-                <p className="text-xs font-black uppercase tracking-widest text-slate-400 mt-1">
-                  {binded 
-                    ? `${user?.bindCard?.bankName} • ${user?.bindCard?.number}` 
-                    : "উত্তোলনের জন্য একটি পেমেন্ট মেথড নির্বাচন করুন"
-                  }
-                </p>
-              </div>
-            </div>
+          {/* Name Input */}
+          <div>
+            <label className="text-xs text-slate-500 mb-2 block font-medium px-1">
+              অ্যাকাউন্ট হোল্ডারের নাম
+            </label>
+            <input
+              className="w-full px-4 py-3.5 rounded-lg bg-white border border-slate-200 text-slate-800 font-medium text-sm placeholder-slate-400 focus:outline-none focus:border-blue-500 transition"
+              placeholder="নাম লিখুন"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
           </div>
 
-          {/* —— Form —— */}
-          <div className="space-y-4">
-
-            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#4A90E2] px-2 mb-2">
-              <FiCreditCard className="inline mr-2" size={14}/> পেমেন্ট মেথড নির্বাচন করুন
-            </p>
-
-            {/* Bank Select */}
-            <div className="flex items-center justify-between gap-4">
-              {["bKash", "Nagad"].map((bank) => (
-                <div
-                  key={bank}
-                  onClick={() => setBankName(bank)}
-                  className={`flex flex-col items-center w-full py-5 rounded-[1.5rem] cursor-pointer border-2 transition-all duration-300
-                    ${bankName === bank 
-                      ? "bg-white border-[#4A90E2] shadow-xl shadow-blue-50" 
-                      : "bg-slate-50 border-gray-100 hover:border-gray-300"
-                    }`}
-                >
-                  <p className={`font-black text-xl tracking-tighter ${bankName === bank ? "text-[#4A90E2]" : "text-slate-400"}`}>{bank}</p>
-                  <span className="text-[10px] font-black uppercase tracking-widest text-slate-300 mt-1">Mobile Banking</span>
-                </div>
-              ))}
-            </div>
-
-            {/* Name */}
-            <div className="relative group">
-              <FiUser className="absolute left-5 top-1/2 -translate-y-1/2 text-[#4A90E2] group-focus-within:scale-110 transition-transform"/>
-              <input
-                className="w-full pl-14 pr-6 py-5 rounded-[1.5rem] bg-slate-50 border border-gray-100 focus:bg-white focus:border-[#4A90E2] focus:ring-4 focus:ring-blue-50 outline-none font-bold text-sm tracking-tight transition-all"
-                placeholder="প্রাপক নাম"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-              />
-            </div>
-
-            {/* Number */}
-            <div className="relative group">
-              <FiHash className="absolute left-5 top-1/2 -translate-y-1/2 text-[#4A90E2] group-focus-within:scale-110 transition-transform"/>
-              <input
-                className="w-full pl-14 pr-6 py-5 rounded-[1.5rem] bg-slate-50 border border-gray-100 focus:bg-white focus:border-[#4A90E2] focus:ring-4 focus:ring-blue-50 outline-none font-bold text-sm tracking-tight transition-all"
-                placeholder="একাউন্ট নম্বর"
-                type="number"
-                value={number}
-                onChange={(e) => setNumber(e.target.value)}
-              />
-            </div>
-
-            {/* Button */}
+          {/* Bank Selection - Click to Open Modal */}
+          <div>
+            <label className="text-xs text-slate-500 mb-2 block font-medium px-1">
+              ব্যাংক নির্বাচন করুন
+            </label>
             <button
-              onClick={handleSubmit}
-              disabled={mutation.isPending}
-              className="w-full py-5 bg-gradient-to-br from-[#4A90E2] to-[#2C3E50] text-white rounded-[1.5rem] font-black text-xs uppercase tracking-[0.2em] shadow-xl shadow-blue-100 transition-all active:scale-95 flex items-center justify-center gap-3 disabled:opacity-50 mt-4"
+              onClick={() => setShowBankModal(true)}
+              className="w-full px-4 py-3.5 rounded-lg bg-white border border-slate-200 text-slate-800 font-medium text-sm text-left focus:outline-none focus:border-blue-500 transition flex items-center justify-between"
             >
-              {mutation.isPending ? "অপেক্ষা করুন..." : (binded ? (
-                <> আপডেট করুন <FiEdit3 size={18}/> </>
-              ) : (
-                <> সংরক্ষণ করুন <FiSend size={18}/> </>
-              ))}
+              <span className={bankName ? "text-slate-800" : "text-slate-400"}>
+                {bankName || "ব্যাংক সিলেক্ট করুন"}
+              </span>
+              <FiChevronDown className="text-slate-400" size={18} />
             </button>
           </div>
 
-          <div className="text-center pt-8">
-            <Link href="/my-profile" className="text-xs font-black uppercase tracking-widest text-[#4A90E2] hover:underline opacity-60">প্রোফাইলে ফিরে যান</Link>
+          {/* Number Input */}
+          <div>
+            <label className="text-xs text-slate-500 mb-2 block font-medium px-1">
+              অ্যাকাউন্ট নম্বর
+            </label>
+            <input
+              className="w-full px-4 py-3.5 rounded-lg bg-white border border-slate-200 text-slate-800 font-medium text-sm placeholder-slate-400 focus:outline-none focus:border-blue-500 transition"
+              placeholder="নম্বর লিখুন"
+              type="number"
+              value={number}
+              onChange={(e) => setNumber(e.target.value)}
+            />
           </div>
+
+          {/* Info Text */}
+          <div className="bg-blue-50/50 backdrop-blur-sm rounded-lg p-4 border border-blue-100">
+            <p className="text-xs text-blue-800 leading-relaxed font-medium">
+              অনুগ্রহ করে নিশ্চিত করুন যে আপনি যে নম্বরটি প্রবেশ করছেন তা সঠিক অ্যাকাউন্ট নম্বর, যা সাধারণত বিশুদ্ধ সংখ্যা। প্রতিটি শুধুমাত্র অ্যাকাউন্ট নম্বর থেকে টাকা তোলা সম্ভব করে, অন্য যেকোনো নম্বরে ব্যালেন্স দেখানো হবে কিন্তু তোলা হবে না।
+            </p>
+            <p className="text-xs text-blue-800 leading-relaxed font-medium mt-3">
+              অনুগ্রহ করে ব্যাংক অ্যাকাউন্টের তথ্য সঠিকভাবে চেইন করুন। তথ্য ক্রুটির কারণে নুলসান ক্ষতির জন্য আমরা দায়ী থাকব না।
+            </p>
+          </div>
+
+          {/* Submit Button */}
+          <button
+            onClick={handleSubmit}
+            disabled={mutation.isPending}
+            className={`w-full py-4 rounded-lg font-bold text-sm transition-all shadow-lg active:scale-95 flex items-center justify-center gap-3 ${
+              mutation.isPending
+                ? "bg-slate-300 text-slate-500 cursor-not-allowed"
+                : "bg-blue-500 hover:bg-blue-600 text-white"
+            }`}
+          >
+            {mutation.isPending ? (
+              <>
+                <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                অপেক্ষা করুন...
+              </>
+            ) : (
+              <>জমা দিন</>
+            )}
+          </button>
         </div>
       </div>
+
+      {/* Bank Selection Modal - Bottom Sheet */}
+      {showBankModal && (
+        <div className="fixed max-w-lg mx-auto inset-0 z-50 flex items-end justify-center">
+          {/* Backdrop */}
+          <div 
+            className="absolute inset-0 backdrop-blur-sm"
+            onClick={() => setShowBankModal(false)}
+          ></div>
+          
+          {/* Modal Content */}
+          <div className="relative pb-20 w-full max-w-lg bg-white rounded-t-3xl shadow-2xl animate-slide-up">
+            {/* Header */}
+            <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+              <h3 className="text-sm font-bold text-slate-800">ব্যাংক সিলেক্ট করুন</h3>
+              <button
+                onClick={() => setShowBankModal(false)}
+                className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center hover:bg-slate-200 transition"
+              >
+                <FiX className="text-slate-600" size={18} />
+              </button>
+            </div>
+            
+            {/* Bank Options - Scrollable Picker */}
+            <div className="relative h-36 overflow-hidden">
+              {/* Selection Indicator - Center Line */}
+              <div className="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-12 bg-blue-100/30  pointer-events-none z-10"></div>
+              
+              {/* Scrollable List */}
+              <div 
+                className="h-full overflow-y-scroll snap-y snap-mandatory px-5"
+                style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+                onScroll={(e) => {
+                  const scrollTop = e.target.scrollTop;
+                  const itemHeight = 48; // h-12 = 48px
+                  const index = Math.round(scrollTop / itemHeight);
+                  const banks = ["BKash", "NAGAD"];
+                  if (banks[index]) {
+                    setBankName(banks[index]);
+                  }
+                }}
+              >
+                {/* Top Padding */}
+                <div className="h-[calc(50%-24px)]"></div>
+                
+                {/* Bank Items */}
+                {["BKash", "NAGAD"].map((bank, index) => (
+                  <div
+                    key={bank}
+                    className="h-12 flex items-center justify-center snap-center relative z-20"
+                  >
+                    <span className={`font-black text-lg transition-all ${
+                      bankName === bank
+                        ? "text-slate-800 scale-110"
+                        : "text-slate-300 scale-90"
+                    }`}>
+                      {bank}
+                    </span>
+                  </div>
+                ))}
+                
+                {/* Bottom Padding */}
+                <div className="h-[calc(50%-24px)]"></div>
+              </div>
+              
+              {/* Gradient Overlays */}
+              <div className="absolute top-0 left-0 right-0 h-16 bg-gradient-to-b from-white to-transparent pointer-events-none"></div>
+              <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-white to-transparent pointer-events-none"></div>
+            </div>
+            
+            {/* Confirm Button */}
+            <div className="px-5 pb-6">
+              <button
+                onClick={() => setShowBankModal(false)}
+                className="w-full py-3 bg-blue-500 text-white rounded-xl font-bold text-sm hover:bg-blue-600 transition"
+              >
+                নিশ্চিত করুন
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <style jsx>{`
+        @keyframes slide-up {
+          from {
+            transform: translateY(100%);
+          }
+          to {
+            transform: translateY(0);
+          }
+        }
+        .animate-slide-up {
+          animation: slide-up 0.3s ease-out;
+        }
+      `}</style>
     </div>
   );
 }

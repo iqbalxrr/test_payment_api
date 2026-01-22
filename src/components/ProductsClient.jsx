@@ -2,7 +2,6 @@
 
 import { useQuery } from "@tanstack/react-query";
 import Image from "next/image";
-import { FiShoppingCart } from "react-icons/fi";
 import { useRouter } from "next/navigation";
 import api from "@/lib/axios";
 
@@ -70,7 +69,7 @@ export default function ProductsClient({ hideHeader = false }) {
                   />
                   {/* Badge */}
                   <div className="absolute top-2 right-2 bg-lime-400 text-slate-800 px-3 py-1 rounded-full text-[10px] font-black shadow-lg">
-                    365দিন
+                   {pkg?.validDays} দিন
                   </div>
                 </div>
 
@@ -85,7 +84,7 @@ export default function ProductsClient({ hideHeader = false }) {
                   <div className="space-y-2 mb-4">
                     {/* Daily Income */}
                     <div className="flex items-center justify-between">
-                      <span className="text-[11px] text-slate-500 font-medium">বিনিয়োগের হার</span>
+                      <span className="text-[11px] text-slate-500 font-medium">রিটার্ন রেট</span>
                       <span className="text-base font-black text-pink-500">
                         {pkg.returnRate ? `${pkg.returnRate}%` : "22%"}
                       </span>
