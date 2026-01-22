@@ -69,25 +69,25 @@ export default function RecordHistory() {
 
     switch (status) {
       case "approved":
-        styles = "bg-green-500/10 text-green-400 border-green-500/20";
-        icon = <FiCheckCircle size={12} />;
+        styles = "bg-green-50 text-green-600 border-green-100";
+        icon = <FiCheckCircle size={10} />;
         label = "সফল";
         break;
       case "rejected":
-        styles = "bg-red-500/10 text-red-400 border-red-500/20";
-        icon = <FiXCircle size={12} />;
+        styles = "bg-pink-50 text-pink-600 border-pink-100";
+        icon = <FiXCircle size={10} />;
         label = "বাতিল";
         break;
       default:
-        styles = "bg-yellow-500/10 text-yellow-400 border-yellow-500/20";
-        icon = <FiClock size={12} className="animate-pulse" />;
+        styles = "bg-blue-50 text-[#4A90E2] border-blue-100";
+        icon = <FiClock size={10} className="animate-pulse" />;
         label = "অপেক্ষমান";
         break;
     }
 
     return (
       <span
-        className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold border ${styles}`}
+        className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest border ${styles} shadow-sm`}
       >
         {icon} {label}
       </span>
@@ -155,52 +155,58 @@ export default function RecordHistory() {
         type === "other" ? Math.abs(amountValue) : item.amount;
       const amountColorStyle =
         type === "deposit"
-          ? "text-cyan-100"
+          ? "text-[#4A90E2]"
           : type === "withdraw"
-          ? "text-purple-100"
-          : amountStyles;
+          ? "text-slate-800"
+          : "text-slate-700";
 
       return (
         <div
           key={i}
-          className="group relative bg-[#12141e] border border-white/5 hover:border-cyan-500/30 rounded-2xl p-4 mb-3 transition-all duration-300 shadow-md overflow-hidden"
+          className="group relative bg-white border border-gray-100 hover:border-blue-100 hover:shadow-lg hover:shadow-blue-50/50 rounded-2xl p-5 mb-4 transition-all duration-300 shadow-sm"
         >
-          <div className="absolute top-0 right-0 w-20 h-20 bg-cyan-500/5 blur-[30px] rounded-full group-hover:bg-cyan-500/10 transition-all"></div>
+          <div className="absolute top-0 right-0 w-16 h-16 bg-blue-50/30 blur-2xl rounded-full opacity-0 group-hover:opacity-100 transition-opacity"></div>
           <div className="flex justify-between items-center relative z-10">
             <div className="flex items-center gap-4">
               <div
-                className={`w-10 h-10 rounded-xl flex items-center justify-center border border-white/5 ${
+                className={`w-12 h-12 rounded-xl flex items-center justify-center border border-gray-50 shadow-sm ${
                   type === "deposit"
-                    ? "bg-cyan-500/10 text-cyan-400"
+                    ? "bg-blue-50 text-[#4A90E2]"
                     : type === "withdraw"
-                    ? "bg-purple-500/10 text-purple-400"
-                    : iconStyles
-                }`}
+                    ? "bg-slate-50 text-slate-400"
+                    : "bg-blue-50 text-[#4A90E2]"
+                } transition-all group-hover:scale-110`}
               >
                 {type === "deposit" ? (
-                  <FiArrowDownLeft size={20} />
+                  <FiArrowDownLeft size={22} />
                 ) : type === "withdraw" ? (
-                  <FiArrowUpRight size={20} />
+                  <FiArrowUpRight size={22} />
                 ) : (
                   iconComponent
                 )}
               </div>
               <div>
-                <p className="text-gray-200 font-bold text-sm mb-0.5">
+                <p className="text-slate-700 font-black text-sm mb-1 uppercase tracking-tight">
                   {transactionName}
                 </p>
-                <p className="text-gray-500 text-[10px] flex items-center gap-1 font-mono">
-                  {new Date(item.createdAt).toLocaleDateString("bn-BD")} •{" "}
-                  {new Date(item.createdAt).toLocaleTimeString("bn-BD", {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })}
-                </p>
+                <div className="flex items-center gap-2">
+                  <span className="text-slate-400 text-[10px] font-black tracking-widest uppercase">
+                    {new Date(item.createdAt).toLocaleDateString("en-IN", { month: 'short', day: 'numeric' })}
+                  </span>
+                  <span className="w-1 h-1 bg-slate-200 rounded-full" />
+                  <span className="text-slate-400 text-[10px] font-black tracking-widest uppercase">
+                    {new Date(item.createdAt).toLocaleTimeString("en-IN", {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                      hour12: true
+                    })}
+                  </span>
+                </div>
               </div>
             </div>
-            <div className="flex flex-col items-end gap-1.5">
-              <p className={`text-lg font-black font-mono ${amountColorStyle}`}>
-                ৳{displayAmount}
+            <div className="flex flex-col items-end gap-2">
+              <p className={`text-lg font-black tracking-tight ${amountColorStyle}`}>
+                ৳{displayAmount.toLocaleString("en-IN")}
               </p>
               {(type === "deposit" || type === "withdraw") && (
                 <StatusBadge status={item.status} />
@@ -219,48 +225,51 @@ export default function RecordHistory() {
   };
 
   return (
-    <div className="font-sans relative overflow-x-hidden text-white">
-      <div className="max-w-lg mx-auto bg-color min-h-screen pb-20 relative z-10">
-        <header className="sticky top-0 z-50 py-4 bg-[#080a14]/80 backdrop-blur-xl border-b border-white/10 shadow-lg text-center">
-          <h1 className="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-500 to-violet-600 tracking-wider">
+    <div className="font-sans relative overflow-x-hidden text-slate-800">
+      <div className="max-w-lg mx-auto bg-white min-h-screen pb-20 relative z-10">
+        <header className="sticky top-0 z-50 py-3 bg-white border-b border-gray-100 shadow-sm text-center">
+          <h1 className="text-xl font-black text-slate-800 tracking-tight">
             রেকর্ড ইতিহাস
           </h1>
         </header>
 
         <div className="p-5">
-          <div className="flex bg-[#12141e] p-1.5 rounded-xl border border-white/10 mb-6 relative">
+          <div className="flex bg-slate-100 p-1.5 rounded-2xl border border-gray-100 mb-8 relative">
             {["deposit", "withdraw", "other"].map((tab, idx) => (
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
-                className={`flex-1 flex items-center justify-center gap-2 py-2.5 text-xs font-bold uppercase tracking-wide rounded-lg transition-all duration-300 relative z-10 ${
+                className={`flex-1 flex items-center justify-center gap-2 py-3 text-[10px] font-black uppercase tracking-widest rounded-xl transition-all duration-300 relative z-10 ${
                   activeTab === tab
                     ? "text-white shadow-lg"
-                    : "text-gray-500 hover:text-gray-300"
+                    : "text-slate-400 hover:text-slate-600"
                 }`}
               >
                 {tab === "deposit" && (
                   <FiArrowDownLeft
-                    className={activeTab === tab ? "animate-bounce" : ""}
+                    size={14}
+                    className={activeTab === tab ? "animate-pulse" : ""}
                   />
                 )}
                 {tab === "withdraw" && "উত্তোলন "}
                 {tab === "withdraw" && (
                   <FiArrowUpRight
-                    className={activeTab === tab ? "animate-bounce" : ""}
+                    size={14}
+                    className={activeTab === tab ? "animate-pulse" : ""}
                   />
                 )}
                 {tab === "deposit" && "জমা"}
                 {tab === "other" && "অন্যান্য "}
                 {tab === "other" && (
                   <FiList
-                    className={activeTab === tab ? "animate-bounce" : ""}
+                    size={14}
+                    className={activeTab === tab ? "animate-pulse" : ""}
                   />
                 )}
               </button>
             ))}
             <div
-              className={`absolute top-1.5 bottom-1.5 w-[calc(33.333%-4px)] bg-gradient-to-r from-cyan-600 to-blue-600 rounded-lg transition-all duration-300 ease-out left-[2px] ${getSlidingBackgroundPosition()}`}
+              className={`absolute top-1.5 bottom-1.5 w-[calc(33.333%-4px)] bg-gradient-to-br from-[#4A90E2] to-[#2C3E50] rounded-xl transition-all duration-500 ease-out left-[2px] shadow-lg shadow-blue-100 ${getSlidingBackgroundPosition()}`}
             ></div>
           </div>
 

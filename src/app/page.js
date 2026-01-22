@@ -7,7 +7,7 @@ import HeroSlider from "@/components/HeroSlider";
 import LiveActivity from "@/components/LiveActivity";
 import Notice from "@/components/Notice";
 import PopupWelcome from "@/components/PopupWelcome";
-import TaskSection from "@/components/Tasks";
+import TaskSection from "@/components/ProductsClient";
 import { useState } from "react";
 import Image from "next/image";
 
@@ -18,27 +18,27 @@ export default function Home() {
     <div className=" bg-color max-w-lg mx-auto min-h-screen">
       {openModal && <CheckInModal closeModal={() => setOpenModal(false)} />}
 
-        {/* ---------------- HEADER ---------------- */}
-      <header className="sticky top-0 z-50 pt-1 max-w-lg mx-auto bg-gray-900/60 backdrop-blur-sm text-center shadow-lg">
+      {/* ---------------- HEADER ---------------- */}
+      {/* <header className="sticky top-0 z-50 py-3 max-w-lg mx-auto bg-white border-b border-gray-100 text-center shadow-sm">
         <Image
           src="/amd.png"
           alt="Logo"
-          width={120}
-          height={40}
+          width={100}
+          height={32}
           className="mx-auto"
         />
-      </header>
+      </header> */}
 
       <PopupWelcome />
       <HeroSlider />
       <Notice />
       <FinanceHome />
-      <LiveActivity />
-      <TaskSection />
+      {/* <LiveActivity /> */}
+      <TaskSection hideHeader={true} />
 
-      <div id="app-container" className=" relative max-w-lg mx-auto ">
+      <div id="app-container" className=" relative max-w-lg  mx-auto ">
         {/* Gift Icon → Only opens modal when clicked */}
-        <GiftButton onClickGift={() => setOpenModal(true)} />
+        {/* <GiftButton onClickGift={() => setOpenModal(true)} /> */}
       </div>
     </div>
   );

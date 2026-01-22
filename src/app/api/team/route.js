@@ -23,6 +23,8 @@ export async function GET(req) {
       level1,
       level2,
       level3,
+      level4,
+      level5,
       userData,
       depositedUsersCount,
       todayIncomeResults,
@@ -40,6 +42,14 @@ export async function GET(req) {
         .find({ referBy3: userId })
         .project({ mobile: 1, createdAt: 1 })
         .toArray(),
+      users
+        .find({ referBy4: userId })
+        .project({ mobile: 1, createdAt: 1 })
+        .toArray(),
+      users
+        .find({ referBy5: userId })
+        .project({ mobile: 1, createdAt: 1 })
+        .toArray(),
       users.findOne(
         { _id: userId },
         {
@@ -48,6 +58,8 @@ export async function GET(req) {
             level1Income: 1,
             level2Income: 1,
             level3Income: 1,
+            level4Income: 1,
+            level5Income: 1,
           },
         }
       ),
@@ -77,6 +89,8 @@ export async function GET(req) {
       level1: depositedUsersCount.find((c) => c._id === 1)?.count || 0,
       level2: depositedUsersCount.find((c) => c._id === 2)?.count || 0,
       level3: depositedUsersCount.find((c) => c._id === 3)?.count || 0,
+      level4: depositedUsersCount.find((c) => c._id === 4)?.count || 0,
+      level5: depositedUsersCount.find((c) => c._id === 5)?.count || 0,
     };
 
     // আজকের ইনকাম ডাটা ফরম্যাটিং
@@ -84,10 +98,12 @@ export async function GET(req) {
       level1: todayIncomeResults.find((r) => r._id === 1)?.todayIncome || 0,
       level2: todayIncomeResults.find((r) => r._id === 2)?.todayIncome || 0,
       level3: todayIncomeResults.find((r) => r._id === 3)?.todayIncome || 0,
+      level4: todayIncomeResults.find((r) => r._id === 4)?.todayIncome || 0,
+      level5: todayIncomeResults.find((r) => r._id === 5)?.todayIncome || 0,
     };
 
     const totalTodayIncome =
-      todayIncome.level1 + todayIncome.level2 + todayIncome.level3;
+      todayIncome.level1 + todayIncome.level2 + todayIncome.level3 + todayIncome.level4 + todayIncome.level5;
 
     return NextResponse.json(
       {
@@ -98,12 +114,16 @@ export async function GET(req) {
           level1: level1.length,
           level2: level2.length,
           level3: level3.length,
+          level4: level4.length,
+          level5: level5.length,
           deposited: depositedCounts,
         },
         income: {
           level1Income: userData?.level1Income || 0,
           level2Income: userData?.level2Income || 0,
           level3Income: userData?.level3Income || 0,
+          level4Income: userData?.level4Income || 0,
+          level5Income: userData?.level5Income || 0,
           today: todayIncome,
           totalToday: totalTodayIncome,
         },

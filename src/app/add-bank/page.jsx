@@ -80,11 +80,11 @@ export default function BindCard() {
   };
 
   return (
-    <div className="font-sans relative overflow-x-hidden text-white">
-      <div className="max-w-lg mx-auto bg-color min-h-screen relative z-10">
+    <div className="font-sans relative overflow-x-hidden text-slate-800 bg-white min-h-screen">
+      <div className="max-w-lg mx-auto bg-white min-h-screen relative z-10">
 
-        <header className="sticky top-0 py-4 bg-[#080a14]/80 backdrop-blur-xl border-b border-white/10 shadow-lg text-center">
-          <h1 className="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-500 to-violet-600 drop-shadow-lg"> 
+        <header className="sticky top-0 z-50 py-3 bg-white border-b border-gray-100 shadow-sm text-center">
+          <h1 className="text-xl font-black text-slate-800 tracking-tight"> 
             ব্যাংক কার্ড {binded ? "আপডেট" : "বাঁধা"}
           </h1>
         </header>
@@ -92,23 +92,25 @@ export default function BindCard() {
         <div className="p-5 space-y-6">
 
           {/* STATUS CARD */}
-          <div className={`rounded-2xl p-5 ${binded 
-            ? "bg-green-600/10 border border-green-500/50" 
-            : "bg-cyan-600/10 border border-cyan-500/50"
-          }`}>
-            <div className="flex items-center gap-3">
-              {binded 
-                ? <FiCheckCircle className="text-green-400" size={24}/>
-                : <FiAlertTriangle className="text-cyan-400" size={24}/>
-              }
+          <div className={`rounded-[2.5rem] p-8 border ${binded 
+            ? "bg-blue-50/50 border-blue-100 shadow-xl shadow-blue-50" 
+            : "bg-orange-50/50 border-orange-100 shadow-xl shadow-orange-50"
+          } transition-all duration-500`}>
+            <div className="flex items-center gap-5">
+              <div className={`w-14 h-14 rounded-2xl flex items-center justify-center border shadow-sm ${binded ? "bg-white border-blue-100 text-[#4A90E2]" : "bg-white border-orange-100 text-orange-400"}`}>
+                {binded 
+                  ? <FiCheckCircle size={28}/>
+                  : <FiAlertTriangle size={28} className="animate-pulse"/>
+                }
+              </div>
               <div>
-                <p className="font-bold text-lg">
+                <p className="font-black text-xl tracking-tight text-slate-800">
                   {binded ? "কার্ড বাঁধা আছে" : "কার্ড যোগ করুন"}
                 </p>
-                <p className="text-sm text-gray-300">
+                <p className="text-xs font-black uppercase tracking-widest text-slate-400 mt-1">
                   {binded 
-                    ? `${user?.bindCard?.bankName} - ${user?.bindCard?.number}` 
-                    : "উত্তোলনের জন্য একটি পেমেন্ট মেথড নির্বাচন করুন।"
+                    ? `${user?.bindCard?.bankName} • ${user?.bindCard?.number}` 
+                    : "উত্তোলনের জন্য একটি পেমেন্ট মেথড নির্বাচন করুন"
                   }
                 </p>
               </div>
@@ -118,8 +120,8 @@ export default function BindCard() {
           {/* —— Form —— */}
           <div className="space-y-4">
 
-            <p className="text-sm font-bold text-gray-300">
-              <FiCreditCard className="inline mr-2 text-cyan-400"/> পেমেন্ট মেথড:
+            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#4A90E2] px-2 mb-2">
+              <FiCreditCard className="inline mr-2" size={14}/> পেমেন্ট মেথড নির্বাচন করুন
             </p>
 
             {/* Bank Select */}
@@ -128,23 +130,23 @@ export default function BindCard() {
                 <div
                   key={bank}
                   onClick={() => setBankName(bank)}
-                  className={`flex flex-col items-center w-full py-4 rounded-xl cursor-pointer border-2
+                  className={`flex flex-col items-center w-full py-5 rounded-[1.5rem] cursor-pointer border-2 transition-all duration-300
                     ${bankName === bank 
-                      ? "bg-gradient-to-r from-green-500/20 to-cyan-500/20 border-green-500" 
-                      : "bg-[#12141e] border-white/10 hover:border-gray-500"
+                      ? "bg-white border-[#4A90E2] shadow-xl shadow-blue-50" 
+                      : "bg-slate-50 border-gray-100 hover:border-gray-300"
                     }`}
                 >
-                  <p className="font-black text-xl">{bank}</p>
-                  <span className="text-xs text-gray-400">Mobile Banking</span>
+                  <p className={`font-black text-xl tracking-tighter ${bankName === bank ? "text-[#4A90E2]" : "text-slate-400"}`}>{bank}</p>
+                  <span className="text-[10px] font-black uppercase tracking-widest text-slate-300 mt-1">Mobile Banking</span>
                 </div>
               ))}
             </div>
 
             {/* Name */}
-            <div className="relative">
-              <FiUser className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"/>
+            <div className="relative group">
+              <FiUser className="absolute left-5 top-1/2 -translate-y-1/2 text-[#4A90E2] group-focus-within:scale-110 transition-transform"/>
               <input
-                className="w-full pl-12 pr-4 py-4 rounded-xl bg-[#0f111a] border border-white/10"
+                className="w-full pl-14 pr-6 py-5 rounded-[1.5rem] bg-slate-50 border border-gray-100 focus:bg-white focus:border-[#4A90E2] focus:ring-4 focus:ring-blue-50 outline-none font-bold text-sm tracking-tight transition-all"
                 placeholder="প্রাপক নাম"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
@@ -152,10 +154,10 @@ export default function BindCard() {
             </div>
 
             {/* Number */}
-            <div className="relative">
-              <FiHash className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"/>
+            <div className="relative group">
+              <FiHash className="absolute left-5 top-1/2 -translate-y-1/2 text-[#4A90E2] group-focus-within:scale-110 transition-transform"/>
               <input
-                className="w-full pl-12 pr-4 py-4 rounded-xl bg-[#0f111a] border border-white/10"
+                className="w-full pl-14 pr-6 py-5 rounded-[1.5rem] bg-slate-50 border border-gray-100 focus:bg-white focus:border-[#4A90E2] focus:ring-4 focus:ring-blue-50 outline-none font-bold text-sm tracking-tight transition-all"
                 placeholder="একাউন্ট নম্বর"
                 type="number"
                 value={number}
@@ -167,18 +169,18 @@ export default function BindCard() {
             <button
               onClick={handleSubmit}
               disabled={mutation.isPending}
-              className="w-full rounded-xl py-4 bg-gradient-to-r from-green-600 to-cyan-600 mt-6 font-bold text-lg flex items-center justify-center gap-2 disabled:opacity-75"
+              className="w-full py-5 bg-gradient-to-br from-[#4A90E2] to-[#2C3E50] text-white rounded-[1.5rem] font-black text-xs uppercase tracking-[0.2em] shadow-xl shadow-blue-100 transition-all active:scale-95 flex items-center justify-center gap-3 disabled:opacity-50 mt-4"
             >
               {mutation.isPending ? "অপেক্ষা করুন..." : (binded ? (
-                <> আপডেট করুন <FiEdit3/> </>
+                <> আপডেট করুন <FiEdit3 size={18}/> </>
               ) : (
-                <> সংরক্ষণ করুন <FiSend/> </>
+                <> সংরক্ষণ করুন <FiSend size={18}/> </>
               ))}
             </button>
           </div>
 
-          <div className="text-center pt-4 text-xs text-gray-500">
-            <Link href="/my-profile" className="text-cyan-400 underline">প্রোফাইলে ফিরে যান</Link>
+          <div className="text-center pt-8">
+            <Link href="/my-profile" className="text-xs font-black uppercase tracking-widest text-[#4A90E2] hover:underline opacity-60">প্রোফাইলে ফিরে যান</Link>
           </div>
         </div>
       </div>

@@ -61,7 +61,7 @@ export async function POST(req) {
         );
 
         if (level1.referBy) {
-          referBy2 = level1.referBy; // Level 2 22222
+          referBy2 = level1.referBy; // Level 2 
 
           const level2 = await users.findOne({ _id: level1.referBy });
           if (level2 && level2.referBy) {

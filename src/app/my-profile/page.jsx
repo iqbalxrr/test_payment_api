@@ -37,42 +37,42 @@ const ServiceItem = ({ icon, label, href, onClick, isDestructive }) => {
   return (
     <Wrapper
       {...props}
-      className={`group w-full flex items-center justify-between p-4 rounded-xl border border-white/5 bg-[#12141e] hover:bg-[#1a1d2d] transition-all duration-300 ${
-        isDestructive ? "hover:border-red-500/50" : "hover:border-cyan-500/30"
+      className={`group w-full flex items-center justify-between p-4 rounded-2xl border border-gray-100 bg-white hover:bg-blue-50/30 transition-all duration-300 shadow-sm hover:shadow-md ${
+        isDestructive ? "hover:border-red-200" : "hover:border-[#4A90E2]/30"
       }`}
     >
       <div className="flex items-center gap-4">
         <div
-          className={`p-2 rounded-full ${
+          className={`w-10 h-10 rounded-xl flex items-center justify-center ${
             isDestructive
-              ? "bg-red-500/10 text-red-500"
-              : "bg-cyan-500/10 text-cyan-400 group-hover:text-white group-hover:bg-cyan-500/20"
-          } transition-colors`}
+              ? "bg-red-50 text-red-500"
+              : "bg-blue-50 text-[#4A90E2] group-hover:bg-[#4A90E2] group-hover:text-white"
+          } transition-all duration-300`}
         >
           {icon}
         </div>
         <span
-          className={`font-medium ${
+          className={`font-bold text-sm ${
             isDestructive
-              ? "text-red-400"
-              : "text-gray-300 group-hover:text-white"
+              ? "text-red-500"
+              : "text-slate-600 group-hover:text-[#4A90E2]"
           }`}
         >
           {label}
         </span>
       </div>
       <div
-        className={`p-1 rounded-full ${
+        className={`w-8 h-8 rounded-full flex items-center justify-center transition-all ${
           isDestructive
-            ? "bg-red-500/10"
-            : "bg-white/5 group-hover:bg-cyan-500/20"
+            ? "bg-red-50"
+            : "bg-slate-50 group-hover:bg-[#4A90E2]/10"
         }`}
       >
         <FiChevronRight
           className={`${
             isDestructive
               ? "text-red-400"
-              : "text-gray-500 group-hover:text-white"
+              : "text-slate-300 group-hover:text-[#4A90E2]"
           }`}
         />
       </div>
@@ -82,21 +82,21 @@ const ServiceItem = ({ icon, label, href, onClick, isDestructive }) => {
 
 /* ---------- Card Component ---------- */
 const InfoCard = ({ label, value, iconSrc }) => (
-  <div className="relative group overflow-hidden bg-[#12141e] border border-white/5 rounded-2xl p-4 flex flex-col items-center justify-center text-center hover:border-cyan-500/30 transition-all duration-300">
-    <div className="absolute top-0 right-0 w-16 h-16 bg-gradient-to-br from-cyan-500/10 to-transparent rounded-bl-full -mr-4 -mt-4"></div>
-    <div className="relative z-10 mb-2 p-2 bg-[#080a14] rounded-full border border-white/10 shadow-[0_0_15px_rgba(0,0,0,0.5)]">
+  <div className="relative group overflow-hidden bg-white border border-gray-100 rounded-3xl p-5 flex flex-col items-center justify-center text-center hover:shadow-lg hover:shadow-blue-100 transition-all duration-300">
+    <div className="absolute top-0 right-0 w-12 h-12 bg-blue-50 rounded-bl-full -mr-2 -mt-2 opacity-50"></div>
+    <div className="relative z-10 mb-3 w-12 h-12 bg-slate-50 rounded-2xl flex items-center justify-center border border-gray-50 shadow-sm group-hover:scale-110 transition-transform">
       <Image
         src={iconSrc}
         alt={label}
-        width={28}
-        height={28}
+        width={24}
+        height={24}
         className="object-contain"
       />
     </div>
-    <p className="text-xs text-gray-400 font-bold uppercase tracking-wider mb-1">
+    <p className="text-[10px] text-slate-400 font-black uppercase tracking-widest mb-1.5">
       {label}
     </p>
-    <p className="text-lg font-black text-transparent bg-clip-text bg-gradient-to-r from-white to-gray-300 group-hover:from-cyan-300 group-hover:to-blue-300 transition-all">
+    <p className="text-base font-black text-slate-800 group-hover:text-[#4A90E2] transition-colors">
       {value}
     </p>
   </div>
@@ -114,7 +114,7 @@ export default function MyProfile() {
 
   if (loading)
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#080a14]">
+      <div className="min-h-screen flex items-center justify-center bg-[#F0F7FF]">
         <DotsLoader />
       </div>
     );
@@ -181,73 +181,80 @@ export default function MyProfile() {
   ];
 
   return (
-    <div className="  font-sans  overflow-x-hidden text-white">
-      <div className="max-w-lg mx-auto bg-color min-h-screen pb-20  z-10">
-        <header className="sticky top-0 z-50 pt-1 max-w-lg mx-auto border-b border-white/10 g-gray-900/60 backdrop-blur-sm text-center shadow-lg">
+    <div className="font-sans overflow-x-hidden text-slate-800">
+      <div className="max-w-lg mx-auto bg-white min-h-screen pb-20 z-10">
+        <header className="sticky top-0 z-50 py-3 max-w-lg mx-auto bg-white border-b border-gray-100 text-center shadow-sm">
           <Image
             src="/amd.png"
             alt="Logo"
-            width={120}
-            height={40}
+            width={100}
+            height={32}
             className="mx-auto"
           />
         </header>
 
         {/* ---------------- WALLET SECTION (HERO) ---------------- */}
-        <div className="px-4 pt-4 mb-2">
-          <div className="rounded-3xl px-4 py-6 bg-gradient-to-br from-[#151825] to-[#0f1016] border border-white/10 shadow-[0_10px_40px_-10px_rgba(0,0,0,0.5)] relative overflow-hidden">
+        <div className="px-4 pt-6 mb-8 mt-2">
+          <div className="rounded-4xl px-6 py-8 bg-linear-to-br from-[#4A90E2] to-[#2C3E50] shadow-2xl relative overflow-hidden">
             {/* Background Decorations */}
-            <div className="absolute top-0 right-0 w-40 h-40 bg-gradient-to-b from-blue-600/10 to-transparent rounded-bl-full"></div>
+            <div className="absolute top-0 right-0 w-40 h-40 bg-white/10 rounded-full blur-3xl"></div>
+            <div className="absolute -bottom-10 -left-10 w-40 h-40 bg-white/5 rounded-full blur-3xl"></div>
 
             <div className="relative z-10 ">
-               {/* <span className="flex justify-end text-gray-400 text-xs pb-1">( আইডি :{user?.userId} )</span> */}
               {/* Balance Display */}
-              <div className="flex justify-between items-start space-y-6">
-               
+              <div className="flex justify-between items-start mb-8">
                 <div>
-                  <p className="text-sm text-gray-400 font-medium mb-1 flex items-center gap-2">
-                    <FiActivity className="text-cyan-400" /> প্রধান ওয়ালেট 
+                  <p className="text-[10px] text-white/60 font-black uppercase tracking-widest mb-1.5 flex items-center gap-2">
+                    <FiActivity size={12} className="text-white/80" /> প্রধান ওয়ালেট 
                   </p>
-                  <h2 className="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-white via-cyan-100 to-blue-200">
-                    ৳{walletData.mainWallet.toLocaleString("en-IN")}
-                  </h2>
+                  <div className="flex items-baseline gap-1">
+                    <span className="text-4xl font-black text-white">৳</span>
+                    <h2 className="text-4xl font-black text-white leading-none tracking-tight">
+                      {walletData.mainWallet.toLocaleString("en-IN")}
+                    </h2>
+                  </div>
                 </div>
                 <div className="text-right">
-                   <p className="text-[12px] text-gray-400 font-bold uppercase ">
-                    (আইডি : {user?.mobile})
-                  </p>
-                  <p className="text-[14px] text-gray-500 font-bold uppercase mt-1">
-                    মোট উত্তোলন :
-                  </p>
-                  <p className="text-xl font-bold text-gray-300">
-                    ৳ {user?.totalWithdraw}
-                  </p>
+                  <div className="bg-white/10 backdrop-blur-md px-3 py-1 rounded-lg border border-white/10 inline-block mb-3">
+                    <p className="text-[10px] text-white/90 font-black tracking-wider uppercase">
+                      আইডি : {user?.mobile}
+                    </p>
+                  </div>
+                  <div className="mt-2">
+                    <p className="text-[10px] text-white/50 font-black uppercase tracking-wider mb-0.5">
+                      মোট উত্তোলন
+                    </p>
+                    <p className="text-xl font-black text-white">
+                      ৳ {user?.totalWithdraw.toLocaleString("en-IN")}
+                    </p>
+                  </div>
                 </div>
               </div>
 
               {/* Quick Actions Grid */}
-              <div className="grid grid-cols-4 gap-2 pt-4 border-t border-white/5">
+              <div className="grid grid-cols-4 gap-4 pt-6 border-t border-white/10">
                 {[
                   { l: "ব্যাংক যোগ", i: "/depojit1.png", h: "/add-bank" },
                   { l: "প্রত্যাহার", i: "/member2.png", h: "/withdraw" },
-                  { l: "অর্ডার", i: "/lift3.png", h: "/my-order" }, // Changed icon concept
-                  { l: "রেকর্ড", i: "/report3.png", h: "/record-history" }, // Changed icon concept
+                  { l: "অর্ডার", i: "/lift3.png", h: "/my-order" },
+                  { l: "রেকর্ড", i: "/report3.png", h: "/record-history" },
                 ].map((item, idx) => (
                   <Link
                     key={idx}
                     href={item.h}
                     className="group flex flex-col items-center gap-2"
                   >
-                    <div className="w-12 h-12 rounded-2xl bg-[#1e2130] flex items-center justify-center border border-white/5 group-hover:border-cyan-500/50 group-hover:bg-[#252a3d] transition-all duration-300 shadow-lg">
+                    <div className="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center border border-white/10 group-hover:bg-white group-hover:shadow-lg transition-all duration-300">
                       <Image
                         src={item.i}
                         width={24}
                         height={24}
                         alt=""
-                        className="group-hover:scale-110 transition-transform"
+                        className="group-hover:scale-110 group-hover:brightness-100 transition-all"
+                        style={{ filter: "brightness(0) invert(1)" }}
                       />
                     </div>
-                    <span className="text-[13px] text-gray-400 font-bold group-hover:text-cyan-400 transition-colors">
+                    <span className="text-[10px] text-white/80 font-black uppercase tracking-tight group-hover:text-white transition-colors">
                       {item.l}
                     </span>
                   </Link>
@@ -284,10 +291,12 @@ export default function MyProfile() {
           </div>
 
           {/* Services List */}
-          <div className="space-y-4">
-            <div className="flex items-center gap-3 mb-2 px-2">
-              <FiBox className="text-purple-400" />
-              <h2 className="text-lg font-bold text-white">আমার সেবা</h2>
+          <div className="space-y-6">
+            <div className="flex items-center gap-2.5 px-1">
+              <div className="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center text-[#4A90E2]">
+                <FiBox size={18} />
+              </div>
+              <h2 className="text-lg font-black text-slate-800">আমার সেবা</h2>
             </div>
 
             <div className="space-y-3">

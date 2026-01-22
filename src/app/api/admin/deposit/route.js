@@ -50,7 +50,7 @@ export async function GET(req) {
 
             // User Details
             userId: "$user._id",
-            mobile: "$user.mobile",
+            mobile: { $ifNull: ["$mobile", "$user.mobile"] },
            
           },
         },

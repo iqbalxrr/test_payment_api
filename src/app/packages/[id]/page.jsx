@@ -103,13 +103,11 @@ export default function PackageDetailsPage() {
       title: "আপনি কি নিশ্চিত?",
       text: `${pkg.amount} টাকা দিয়ে প্যাকেজটি কিনতে চান?`,
       icon: "question",
-      background: "#1a1d2d",
-      color: "#fff",
-      showCancelButton: true,
-      confirmButtonColor: "#d946ef", // fuchsia-500
-      cancelButtonColor: "#d33",
       confirmButtonText: "হ্যাঁ, কিনুন!",
       cancelButtonText: "না",
+      customClass: {
+        container: 'my-swal',
+      }
     });
 
     if (!result.isConfirmed) return;
@@ -119,17 +117,17 @@ export default function PackageDetailsPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen max-w-lg mx-auto bg-[#080a14] flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-cyan-500"></div>
+      <div className="min-h-screen max-w-lg mx-auto bg-white flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[#4A90E2]"></div>
       </div>
     );
   }
 
   if (isError || !pkg) {
     return (
-      <div className="min-h-screen max-w-lg mx-auto bg-[#080a14] flex flex-col items-center justify-center text-white">
+      <div className="min-h-screen max-w-lg mx-auto bg-white flex flex-col items-center justify-center text-slate-800">
         <p>প্যাকেজ পাওয়া যায়নি</p>
-        <button onClick={() => router.back()} className="mt-4 text-cyan-400">
+        <button onClick={() => router.back()} className="mt-4 text-[#4A90E2] font-black underline">
           ফিরে যান
         </button>
       </div>
@@ -137,17 +135,17 @@ export default function PackageDetailsPage() {
   }
 
   return (
-    <div className="min-h-screen max-w-lg mx-auto bg-[#080a14] pb-24 font-sans relative overflow-x-hidden">
+    <div className="min-h-screen max-w-lg mx-auto bg-white pb-32 font-sans relative overflow-x-hidden">
       {/* HEADER */}
-      <header className="sticky top-0 z-50 bg-[#080a14]/80 backdrop-blur-xl border-b border-white/10 shadow-2xl">
-        <div className="max-w-lg mx-auto py-4 px-4 flex items-center justify-between">
+      <header className="sticky top-0 z-50 bg-white border-b border-gray-100 shadow-sm transition-all duration-300">
+        <div className="max-w-lg mx-auto py-3 px-4 flex items-center justify-between">
           <button
             onClick={() => router.back()}
-            className="text-white/70 hover:text-white transition"
+            className="text-slate-400 hover:text-slate-800 transition"
           >
             <FiChevronLeft size={24} />
           </button>
-          <h1 className="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 to-amber-400 drop-shadow-lg">
+          <h1 className="text-xl font-black text-slate-800 tracking-tight">
             প্যাকেজ তথ্য
           </h1>
           <div className="w-6"></div> {/* Spacer for alignment */}
@@ -241,98 +239,79 @@ export default function PackageDetailsPage() {
         </div>
 
         {/* TOTAL INCOME HIGHLIGHT CARD */}
-        <div className="bg-gradient-to-r from-green-900/20 to-emerald-900/20 border border-green-500/30 rounded-2xl p-5 flex items-center justify-between">
+        <div className="bg-blue-50/50 border border-blue-100 rounded-3xl p-6 flex items-center justify-between shadow-xl shadow-blue-50">
           <div>
-            <p className="text-green-400 text-xs font-bold uppercase mb-1 flex items-center gap-1">
+            <p className="text-[9px] font-black uppercase tracking-widest text-[#4A90E2] mb-1 flex items-center gap-1">
               <FiTrendingUp /> মোট লাভ (ROI)
             </p>
-            <p className="text-2xl font-black text-white">
-              {pkg?.totalIncome} ৳
-            </p>
+            <h3 className="text-4xl font-black text-[#4A90E2] tracking-tighter">
+              <span className="text-base mr-1">৳</span>{pkg?.amount}
+            </h3>
           </div>
           <div className="text-right">
-            <p className="text-xs text-gray-400">নেট প্রফিট</p>
-            <p className="text-lg font-bold text-emerald-300">
-              +{pkg?.totalIncome - pkg?.amount} ৳
+            <p className="text-[9px] font-black uppercase tracking-widest text-slate-400 mb-1">নেট প্রফিট</p>
+            <p className="text-lg font-black text-green-500 tracking-tight">
+              +৳{pkg?.totalIncome - pkg?.amount}
             </p>
           </div>
         </div>
 
         {/* DETAILS LIST / DESCRIPTION */}
-        <div className="bg-[#0f111a] rounded-2xl p-5 border border-white/5 space-y-3">
-          <h4 className="text-white font-bold text-sm border-b border-white/10 pb-2 mb-2 flex items-center gap-2">
-            <FiInfo className="text-cyan-400" /> বিস্তারিত তথ্য
+        <div className="bg-white rounded-4xl p-6 border border-gray-100 shadow-lg shadow-gray-100/50 space-y-4">
+          <h4 className="text-sm font-black text-slate-800 uppercase tracking-widest border-b border-slate-50 pb-4 mb-2 flex items-center gap-2">
+            <FiInfo className="text-[#4A90E2]" /> বিস্তারিত তথ্য
           </h4>
 
-          <div className="flex justify-between items-center text-sm">
-            <span className="text-gray-400">প্যাকেজের মূল্য</span>
-            <span className="text-white font-bold">{pkg?.amount} টাকা</span>
+          <div className="flex justify-between items-center text-xs font-black">
+            <span className="text-slate-400 uppercase tracking-widest">প্যাকেজের মূল্য</span>
+            <span className="text-slate-800">৳{pkg?.amount}</span>
           </div>
-          <div className="flex justify-between items-center text-sm">
-            <span className="text-gray-400">প্রতিদিন</span>
-            <span className="text-white font-bold">
-              {pkg?.dailyIncome} টাকা
-            </span>
+          <div className="flex justify-between items-center text-xs font-black">
+            <span className="text-slate-400 uppercase tracking-widest">দৈনিক আয়</span>
+            <span className="text-slate-800">৳{pkg?.dailyIncome}</span>
           </div>
-          <div className="flex justify-between items-center text-sm">
-            <span className="text-gray-400">মোট দিন</span>
-            <span className="text-white font-bold">{pkg?.validDays} দিন</span>
+          <div className="flex justify-between items-center text-xs font-black">
+            <span className="text-slate-400 uppercase tracking-widest">মেয়াদকাল</span>
+            <span className="text-slate-800">{pkg?.validDays} দিন</span>
           </div>
-          <div className="flex justify-between items-center text-sm">
-            <span className="text-gray-400">রিটার্নের হার</span>
-            <span className="text-white font-bold">{pkg?.returnRate ? `${pkg?.returnRate}%` : "N/A"}</span>
+          <div className="flex justify-between items-center text-xs font-black">
+            <span className="text-slate-400 uppercase tracking-widest">রিটার্ন রেট</span>
+            <span className="text-slate-800">{pkg?.returnRate ? `${pkg?.returnRate}%` : "N/A"}</span>
           </div>
-          <div className="border-t border-dashed border-white/10 my-2"></div>
-          <div className="flex justify-between items-center text-sm">
-            <span className="text-gray-300 font-bold">সর্বমোট রিটার্ন</span>
-            <span className="text-green-400 font-black">
-              {pkg?.totalIncome} টাকা
+          <div className="border-t border-dashed border-gray-100 my-4"></div>
+          <div className="flex justify-between items-center">
+            <span className="text-xs font-black text-slate-800 uppercase tracking-widest">সর্বমোট রিটার্ন</span>
+            <span className="text-green-500 font-black text-xl tracking-tighter">
+              ৳{pkg?.totalIncome}
             </span>
           </div>
         </div>
 
         {/* TERMS TEXT */}
-        <div className="flex gap-2 items-start bg-yellow-500/7 p-3 rounded-xl border border-yellow-500/30">
-          <FiCheckCircle className="text-yellow-400 mt-0.5 shrink-0" />
-          <p className="text-[11px] text-yellow-100 leading-relaxed">
-            এই প্যাকেজটি আপনি{" "}
-            <span className="font-semibold text-pink-500">
-              একাধিকবার কিনতে পারবেন
-            </span>
-            । প্রতিবার নতুন করে প্যাকেজ কিনলে তা আলাদা হিসেবে গণ্য হবে এবং
-            প্রত্যেকটি প্যাকেজ থেকে আলাদাভাবে ইনকাম পাবেন।
-            <br />
-            <span className="text-gray-300">
-              প্যাকেজটি কেনার ২৪ ঘন্টার মধ্যে আপনার প্রথম ইনকাম ওয়ালেটে যুক্ত
-              হবে। মেয়াদের পুরো সময় জুড়ে প্রতিদিন অটোমেটিক ইনকাম জমা হবে।
-            </span>
+        <div className="flex gap-4 items-start bg-blue-50/30 p-5 rounded-2xl border border-blue-100">
+          <FiCheckCircle className="text-[#4A90E2] mt-1 shrink-0" size={18} />
+          <p className="text-[11px] text-slate-500 font-medium leading-relaxed">
+            এই প্যাকেজটি আপনি একাধিকবার কিনতে পারবেন। প্রতিটি প্যাকেজ আলাদা হিসেবে গণ্য হবে এবং ইনকাম প্রদান করবে। ইনকাম অটোমেটিক আপনার ওয়ালেটে জমা হবে।
           </p>
         </div>
       </div>
 
       {/* BOTTOM FLOATING ACTION BUTTON */}
-      <div className=" max-w-lg mx-auto p-4  bg-gradient-to-t from-[#080a14] via-[#080a14] to-transparent z-40">
+      <div className="fixed bottom-0 left-0 right-0 max-w-lg mx-auto p-5 bg-white/80 backdrop-blur-xl border-t border-gray-100 z-50">
         <button
           onClick={handlePurchase}
           disabled={purchaseMutation.isPending}
-          className="relative w-full group overflow-hidden rounded-xl bg-gradient-to-r from-violet-600 via-fuchsia-600 to-pink-600 p-[1px] shadow-[0_0_20px_rgba(192,38,211,0.5)] hover:shadow-[0_0_40px_rgba(192,38,211,0.7)] transition-all duration-300 transform active:scale-95 disabled:opacity-50 disabled:pointer-events-none"
+          className="w-full py-5 bg-linear-to-br from-[#4A90E2] to-[#2C3E50] text-white rounded-3xl font-black text-xs uppercase tracking-[0.2em] shadow-xl shadow-blue-100 transition-all active:scale-95 flex items-center justify-center gap-3 disabled:opacity-50"
         >
-          <div className="relative h-full w-full bg-gradient-to-r from-violet-600 via-fuchsia-600 to-pink-600 rounded-xl flex items-center justify-center py-4 transition-all group-hover:bg-opacity-90">
-            <span className="font-bold text-white text-lg tracking-wide flex items-center gap-2">
-              {purchaseMutation.isPending ? (
-                <>
-                  <FiClock className="animate-spin" /> প্রসেসিং...
-                </>
-              ) : (
-                <>
-                  <FiShoppingCart className="animate-bounce" /> নিশ্চিত করুন -{" "}
-                  {pkg.amount}৳
-                </>
-              )}
-            </span>
-          </div>
-          {/* Shine Animation */}
-          <div className="absolute top-0 -left-[100%] h-full w-full bg-gradient-to-r from-transparent via-white/40 to-transparent transition-all duration-700 group-hover:left-[100%]"></div>
+          {purchaseMutation.isPending ? (
+            <>
+              <FiClock className="animate-spin" size={18} /> প্রসেসিং...
+            </>
+          ) : (
+            <>
+              <FiShoppingCart size={18} /> নিশ্চিত করুন - ৳{pkg.amount}
+            </>
+          )}
         </button>
       </div>
     </div>

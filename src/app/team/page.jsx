@@ -8,9 +8,9 @@ import {
   FiUsers,
   FiDollarSign,
   FiCopy,
-  FiAward,
-  FiActivity,
   FiTrendingUp,
+  FiChevronRight,
+  FiAward,
 } from "react-icons/fi";
 import Swal from "sweetalert2";
 import api from "@/lib/axios";
@@ -29,18 +29,39 @@ const Toast = Swal.mixin({
   timerProgressBar: true,
 });
 
+const LevelBadge = ({ level, active, onClick }) => {
+  const colors = [
+    "from-blue-400 to-blue-600",
+    "from-green-400 to-green-600",
+    "from-yellow-400 to-yellow-600",
+    "from-purple-400 to-purple-600",
+    "from-pink-400 to-pink-600",
+  ];
+  return (
+    <button
+      onClick={onClick}
+      className={`flex flex-col items-center gap-1 transition-all duration-300 ${active ? "scale-110 opacity-100" : "opacity-60 grayscale-[0.5]"}`}
+    >
+      <div className={`w-14 h-14 rounded-full bg-gradient-to-br ${colors[level - 1]} p-0.5 shadow-lg`}>
+        <div className="w-full h-full rounded-full bg-slate-900 flex items-center justify-center border-2 border-white/10 relative overflow-hidden">
+            <div className={`absolute inset-0 bg-gradient-to-t ${colors[level-1]} opacity-20`} />
+            <span className="text-sm font-black text-white relative z-10">Lv.{level}</span>
+        </div>
+      </div>
+      <span className={`text-[10px] font-bold uppercase tracking-tight ${active ? "text-white" : "text-gray-500"}`}>Level {level}</span>
+    </button>
+  );
+};
+
 export default function MyTeam() {
   const { user, loading } = useAuth();
   const [activeTab, setActiveTab] = useState(1);
 
-  // TanStack Query replacement for SWR
   const { data: resData, isLoading } = useQuery({
-    queryKey: ["team", user?._id], // Include user ID in key to invalidate on user change
+    queryKey: ["team", user?._id],
     queryFn: fetchTeamData,
-    enabled: !!user, // Only fetch if user extends
+    enabled: !!user,
     refetchInterval: 20000,
-    refetchOnWindowFocus: true,
-    retry: true,
   });
 
   useEffect(() => {
@@ -71,183 +92,148 @@ export default function MyTeam() {
   const totalreferIncome =
     user?.level1Income + user?.level2Income + user?.level3Income + user?.level4Income + user?.level5Income || 0;
 
+  const commissionRates = ["20%", "2%", "1%", "1%", "1%"];
+
   if (!teamData) return <DotsLoader />;
 
   return (
-    <div className="min-h-screen text-white font-sans overflow-x-hidden">
-      <div className="max-w-lg mx-auto bg-color pb-30 z-10">
-        {/* HEADER */}
-        <header className="sticky top-0 z-50 bg-color backdrop-blur-xl border-b border-white/10 shadow-lg py-4 mb-6">
-          <h1 className="text-center text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-500 to-violet-600 drop-shadow-lg">
-            আমার টিম
-          </h1>
-        </header>
+    <div className="min-h-screen max-w-lg mx-auto bg-[#F0F7FF] text-slate-800 font-sans pb-24">
+      {/* HEADER */}
+      <header className=" bg-[#4A90E2] text-white py-5 shadow-md px-6 flex items-center justify-between">
+         <div className="w-8" />
+         <h1 className="text-sm font-bold">টিম</h1>
+         <div className="w-8" />
+      </header>
 
-        <div className="px-4 space-y-6">
-          {/* TOP STATS CARDS */}
-          <div className="space-y-4">
-            <div className="relative group rounded-2xl p-[1.5px] bg-gradient-to-br from-yellow-400 via-orange-500 to-red-600 shadow-xl">
-              <div className="bg-[#10121b] rounded-2xl p-5 h-full flex flex-col items-center justify-center text-center relative overflow-hidden">
-                <div className="p-3 rounded-full bg-yellow-500/10 mb-2">
-                  <FiDollarSign className="text-yellow-400 text-2xl" />
+      <div className="">
+        {/* GLOBAL STATS BOX */}
+        <div className="bg-[#4A90E2] px-6 pb-6 pt-2">
+            <div className="grid grid-cols-3 gap-2">
+                <div className="bg-white/10 backdrop-blur-md rounded-xl p-3 text-center border border-white/20">
+                    <p className="text-[10px] text-white/70 font-bold uppercase tracking-wider mb-1">মোট মেম্বার</p>
+                    <p className="text-white font-black text-lg leading-none">
+                        {(teamData?.counts?.level1 || 0) + 
+                         (teamData?.counts?.level2 || 0) + 
+                         (teamData?.counts?.level3 || 0) +
+                         (teamData?.counts?.level4 || 0) + 
+                         (teamData?.counts?.level5 || 0)}
+                    </p>
                 </div>
-                <p className="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 to-orange-500 mb-1">
-                  ৳{(totalreferIncome || 0).toLocaleString("en-IN")}
-                </p>
-                <p className="text-sm text-gray-300 font-extrabold uppercase tracking-widest">
-                  মোট লাইফটাইম আয়
-                </p>
-              </div>
+                <div className="bg-white/10 backdrop-blur-md rounded-xl p-3 text-center border border-white/20">
+                    <p className="text-[10px] text-white/70 font-bold uppercase tracking-wider mb-1">মোট আয়</p>
+                    <p className="text-white font-black text-lg leading-none">৳{(totalreferIncome || 0).toLocaleString("en-IN")}</p>
+                </div>
+                <div className="bg-white/10 backdrop-blur-md rounded-xl p-3 text-center border border-white/20">
+                    <p className="text-[10px] text-white/70 font-bold uppercase tracking-wider mb-1">আজকের আয়</p>
+                    <p className="text-white font-black text-lg leading-none">৳{(teamData?.income?.totalToday || 0).toLocaleString("en-IN")}</p>
+                </div>
             </div>
+        </div>
 
-            <div className="grid grid-cols-2 gap-4">
-              <div className="relative group rounded-xl p-[1px] bg-gradient-to-br from-cyan-500 to-blue-600">
-                <div className="bg-[#10121b] rounded-xl p-4 h-full flex flex-col items-center justify-center text-center relative overflow-hidden">
-                  <FiUsers className="text-cyan-400 text-lg mb-1" />
-                  <p className="text-xl font-black text-white">
-                    {(teamData?.counts?.level1 || 0) + 
-                     (teamData?.counts?.level2 || 0) + 
-                     (teamData?.counts?.level3 || 0) +
-                     (teamData?.counts?.level4 || 0) + 
-                     (teamData?.counts?.level5 || 0)}
-                  </p>
-                  <p className="text-[11px] text-gray-400 font-bold uppercase tracking-wider">
-                    মোট সদস্য
-                  </p>
-                </div>
-              </div>
-
-              <div className="relative group rounded-xl p-[1px] bg-gradient-to-br from-green-500 to-teal-600">
-                <div className="bg-[#10121b] rounded-xl p-4 h-full flex flex-col items-center justify-center text-center relative overflow-hidden">
-                  <FiTrendingUp className="text-green-400 text-lg mb-1" />
-                  <p className="text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-green-300 to-lime-500">
-                    ৳
-                    {(teamData?.income?.totalToday || 0).toLocaleString(
-                      "en-IN"
-                    )}
-                  </p>
-                  <p className="text-[11px] text-gray-400 font-bold uppercase tracking-wider">
-                    আজকের আয়
-                  </p>
-                </div>
-              </div>
-            </div>
+        {/* TOP PANEL - DARK BLUE GRADIENT */}
+        <div className="bg-gradient-to-b from-[#4A90E2] to-[#2C3E50] px-4 pt-4 pb-12 rounded-b-[2rem] shadow-xl">
+          {/* Level Badges Row */}
+          <div className="flex justify-between px-2 mb-8">
+            {[1, 2, 3, 4, 5].map((l) => (
+              <LevelBadge key={l} level={l} active={activeTab === l} onClick={() => setActiveTab(l)} />
+            ))}
           </div>
 
-          {/* INCOME BREAKDOWN (Level wise - Total Income) */}
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
-            {[1, 2, 3, 4, 5].map((l) => {
-              // এখানে পরিবর্তন করা হয়েছে: today এর বদলে মোট ইনকাম নেওয়া হয়েছে
-              const levelTotalInc = teamData?.income[`level${l}Income`] || 0;
-              const totalM = teamData?.counts[`level${l}`] || 0;
-              const depM = teamData?.counts?.deposited[`level${l}`] || 0;
-
-              return (
-                <div
-                  key={l}
-                  className="bg-[#151825] border relative overflow-hidden rounded-xl p-3 text-center border-cyan-500/30 shadow-lg"
-                >
-                  <p className="text-[11px] text-gray-400 font-bold uppercase mb-1">
-                    লেভেল {l}
-                  </p>
-                  <p className="text-[18px] font-bold text-cyan-200">
-                    ৳{levelTotalInc.toLocaleString("en-IN")}
-                  </p>
-                  <p className="text-[11px] mt-1 text-green-400">
-                    ডিপোজিট : <span className="font-bold">{depM}</span>/{" "}
-                    {totalM}
-                  </p>
+          {/* Stats White Card */}
+          <div className="bg-white rounded-2xl p-6 shadow-2xl relative">
+             <div className="space-y-4">
+                <div className="flex justify-between items-center text-sm font-medium border-b border-gray-100 pb-3">
+                    <span className="text-slate-500">রেফারেল নম্বর</span>
+                    <span className="text-slate-800 font-bold">
+                        {teamData?.counts[`level${activeTab}`] || 0} / {
+                             (teamData?.counts?.level1 || 0) + 
+                             (teamData?.counts?.level2 || 0) + 
+                             (teamData?.counts?.level3 || 0) +
+                             (teamData?.counts?.level4 || 0) + 
+                             (teamData?.counts?.level5 || 0)
+                        }
+                    </span>
                 </div>
-              );
-            })}
+                <div className="flex justify-between items-center text-sm font-medium border-b border-gray-100 pb-3">
+                    <span className="text-slate-500">আজকের বোনাস</span>
+                    <span className="text-slate-800 font-bold text-lg">
+                        ৳{(teamData?.income?.today[`level${activeTab}`] || 0).toLocaleString("en-IN")}
+                    </span>
+                </div>
+                <div className="flex justify-between items-center text-sm font-medium">
+                    <span className="text-slate-500">ক্রমবর্ধমান বোনাস</span>
+                    <span className="text-[#4A90E2] font-black text-xl">
+                        ৳{(teamData?.income[`level${activeTab}Income`] || 0).toLocaleString("en-IN")}
+                    </span>
+                </div>
+             </div>
+             {/* Small triangle pointer */}
+             <div className="absolute -top-3 left-[calc(20%*activeTab-10%)] transform -translate-x-1/2 w-0 h-0 border-l-[12px] border-l-transparent border-r-[12px] border-r-transparent border-b-[12px] border-b-white transition-all duration-300" style={{ left: `${(activeTab * 20) - 10}%` }}></div>
           </div>
+        </div>
 
-          {/* INVITE SECTION (Rest of the code remains same) */}
-          <div className="relative rounded-3xl overflow-hidden shadow-lg group">
-            <div className="relative bg-[#0f111a] m-[1px] rounded-[22px] p-6 space-y-4">
-              <h2 className="text-lg font-bold text-center text-white flex items-center justify-center gap-2">
-                <FiAward className="text-yellow-400" /> আমন্ত্রণ জানান এবং আয়
-                করুন
-              </h2>
-              <div className="flex items-center justify-between bg-[#080a14] border border-gray-800 p-3 rounded-xl">
+        {/* COMMISSION INFO SECTION */}
+        <div className="px-6 py-6">
+            <h3 className="text-[#4A90E2] font-bold text-lg mb-3">প্রোমেশন কমিশন অনুপাত</h3>
+            <div className="space-y-1.5">
+                {[1, 2, 3, 4, 5].map((l) => (
+                    <p key={l} className="text-[#2C3E50] font-bold text-sm flex items-center gap-2">
+                        <FiChevronRight className="text-[#4A90E2]" />
+                        {l === 1 ? "প্রত্যক্ষ" : "পরোক্ষ"} রেফারেল (স্তর {l}): {commissionRates[l-1]}
+                    </p>
+                ))}
+            </div>
+        </div>
+
+        {/* INVITE CODE SECTION */}
+        <div className="px-6 mb-8">
+            <div className="bg-white rounded-xl p-4 flex items-center justify-between border border-gray-100 shadow-sm transition-all hover:shadow-md">
                 <div className="flex flex-col">
-                  <span className="text-[10px] text-gray-500 font-bold uppercase">
-                    রেফার কোড
-                  </span>
-                  <span className="text-lg font-mono font-bold text-green-400 tracking-wider">
-                    {user?.referCode || "..."}
-                  </span>
+                    <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider mb-0.5">আমন্ত্রণ কোড</span>
+                    <span className="text-lg font-mono font-black text-[#2C3E50]">{user?.referCode || "..."}</span>
                 </div>
-                <button
+                <button 
                   onClick={() => copyToClipboard(teamData?.referLink, "লিঙ্ক")}
-                  className="p-2 bg-gray-800 hover:bg-gray-700 text-white rounded-lg transition-colors"
+                  className="bg-[#4A90E2] hover:bg-[#357ABD] text-white px-8 py-2.5 rounded-lg font-bold transition-all active:scale-95 shadow-lg shadow-[#4A90E2]/20"
                 >
-                  <FiCopy />
+                    কপি
                 </button>
-              </div>
             </div>
-          </div>
+        </div>
 
-          {/* TEAM LIST SECTION */}
-          <div className="bg-[#131520] border border-white/5 rounded-3xl p-5 shadow-2xl relative overflow-hidden">
-            <div className="flex bg-[#080a14] p-1.5 rounded-xl mb-6 border border-white/5 overflow-x-auto">
-              {[1, 2, 3, 4, 5].map((l) => (
-                <button
-                  key={l}
-                  onClick={() => setActiveTab(l)}
-                  className={`flex-1 py-2.5 text-xs font-bold uppercase rounded-lg transition-all ${
-                    activeTab === l
-                      ? "bg-gradient-to-r from-cyan-600 to-blue-600 text-white shadow-lg"
-                      : "text-gray-500"
-                  }`}
-                >
-                  লেভেল {l}
-                </button>
-              ))}
-            </div>
-
-            <h4 className="font-bold text-gray-300 flex items-center gap-2 mb-4 px-1">
-              <FiActivity className="text-purple-400" /> রেফারেল হিস্টরি
-            </h4>
-
-            <div className="max-h-[420px] overflow-y-auto pr-1 hide-scrollbar">
-              {teamData.history.filter((h) => h.level === activeTab).length >
-              0 ? (
-                <ul className="space-y-3">
-                  {teamData.history
-                    .filter((h) => h.level === activeTab)
-                    .map((h, idx) => (
-                      <li
-                        key={idx}
-                        className="flex justify-between items-center bg-[#080a14] p-3 border border-gray-800/50 rounded-xl"
-                      >
-                        <div className="flex flex-col">
-                          <span className="text-base font-bold text-gray-200">
-                            {maskNumber(h?.mobile)}
-                          </span>
-                          <span className="text-cyan-400 text-xs font-bold mt-0.5">
-                            রিচার্জ : ৳ {h.deposit}
-                          </span>
+        {/* RECORDS SECTION */}
+        <div className="px-6">
+            <h3 className="text-xl font-black text-[#2C3E50] mb-5">রেকর্ডস</h3>
+            
+            <div className="space-y-4">
+              {teamData.history.filter((h) => h.level === activeTab).length > 0 ? (
+                teamData.history
+                .filter((h) => h.level === activeTab)
+                .map((h, idx) => (
+                    <div key={idx} className="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm flex flex-col gap-3">
+                        <div className="flex justify-between items-center text-sm">
+                            <span className="text-slate-400 font-medium">সময়</span>
+                            <span className="text-slate-700 font-semibold">{new Date(h.time).toLocaleString()}</span>
                         </div>
-                        <div className="text-right">
-                          <p className="text-green-400 font-bold">
-                            ৳ {h.commission}
-                          </p>
-                          <p className="text-[10px] text-gray-500">
-                            {new Date(h.time).toLocaleString()}
-                          </p>
+                        <div className="flex justify-between items-center text-sm">
+                            <span className="text-slate-400 font-medium">আইডি</span>
+                            <span className="text-slate-700 font-semibold">{maskNumber(h?.mobile)}</span>
                         </div>
-                      </li>
-                    ))}
-                </ul>
+                        <div className="flex justify-between items-center">
+                            <span className="text-slate-400 font-medium text-sm">টাকা</span>
+                            <span className="text-[#4A90E2] font-black text-lg">৳ {h.commission}</span>
+                        </div>
+                    </div>
+                ))
               ) : (
-                <div className="flex flex-col items-center justify-center h-36 text-gray-500 opacity-50">
-                  <FiActivity size={32} />
-                  <p className="text-sm">এই লেভেলে কোনো হিস্টরি নেই</p>
+                <div className="bg-white rounded-2xl p-10 flex flex-col items-center justify-center text-center border border-dashed border-slate-200">
+                    <div className="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mb-4">
+                        <FiUsers className="text-slate-300 text-2xl" />
+                    </div>
+                    <p className="text-slate-400 text-sm font-medium">এই লেভেলে কোনো হিস্টরি নেই</p>
                 </div>
               )}
             </div>
-          </div>
         </div>
       </div>
     </div>

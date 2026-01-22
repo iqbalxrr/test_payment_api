@@ -1,11 +1,11 @@
 @import "tailwindcss";
 
 body{
-  @apply bg-black
+  @apply bg-[#eef1f3] text-[#2C3E50]
 }
 
 .bg-color{
-  @apply bg-gradient-to-br from-blue-950 to-gray-900
+  @apply bg-[#eef1f3]
 }
 
 .hide-scrollbar::-webkit-scrollbar {

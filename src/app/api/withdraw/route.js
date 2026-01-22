@@ -123,6 +123,7 @@ export async function POST(req) {
 
     await withdraws.insertOne({
       userId: user._id,
+      mobile: user.mobile,
       amount: withdrawAmount,
       fee,
       finalAmount,

@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useMemo } from "react";
 import Swal from "sweetalert2";
-import { FiCheck, FiX, FiRefreshCcw, FiList, FiAlertCircle, FiLoader, FiClock, FiCheckCircle, FiXCircle } from "react-icons/fi"; 
+import { FiCheck, FiX, FiRefreshCcw, FiList, FiAlertCircle, FiLoader, FiClock, FiCheckCircle, FiXCircle, FiUser } from "react-icons/fi"; 
 import { format } from 'date-fns';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "@/lib/axios";
@@ -164,22 +164,20 @@ export default function AdminDepositsPage() {
     });
   };
   
-  // 🆕 Filtered Deposits Calculation
+  // 1. Filter by Mobile First (for counts)
+  const searchedDeposits = useMemo(() => {
+    if (!searchMobile) return deposits;
+    return deposits.filter(d => d.mobile?.includes(searchMobile));
+  }, [deposits, searchMobile]);
+
+  // 2. Filter by Status (for display)
   const filteredDeposits = useMemo(() => {
-    if (selectedStatus === 'all') {
-      return deposits;
-    }
-    let result = deposits;
+    let result = searchedDeposits;
     if (selectedStatus !== 'all') {
       result = result.filter(d => d.status === selectedStatus);
     }
-    
-    // Filter by Mobile
-    if (searchMobile) {
-        result = result.filter(d => d.mobile?.includes(searchMobile));
-    }
     return result;
-  }, [deposits, selectedStatus, searchMobile]);
+  }, [searchedDeposits, selectedStatus]);
 
 
 
@@ -190,35 +188,37 @@ export default function AdminDepositsPage() {
       <div className="">
         
         {/* Header and Controls */}
-        <div className="flex justify-between items-center mb-5 border-b border-slate-700 pb-3">
+        <div className="flex flex-col md:flex-row justify-between items-center mb-5 border-b border-slate-700 pb-3 gap-4">
           <h1 className="text-2xl sm:text-3xl font-extrabold text-white flex items-center gap-2">
              Deposit Requests
           </h1>
 
-          {/* Search Input */}
-          <div className="relative mx-4">
-            <input 
-              type="text" 
-              placeholder="Search Mobile..." 
-              value={searchMobile}
-              onChange={(e) => setSearchMobile(e.target.value)}
-              className="bg-slate-800 text-white px-4 py-2 rounded-lg border border-slate-700 focus:outline-none focus:border-blue-500"
-            />
+          <div className="flex items-center gap-3 w-full md:w-auto">
+            {/* Search Input */}
+            <div className="relative w-full md:w-auto grow">
+                <input 
+                type="text" 
+                placeholder="Search Mobile..." 
+                value={searchMobile}
+                onChange={(e) => setSearchMobile(e.target.value)}
+                className="w-full md:w-64 bg-slate-800 text-white px-4 py-2 rounded-lg border border-slate-700 focus:outline-none focus:border-blue-500"
+                />
+            </div>
+            
+            {/* Reload Button */}
+            <button
+                onClick={() => loadDeposits()}
+                disabled={loading || isProcessing}
+                className={`flex items-center gap-1 px-4 py-2 rounded-full text-sm font-semibold transition duration-300 ease-in-out shadow-lg shrink-0
+                ${loading || isProcessing 
+                    ? 'bg-blue-800 text-blue-300 cursor-not-allowed' 
+                    : 'bg-blue-600 hover:bg-blue-700 text-white active:scale-95'
+                }`}
+            >
+                {loading ? <FiLoader className="animate-spin" /> : <FiRefreshCcw />} 
+                {loading ? 'Refreshing' : 'Reload'}
+            </button>
           </div>
-          
-          {/* Reload Button */}
-          <button
-            onClick={() => loadDeposits()}
-            disabled={loading || isProcessing}
-            className={`flex items-center gap-1 px-4 py-2 rounded-full text-sm font-semibold transition duration-300 ease-in-out shadow-lg 
-              ${loading || isProcessing 
-                ? 'bg-blue-800 text-blue-300 cursor-not-allowed' 
-                : 'bg-blue-600 hover:bg-blue-700 text-white active:scale-95'
-              }`}
-          >
-            {loading ? <FiLoader className="animate-spin" /> : <FiRefreshCcw />} 
-            {loading ? 'Refreshing' : 'Reload'}
-          </button>
         </div>
         
         {/* 🆕 Status Filter Buttons */}
@@ -230,7 +230,7 @@ export default function AdminDepositsPage() {
                 colorClass="bg-blue-600"
                 selectedStatus={selectedStatus}
                 onSelect={setSelectedStatus}
-                data={deposits}
+                data={searchedDeposits}
             />
             <StatusFilterButton 
                 status="pending" 
@@ -239,7 +239,7 @@ export default function AdminDepositsPage() {
                 colorClass="bg-yellow-600"
                 selectedStatus={selectedStatus}
                 onSelect={setSelectedStatus}
-                data={deposits}
+                data={searchedDeposits}
             />
             <StatusFilterButton 
                 status="approved" 
@@ -248,7 +248,7 @@ export default function AdminDepositsPage() {
                 colorClass="bg-green-600"
                 selectedStatus={selectedStatus}
                 onSelect={setSelectedStatus}
-                data={deposits}
+                data={searchedDeposits}
             />
             <StatusFilterButton 
                 status="rejected" 
@@ -257,7 +257,7 @@ export default function AdminDepositsPage() {
                 colorClass="bg-red-600"
                 selectedStatus={selectedStatus}
                 onSelect={setSelectedStatus}
-                data={deposits}
+                data={searchedDeposits}
             />
         </div>
 
@@ -274,10 +274,10 @@ export default function AdminDepositsPage() {
             <div className="text-center p-8 bg-slate-800 rounded-lg shadow-inner">
                 <FiAlertCircle className="w-10 h-10 mx-auto text-yellow-500 mb-2" />
                 <p className="text-lg font-medium">No {selectedStatus === 'all' ? '' : selectedStatus.toUpperCase()} Deposit Requests Found.</p>
-                <p className="text-sm text-gray-400">Try selecting a different status filter or click 'Reload' to fetch new data.</p>
+                <p className="text-sm text-gray-400">Try selecting a different status filter or click &apos;Reload&apos; to fetch new data.</p>
             </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4"> 
+          <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4"> 
             {/* Using filteredDeposits here */}
             {filteredDeposits.map((d) => (
               <div
@@ -298,7 +298,7 @@ export default function AdminDepositsPage() {
                     </p>
                     
                     <div className="grid grid-cols-1 gap-x-2 gap-y-1">
-                        <CompactDetailItem label="User" value={d.mobile} />
+                        <CompactDetailItem label="Mobile" value={d.mobile} icon={FiUser}  />
                         <CompactDetailItem label="Method" value={d.method} />
                     </div>
                     
@@ -347,10 +347,11 @@ export default function AdminDepositsPage() {
 /**
  * Helper component for displaying a single detail item in a compact way. (Unchanged)
  */
-const CompactDetailItem = ({ label, value }) => (
-    <p className="text-xs truncate">
+const CompactDetailItem = ({ label, value, icon: Icon, highlight = false }) => (
+    <p className={`text-xs truncate flex items-center`}>
+        {Icon && <Icon className="w-3 h-3 text-gray-400 mr-1.5" />}
         <span className="font-medium text-gray-400 mr-1">{label}:</span> 
-        <span className="text-gray-200 font-semibold">
+        <span className={`font-semibold ${highlight ? 'text-lg text-yellow-300' : 'text-gray-200'}`}>
             {value || 'N/A'}
         </span>
     </p>

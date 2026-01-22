@@ -24,17 +24,17 @@ const Notice = () => {
     <main className="max-w-lg mx-auto">
       <div className="w-full px-4">
         <div className="p-0.5 rounded-full">
-          <div className="bg-gradient-to-r from-purple-600 to-pink-600 rounded-full flex items-center">
+          <div className="bg-linear-to-r from-[#4A90E2] to-[#2C3E50] rounded-full flex items-center shadow-lg shadow-blue-100">
             <div className="flex shrink-0 p-0.5 ml-1">
-              <div className="h-10 w-10 bg-white rounded-full flex items-center justify-center">
-                <FiCpu size={24} className="text-blue-600" />
+              <div className="h-9 w-9 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center border border-white/30">
+                <FiCpu size={20} className="text-white" />
               </div>
             </div>
 
-            <div className="flex-grow overflow-hidden pr-3">
-              <marquee direction="left" scrollamount="8">
-                <div className="py-2">
-                  <span className="text-xl text-white font-semibold">
+            <div className="grow overflow-hidden pr-4">
+              <marquee direction="left" scrollamount="6">
+                <div className="py-2.5">
+                  <span className="text-sm text-white font-black tracking-tight">
                     {text} 
                   </span>
                 </div>

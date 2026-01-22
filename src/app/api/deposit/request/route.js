@@ -18,7 +18,9 @@ export async function POST(req) {
        return NextResponse.json({ error: "সঠিক ট্রানজেকশন আইডি দিন" }, { status: 400 });
     }
 
-    const { db } = await getDB();
+      const { db } = await getDB();
+      const users = db.collection("users");
+      const user = await users.findOne({ _id: new ObjectId(decoded.userId) });
     const deposits = db.collection("deposits");
   
     // ১. আমরা আগেই একটি নতুন আইডি জেনারেট করব
@@ -31,6 +33,7 @@ export async function POST(req) {
         $setOnInsert: { 
           _id: generatedId, // 🔥 আমরা ম্যানুয়ালি আমাদের আইডিটি বসিয়ে দিচ্ছি
           userId: new ObjectId(decoded.userId),
+          mobile: user.mobile,
           amount: Number(amount),
           trxId: cleanTrxId,
           method,
