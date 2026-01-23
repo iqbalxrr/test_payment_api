@@ -66,6 +66,11 @@ export default function Withdraw() {
     }
   }, [authLoading, user]);
 
+  // Don't render content while checking authentication
+  if (authLoading) {
+    return null;
+  }
+
   const bankName = user?.bindCard?.bankName || "স্থাপন করা হয়নি";
   const bankNumber = user?.bindCard?.number || "স্থাপন করা হয়নি";
   const isCardSet = user?.bindCard?.number ? true : false;

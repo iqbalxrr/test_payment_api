@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { BiWallet, BiShareAlt, BiHeadphone } from 'react-icons/bi';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -53,17 +53,38 @@ const NavItem = ({ icon: Icon, label, href, onClick }) => {
 // --- FinanceHome Component (Redesigned) ---
 const FinanceHome = () => {
     const [isShareModalOpen, setIsShareModalOpen] = useState(false);
-    const {user} = useAuth();
+    const {user, loading: authLoading} = useAuth();
     const userBalance = user?.balance || 0;
     const investmentCount = user?.depositTotal || 0;
 
-    // Generate referral link
-    const referralLink = user?.referralCode 
-        ? `${window.location.origin}/signup?ref=${user.referralCode}` 
-        : `${window.location.origin}/signup`;
+    // Generate referral link on client side only
+    const referralLink = useMemo(() => {
+        if (typeof window !== 'undefined') {
+            return user?.referCode 
+                ? `${window.location.origin}/signup?ref=${user.referCode}`
+                : `${window.location.origin}/signup`;
+        }
+        return '';
+    }, [user?.referCode]);
+
+    const referCode = user?.referCode;
+
+    // Handle share button click with authentication check
+    const handleShareClick = () => {
+        if (!user) {
+            window.location.href = "/signin";
+            return;
+        }
+        setIsShareModalOpen(true);
+    };
+
+    // Don't render content while checking authentication
+    if (authLoading) {
+        return null;
+    }
 
     const menuItems = [
-        { icon: BiShareAlt, label: "আমার শেয়ার", onClick: () => setIsShareModalOpen(true) },
+        { icon: BiShareAlt, label: "আমার শেয়ার", onClick: handleShareClick },
         { icon: BiWallet, label: "প্রত্যাহার করুন", href: "/withdraw" },
         { icon: BiHeadphone, label: "গ্রাহক সেবা", href: "https://t.me/amd_support01"  },
     ];
@@ -149,6 +170,7 @@ const FinanceHome = () => {
                     isOpen={isShareModalOpen}
                     onClose={() => setIsShareModalOpen(false)}
                     referralLink={referralLink}
+                    referCode={referCode}
                 />
             </div>
         </main>

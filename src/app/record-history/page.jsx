@@ -1,7 +1,6 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import DotsLoader from "@/components/Loader";
 import { useState } from "react";
 import {
   FiArrowDownLeft,
@@ -14,6 +13,7 @@ import {
   FiGift,
   FiStar,
   FiCalendar,
+  FiLoader,
 } from "react-icons/fi";
 import api from "@/lib/axios";
 
@@ -312,8 +312,11 @@ export default function RecordHistory() {
         <div className="px-5 pt-6">
           <div className="min-h-[400px]">
             {loading ? (
-              <div className="flex items-center justify-center h-60">
-                <DotsLoader />
+              <div className="">
+                <div className="text-center py-20 px-6">
+                              <FiLoader size={32} className="animate-spin mx-auto text-orange-500 opacity-50 mb-4" />
+                              <p className="text-xs font-bold text-slate-500">ডাটা লোড হচ্ছে...</p>
+                            </div>
               </div>
             ) : (
               renderList(

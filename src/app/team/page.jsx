@@ -157,7 +157,7 @@ export default function MyTeam() {
                     </span>
                 </div>
                 <div className="flex justify-between items-center text-sm font-medium">
-                    <span className="text-slate-500">ক্রমবর্ধমান বোনাস</span>
+                    <span className="text-slate-500">মোট বোনাস</span>
                     <span className="text-[#4A90E2] font-black text-xl">
                         ৳{(teamData?.income[`level${activeTab}Income`] || 0).toLocaleString("en-IN")}
                     </span>
@@ -186,7 +186,7 @@ export default function MyTeam() {
             <div className="bg-white rounded-xl p-4 flex items-center justify-between border border-gray-100 shadow-sm transition-all hover:shadow-md">
                 <div className="flex flex-col">
                     <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider mb-0.5">আমন্ত্রণ কোড</span>
-                    <span className="text-lg font-mono font-black text-[#2C3E50]">{user?.referCode || "..."}</span>
+                    <span className="text-lg font-black text-orange-500">{user?.referCode || "..."}</span>
                 </div>
                 <button 
                   onClick={() => copyToClipboard(teamData?.referLink, "লিঙ্ক")}

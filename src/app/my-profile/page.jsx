@@ -17,6 +17,7 @@ import {
   FiDollarSign,
   FiTrendingUp,
   FiArrowRight,
+  FiCheck,
 } from "react-icons/fi";
 import DotsLoader from "@/components/Loader";
 
@@ -42,7 +43,7 @@ export default function MyProfile() {
 
   if (loading)
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-[#4A90E2] via-blue-100 to-blue-50">
+      <div className="min-h-screen max-w-lg mx-auto flex items-center justify-center bg-gradient-to-b from-[#4A90E2] via-blue-100 to-blue-50">
         <DotsLoader />
       </div>
     );
@@ -59,9 +60,11 @@ export default function MyProfile() {
   };
 
   // Generate referral link
-  const referralLink = user?.referralCode 
-    ? `${window.location.origin}/signup?ref=${user.referralCode}` 
+  const referralLink = user?.referCode 
+    ? `${window.location.origin}/signup?ref=${user.referCode}` 
     : `${window.location.origin}/signup`;
+
+    const referCode = user?.referCode;
 
   const serviceItems = [
     {
@@ -154,22 +157,22 @@ export default function MyProfile() {
 
         {/* QUICK ACTIONS */}
         <div className="px-5 mb-6">
-          <div className="grid grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 gap-3">
             {[
-              { l: "ব্যাংক যোগ", icon: <FiCreditCard size={20} />, h: "/add-bank" },
-              { l: "প্রত্যাহার", icon: <FiDollarSign size={20} />, h: "/withdraw" },
-              { l: "অর্ডার", icon: <FiTrendingUp size={20} />, h: "/my-order" },
-              { l: "রেকর্ড", icon: <FiInfo size={20} />, h: "/record-history" },
+              { l: "ব্যাংক যোগ", icon: <FiCreditCard size={28} />, h: "/add-bank" },
+              { l: "প্রত্যাহার", icon: <FiDollarSign size={28} />, h: "/withdraw" },
+              { l: "দৈনিক বোনাস", icon: <FiCheck size={28} />, h: "/daily-checkin" },
+              { l: "রেকর্ড", icon: <FiInfo size={28} />, h: "/record-history" },
             ].map((item, idx) => (
               <Link
                 key={idx}
                 href={item.h}
                 className="group flex flex-col items-center gap-2 bg-white/80 backdrop-blur-sm rounded-2xl p-3 border border-white/50 hover:bg-white transition-all"
               >
-                <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center group-hover:bg-blue-100 transition text-[#4A90E2]">
+                <div className="w-10 h-10 rounded-xl  flex items-center justify-center bg-blue-100 transition text-[#4A90E2]">
                   {item.icon}
                 </div>
-                <span className="text-[10px] text-slate-600 font-bold text-center">
+                <span className="text-[14px] text-slate-600 font-bold text-center">
                   {item.l}
                 </span>
               </Link>
@@ -227,6 +230,7 @@ export default function MyProfile() {
             isOpen={isShareModalOpen}
             onClose={() => setIsShareModalOpen(false)}
             referralLink={referralLink}
+            referCode={referCode}
           />
         </div>
       </div>

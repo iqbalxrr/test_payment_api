@@ -5,8 +5,9 @@ import { FiX, FiCopy, FiCheck } from 'react-icons/fi';
 import { BiShareAlt } from 'react-icons/bi';
 import QRCode from 'qrcode';
 import { useEffect } from 'react';
+import Image from 'next/image';
 
-const ShareModal = ({ isOpen, onClose, referralLink }) => {
+const ShareModal = ({ isOpen, onClose, referralLink ,referCode }) => {
     const [copied, setCopied] = useState(false);
     const [qrCodeUrl, setQrCodeUrl] = useState('');
 
@@ -35,7 +36,7 @@ const ShareModal = ({ isOpen, onClose, referralLink }) => {
     if (!isOpen) return null;
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn">
+        <div className="fixed inset-0 max-w-lg mx-auto z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-fadeIn">
             <div className="relative w-full max-w-md bg-gradient-to-br from-blue-50 via-white to-green-50 rounded-3xl shadow-2xl overflow-hidden animate-slideUp">
                 
                 {/* Close Button */}
@@ -58,35 +59,40 @@ const ShareModal = ({ isOpen, onClose, referralLink }) => {
                     <div className="mb-6">
                         <h2 className="text-2xl font-black text-gray-800 mb-2">Share Rule</h2>
                         <div className="space-y-1 text-sm">
-                            <p className="text-blue-600 font-bold">প্রোমোশন কমিশন অনুসাত</p>
-                            <p className="text-blue-700 font-semibold">প্রত্যক্ষ রেফারেন (স্তর ১):30%</p>
-                            <p className="text-blue-600 font-semibold">পরোক্ষ রেফারেন (স্তর ২):4%</p>
-                            <p className="text-blue-600 font-semibold">পরোক্ষ রেফারেন (স্তর ৩):1%</p>
+                            <p className="text-blue-600 font-bold">প্রোমোশন কমিশন অনুপাত</p>
+                            <p className="text-blue-700 font-semibold">প্রত্যক্ষ রেফারেল (স্তর ১): 20%</p>
+                            <p className="text-blue-600 font-semibold">পরোক্ষ রেফারেল (স্তর ২): 2%</p>
+                            <p className="text-blue-600 font-semibold">পরোক্ষ রেফারেল (স্তর ৩): 1%</p>
+                            <p className="text-blue-600 font-semibold">পরোক্ষ রেফারেল (স্তর ৪): 1%</p>
+                            <p className="text-blue-600 font-semibold">পরোক্ষ রেফারেল (স্তর ৫): 1%</p>
                         </div>
                     </div>
 
                     {/* Referral Link Section */}
                     <div className="mb-6">
-                        <div className="flex items-center gap-2 bg-white rounded-xl p-3 shadow-md border border-gray-200">
-                            <input
-                                type="text"
-                                value={referralLink}
-                                readOnly
-                                className="flex-1 text-sm font-mono text-gray-700 bg-transparent outline-none"
-                            />
+                        <div className="flex flex-row items-center gap-2 bg-white rounded-xl p-3 shadow-md border border-gray-200">
+                            <div className="flex items-center gap-2 flex-1 min-w-0">
+                                <p className="text-sm font-bold text-gray-700 whitespace-nowrap">আমন্ত্রণ কোড:</p>
+                                <input
+                                    type="text"
+                                    value={referCode}
+                                    readOnly
+                                    className="text-xl font-bold text-orange-500 bg-transparent outline-none w-full"
+                                />
+                            </div>
                             <button
                                 onClick={handleCopy}
-                                className="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white font-bold rounded-lg shadow-md transition-all duration-300 hover:scale-105 flex items-center gap-2"
+                                className="px-3 sm:px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white font-bold rounded-lg shadow-md transition-all duration-300 hover:scale-105 flex items-center justify-center gap-1.5 whitespace-nowrap text-xs sm:text-sm"
                             >
                                 {copied ? (
                                     <>
-                                        <FiCheck size={16} />
-                                        <span>কপি হয়েছে</span>
+                                        <FiCheck size={14} />
+                                        <span className="hidden xs:inline">কপি হয়েছে</span>
                                     </>
                                 ) : (
                                     <>
-                                        <FiCopy size={16} />
-                                        <span>কপি</span>
+                                        <FiCopy size={14} />
+                                        <span className="hidden xs:inline">কপি</span>
                                     </>
                                 )}
                             </button>
@@ -101,7 +107,7 @@ const ShareModal = ({ isOpen, onClose, referralLink }) => {
                             {/* QR Code */}
                             {qrCodeUrl && (
                                 <div className="bg-white p-2 rounded-lg border-2 border-gray-300 shadow-sm">
-                                    <img src={qrCodeUrl} alt="QR Code" className="w-24 h-24" />
+                                    <Image src={qrCodeUrl} alt="QR Code" width={96} height={96} className="w-24 h-24" />
                                 </div>
                             )}
                             

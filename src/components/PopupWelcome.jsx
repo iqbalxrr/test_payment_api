@@ -5,7 +5,7 @@ import { FiX } from "react-icons/fi";
 import Image from "next/image";
 
 const PopupWelcome = () => {
-  // শুরুতে false থাকবে যাতে অ্যানিমেশন স্মুথ হয়
+  // শুরুতে false থাকবে যাতে অ্যানিমেশন স্মুথ হয়
   const [show, setShow] = useState(false);
 
   useEffect(() => {
@@ -46,57 +46,51 @@ const PopupWelcome = () => {
             initial={{ scale: 0.9, opacity: 0, y: 20 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
             exit={{ scale: 0.9, opacity: 0, y: 20 }}
-            className="relative bg-[#0C2C2B]  overflow-hidden max-w-md w-full shadow-[0_20px_50px_rgba(0,0,0,0.5)] border border-[#C9A24D]/30"
+            className="relative bg-gradient-to-b from-[#4A90E2] via-blue-100 to-blue-50 rounded-xl overflow-hidden max-w-md mx-auto "
           >
             {/* Close Button */}
             <button
               onClick={handleClose}
-              className="absolute top-4 right-4 z-10 p-2 bg-black/20 hover:bg-black/40 text-white/80 hover:text-white rounded-full backdrop-blur-sm transition-all border border-white/10"
+              className="absolute top-4 right-4 z-10 p-2 bg-white/90 hover:bg-white text-slate-600 hover:text-slate-800 rounded backdrop-blur-sm transition-all shadow-lg"
             >
               <FiX size={20} />
             </button>
 
             {/* Premium Image Section */}
-            <div className="relative h-64 w-full">
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0C2C2B] via-transparent to-transparent z-[1]" />
+            <div className="relative h-56 w-full">
               <Image
-                src="/gold_investment_welcome_1769089115781.png"
-                alt="Welcome to Goldfields"
+                src="/hero8.jpg"
+                alt="Welcome to insitu"
                 fill
-                className="object-cover"
+                className="object-cover rounded-t-3xl"
                 priority
               />
-              <div className="absolute top-6 left-8 z-[2]">
-                <div className="bg-[#C9A24D] text-[#0C2C2B] px-3 py-1 rounded-full text-xs font-bold tracking-widest uppercase shadow-lg shadow-[#C9A24D]/20">
-                  New Update
-                </div>
-              </div>
             </div>
 
             {/* Content Section */}
-            <div className="px-8 pb-10 pt-2 text-center">
-              <div className="w-12 h-1 bg-[#C9A24D] mx-auto mb-6 rounded-full" />
+            <div className="px-7 pb-8 pt-5 text-center">
+              <div className="w-12 h-1 bg-[#4A90E2] mx-auto mb-5 rounded-full" />
               
-              <h2 className="text-xl md:text-2xl font-bold text-white leading-tight mb-4">
-                স্বাগতম গোল্ডফিল্ডসে
+              <h2 className="text-xl font-black text-slate-800 leading-tight mb-3">
+                স্বাগতম insitu
               </h2>
 
-              <p className="text-[#C9A24D] text-lg md:text-xl font-medium leading-relaxed font-bengali">
-                বিনিয়োগ বাজারে শীর্ষস্থানীয় এবং বাংলাদেশের সবচেয়ে নিরাপদ এবং স্থিতিশীল বিনিয়োগ প্ল্যাটফর্ম হিসেবে গোল্ডফিল্ডসের উত্থান!
+              <p className="text-slate-600 text-sm font-medium leading-relaxed mb-7">
+                বিনিয়োগ বাজারে শীর্ষস্থানীয় এবং বাংলাদেশের সবচেয়ে নিরাপদ এবং স্থিতিশীল বিনিয়োগ প্ল্যাটফর্ম হিসেবে insitu উত্থান!
               </p>
 
               <motion.button
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
                 onClick={handleClose}
-                className="mt-8 w-full bg-gradient-to-r from-[#C9A24D] to-[#e4bd6b] text-[#0C2C2B] py-4 rounded-2xl font-bold text-lg shadow-xl shadow-[#C9A24D]/20 hover:shadow-[#C9A24D]/30 transition-all border-t border-white/20"
+                className="w-full bg-gradient-to-r from-[#4A90E2] to-blue-500 text-white py-3.5 rounded-2xl font-bold text-base shadow-xl shadow-blue-300/30 hover:shadow-2xl hover:shadow-blue-400/40 transition-all"
               >
                 শুরু করুন
               </motion.button>
             </div>
 
             {/* Decorative bottom element */}
-            <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-[#C9A24D]/40 to-transparent" />
+            <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-[#4A90E2]/40 to-transparent" />
           </motion.div>
         </motion.div>
       )}

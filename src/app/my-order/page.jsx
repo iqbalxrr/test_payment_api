@@ -6,6 +6,8 @@ import { FiLoader, FiPackage, FiClock, FiCalendar, FiDollarSign, FiTrendingUp } 
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import api from "@/lib/axios";
+import { useAuth } from "@/hooks/useAuth";
+import DotsLoader from "@/components/Loader";
 
 // Fetcher function using Axios
 const fetchMyOrders = async () => {
@@ -14,10 +16,20 @@ const fetchMyOrders = async () => {
 };
 
 export default function MyPurchases() {
+  const { user, loading } = useAuth();
+
+  // Redirect if not authenticated
+  useEffect(() => {
+    if (!loading && !user) {
+      window.location.href = "/signin";
+    }
+  }, [loading, user]);
+
   // TanStack Query replacement for SWR
   const { data, isLoading } = useQuery({
     queryKey: ["myOrders"],
     queryFn: fetchMyOrders,
+    enabled: !!user, // Only fetch if user is logged in
     refetchInterval: 60000, 
     refetchOnWindowFocus: true,
   });
@@ -46,6 +58,19 @@ export default function MyPurchases() {
     const i = setInterval(() => setRefresh((p) => p + 1), 1000);
     return () => clearInterval(i);
   }, []);
+
+  // Show loader while checking authentication
+  if (loading) {
+    return (
+      <div className="min-h-screen max-w-lg mx-auto flex items-center justify-center bg-gradient-to-b from-[#4A90E2] via-blue-100 to-blue-50">
+        <DotsLoader />
+      </div>
+    );
+  }
+
+  // Don't render if not authenticated
+  if (!user) return null;
+
 
   return (
     <div className="font-sans max-w-lg mx-auto relative overflow-x-hidden bg-gradient-to-b from-[#4A90E2] via-blue-100 to-blue-50 min-h-screen">

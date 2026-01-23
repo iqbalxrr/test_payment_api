@@ -16,6 +16,7 @@ import Swal from "sweetalert2";
 import { useAuth } from "@/hooks/useAuth";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "@/lib/axios";
+import DotsLoader from "@/components/Loader";
 
 // SweetAlert2 Toast Mixin
 const Toast = Swal.mixin({
@@ -112,11 +113,7 @@ export default function PackageDetailsPage() {
   };
 
   if (loading) {
-    return (
-      <div className="min-h-screen max-w-lg mx-auto bg-gradient-to-br from-pink-50 to-blue-50 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-16 w-16 border-4 border-pink-500 border-t-transparent"></div>
-      </div>
-    );
+    return <DotsLoader />;
   }
 
   if (isError || !pkg) {
@@ -131,20 +128,20 @@ export default function PackageDetailsPage() {
         </button>
       </div>
     );
-  }
+  } 
 
   return (
-    <div className="min-h-screen max-w-lg mx-auto bg-gradient-to-br from-pink-50 via-purple-50 to-blue-50 pb-32 font-sans relative overflow-x-hidden">
+    <div className="min-h-screen max-w-lg mx-auto bg-gradient-to-b from-[#5b97db] via-blue-100 to-blue-50 pb-32 relative overflow-x-hidden">
       {/* HEADER */}
       <header className="">
         <div className="max-w-lg mx-auto py-4 px-5 flex items-center justify-between">
           <button
             onClick={() => router.back()}
-            className="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center transition"
+            className="w-10 h-10 rounded-xl  hover:bg-white/10 flex items-center justify-center transition"
           >
-            <FiChevronLeft size={20} className="text-slate-700" />
+            <FiChevronLeft size={20} className="text-white" />
           </button>
-          <h1 className="text-sm font-black text-slate-800">
+          <h1 className="text-sm font-black text-white">
             প্যাকেজ বিস্তারিত
           </h1>
           <div className="w-10"></div>
