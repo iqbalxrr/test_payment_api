@@ -1,87 +1,113 @@
 "use client";
-// Swiper React কম্পোনেন্ট এবং স্টাইল ইম্পোর্ট
 import { Swiper, SwiperSlide } from 'swiper/react';
-import { Autoplay, Pagination } from 'swiper/modules';
+import { Autoplay, Pagination, EffectCoverflow } from 'swiper/modules';
 import Image from 'next/image';
 import 'swiper/css';
 import 'swiper/css/pagination';
+import 'swiper/css/effect-coverflow';
 
-import { FiTrendingUp, FiCheckCircle, FiLifeBuoy } from 'react-icons/fi';
+import { FiTrendingUp, FiCheckCircle, FiLifeBuoy, FiShield, FiCpu } from 'react-icons/fi';
 
 // স্লাইডের ডেটা
 const slideData = [
     {
         title: "বিনিয়োগ প্ল্যান",
-        subtitle: "আমাদের সেরা বিনিয়োগ প্ল্যানের মাধ্যমে আপনার আয় বৃদ্ধি করুন।",
-        icon: <FiTrendingUp size={24} />,
-        image: '/img1.webp',
+        subtitle: "আমাদের সেরা বিনিয়োগ প্ল্যানের মাধ্যমে আপনার আয় বৃদ্ধি করুন।",
+        icon: <FiTrendingUp size={32} />,
+        image: '/hero1.jpg',
+        gradient: 'from-[#C9A24D]/90 via-[#0C2C2B]/80 to-[#0C2C2B]/95',
     },
     {
         title: "দৈনিক চেকিং",
         subtitle: "প্রতিদিন লগইন করুন এবং নিয়মিত পুরস্কার নিশ্চিত করুন।",
-        icon: <FiCheckCircle size={24} />,
-        image: '/img2.webp',
+        icon: <FiCheckCircle size={32} />,
+        image: '/hero2.jpg',
+        gradient: 'from-[#0C2C2B]/90 via-[#C9A24D]/20 to-[#0C2C2B]/95',
     },
     {
         title: "২৪/৭ সাপোর্ট",
-        subtitle: "আপনার যেকোনো প্রশ্নের জন্য আমাদের টিম সবসময় প্রস্তুত।",
-        icon: <FiLifeBuoy size={24} />,
-        image: '/img3.webp',
-    },
-    {
-        title: "নিরাপদ লেনদেন",
-        subtitle: "আমাদের প্ল্যাটফর্মে আপনার সমস্ত লেনদেন সুরক্ষিত ও এনক্রিপ্টেড।",
-        icon: <FiLifeBuoy size={24} />,
-        image: '/img4.webp',
+        subtitle: "আপনার যেকোনো প্রশ্নের জন্য আমাদের টিম সবসময় প্রস্তুত।",
+        icon: <FiLifeBuoy size={32} />,
+        image: '/hero3.jpg',
+        gradient: 'from-[#C9A24D]/80 via-[#0C2C2B]/85 to-[#0C2C2B]/95',
     },
     {
         title: "উন্নত প্রযুক্তি",
         subtitle: "সর্বাধুনিক প্রযুক্তির ব্যবহার করে দ্রুততম সেবা নিশ্চিত করা।",
-        icon: <FiLifeBuoy size={24} />,
-        image: '/img5.webp',
+        icon: <FiCpu size={32} />,
+        image: '/hero8.jpg',
+        gradient: 'from-[#C9A24D]/85 via-[#0C2C2B]/80 to-[#0C2C2B]/95',
+    },
+    {
+        title: "উন্নত প্রযুক্তি",
+        subtitle: "সর্বাধুনিক প্রযুক্তির ব্যবহার করে দ্রুততম সেবা নিশ্চিত করা।",
+        icon: <FiCpu size={32} />,
+        image: '/hero7.jpg',
+        gradient: 'from-[#C9A24D]/85 via-[#0C2C2B]/80 to-[#0C2C2B]/95',
     },
 ];
 
 const HeroSlider = () => {
     return (
-        <div className="pb-4 pt-2 px-4 max-w-lg mx-auto relative">
-            {/* Swiper Pagination Custom Styling 
-              Note: এই স্টাইলগুলো গ্লোবাল CSS এ বা এখানেই `<style>` ট্যাগ ব্যবহার করে যোগ করতে হবে
-              যাতে কাস্টম ক্লাসের ডিজাইন কার্যকর হয়।
-            */}
+        <div className="pb-6 pt-3 px-4 max-w-lg mx-auto relative">
+            {/* Custom Pagination Styling */}
             <style jsx global>{`
+                @keyframes slideFloat {
+                    0%, 100% { transform: translateY(0px); }
+                    50% { transform: translateY(-3px); }
+                }
+                
+                .hero-slider-card {
+                    animation: slideFloat 3s ease-in-out infinite;
+                }
+                
                 .swiper-pagination-bullet {
-                    background-color: #374151; /* Dark gray default */
-                    opacity: 0.8;
-                    transition: all 0.3s;
+                    background: rgba(255, 255, 255, 0.5);
+                    opacity: 0.6;
+                    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
                     width: 8px;
                     height: 8px;
+                    border: 1px solid rgba(255, 255, 255, 0.4);
                 }
+                
                 .swiper-pagination-bullet-active {
-                    background-color: #06b6d4; /* Cyan */
-                    width: 20px; /* Wider pill shape */
+                    background: rgba(255, 255, 255, 1);
+                    width: 28px;
                     border-radius: 9999px; 
                     opacity: 1;
-                    box-shadow: 0 0 10px #06b6d4; /* Neon glow effect */
+                    box-shadow: 
+                        0 0 15px rgba(255, 255, 255, 0.8),
+                        0 0 30px rgba(255, 255, 255, 0.5),
+                        inset 0 1px 2px rgba(255, 255, 255, 0.3);
+                    border: 1px solid rgba(255, 255, 255, 0.9);
                 }
+                
                 .swiper-horizontal > .swiper-pagination-bullets, 
                 .swiper-pagination-bullets.swiper-pagination-horizontal {
-                    bottom: 0px !important; /* স্লাইডারের নিচে বুলেট পজিশন */
+                    bottom: -4px !important;
                 }
             `}</style>
 
-
             <Swiper
-                modules={[Autoplay, Pagination]}
-                spaceBetween={16}
+                modules={[Autoplay, Pagination, EffectCoverflow]}
+                effect="coverflow"
+                grabCursor={true}
+                centeredSlides={true}
                 slidesPerView={'auto'}
+                coverflowEffect={{
+                    rotate: 15,
+                    stretch: 0,
+                    depth: 150,
+                    modifier: 1.5,
+                    slideShadows: false,
+                }}
                 autoplay={{
-                    delay: 3500, // সামান্য বাড়ানো হলো
+                    delay: 4000,
                     disableOnInteraction: false,
+                    pauseOnMouseEnter: true,
                 }}
                 pagination={{
                     clickable: true,
-                    // custom bullet rendering এর দরকার নেই, আমরা CSS দিয়েই ডিজাইন করে ফেলেছি
                 }}
                 loop={true}
                 className="mySwiper"
@@ -89,22 +115,24 @@ const HeroSlider = () => {
                 {slideData.map((slide, index) => (
                     <SwiperSlide 
                         key={index} 
-                        // স্লাইডের চারপাশে হালকা গ্লোইং বর্ডার
-                        className="relative p-[1px] rounded-2xl overflow-hidden bg-gradient-to-br from-cyan-500/30 to-purple-500/30 transition-shadow duration-300 hover:shadow-[0_0_20px_rgba(6,182,212,0.4)]" 
-                        style={{ width: '85%', maxWidth: '400px' }}
+                        style={{ width: '90%', maxWidth: '420px' }}
                     >
-                        <div className="relative w-full aspect-[16/9] text-white rounded-2xl overflow-hidden">
-                            {/* ব্যাকগ্রাউন্ড ইমেজ */}
-                            <Image
-                                src={slide.image}
-                                alt={slide.title}
-                                fill
-                                style={{ objectFit: 'cover' }}
-                                className="brightness-[0.7] transition-transform duration-500 hover:scale-105" // হভার এ জুম ইফেক্ট
-                                priority={index === 0}
-                            />
-                            
-                           
+                        <div className="hero-slider-card relative w-full aspect-[16/9] rounded overflow-hidden group">
+                            {/* 3D Border Effect */}
+                            <div className="absolute inset-0 rounded-2xl    p-[2px]">
+                                <div className="relative w-full h-full rounded-lg   overflow-hidden bg-[#0C2C2B]">
+                                    {/* Background Image */}
+                                    <Image
+                                        src={slide.image}
+                                        alt={slide.title}
+                                        fill
+                                        style={{ objectFit: 'cover' }}
+                                        className="transition-all duration-700 group-hover:scale-110 group-hover:brightness-75"
+                                        priority={index === 0}
+                                    />
+
+                                </div>
+                            </div>
                         </div>
                     </SwiperSlide>
                 ))}

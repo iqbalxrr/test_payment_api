@@ -1,5 +1,5 @@
 "use client";
-import { FiCpu } from "react-icons/fi";
+import { HiSpeakerphone } from "react-icons/hi";
 import { useQuery } from "@tanstack/react-query";
 import api from "@/lib/axios";
 
@@ -23,26 +23,46 @@ const Notice = () => {
   return (
     <main className="max-w-lg mx-auto">
       <div className="w-full px-4">
-        <div className="p-0.5 rounded-full">
-          <div className="bg-linear-to-r from-[#4A90E2] to-[#2C3E50] rounded-full flex items-center shadow-lg shadow-blue-100">
-            <div className="flex shrink-0 p-0.5 ml-1">
-              <div className="h-9 w-9 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center border border-white/30">
-                <FiCpu size={20} className="text-white" />
+        <div className="relative group">
+          {/* Animated Glow Wrapper */}
+          <div className="absolute -inset-0.5 bg-gradient-to-r from-blue-400 to-blue-600  blur opacity-20 group-hover:opacity-40 transition duration-1000 group-hover:duration-200 animate-pulse"></div>
+          
+          <div className="relative bg-white/40 backdrop-blur-lg rounded-lg flex items-center p-1.5 border border-white/50 shadow-xl overflow-hidden">
+            {/* Icon Container with Glassmorphism */}
+            <div className="flex shrink-0 z-10">
+              <div className="h-10 w-10 bg-blue-500 rounded-xl flex items-center justify-center shadow-lg transform transition-transform group-hover:scale-110">
+                <HiSpeakerphone size={22} className="text-white animate-pulse" />
               </div>
             </div>
 
-            <div className="grow overflow-hidden pr-4">
+            {/* Marquee Container */}
+            <div className="grow overflow-hidden px-4">
               <marquee direction="left" scrollamount="6">
-                <div className="py-2.5">
-                  <span className="text-sm text-white font-black tracking-tight">
-                    {text} 
+                <div className="py-2 flex items-center">
+                  <span className="text-sm text-blue-900 font-bold tracking-tight whitespace-nowrap">
+                    {text}
                   </span>
+                  {/* Decorative bullet for marquee separation if looped */}
+                  <span className="mx-4 h-1.5 w-1.5 bg-blue-400 rounded-full"></span>
                 </div>
               </marquee>
             </div>
+
+            {/* Decorative Shine Effect */}
+            <div className="absolute top-0 -inset-full h-full w-1/2 z-5 block transform -skew-x-12 bg-gradient-to-r from-transparent via-white/20 to-transparent group-hover:animate-shine"></div>
           </div>
         </div>
       </div>
+      <style jsx>{`
+        @keyframes shine {
+          100% {
+            left: 125%;
+          }
+        }
+        .group-hover\:animate-shine:hover {
+          animation: shine 0.8s;
+        }
+      `}</style>
     </main>
   );
 };

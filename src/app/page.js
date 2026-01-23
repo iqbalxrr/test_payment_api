@@ -15,19 +15,13 @@ export default function Home() {
   const [openModal, setOpenModal] = useState(false);
 
   return (
-    <div className=" bg-color max-w-lg mx-auto min-h-screen">
+    <div className="  bg-gradient-to-b from-[#629FE8] via-blue-100 to-blue-50  max-w-lg mx-auto min-h-screen">
       {openModal && <CheckInModal closeModal={() => setOpenModal(false)} />}
 
       {/* ---------------- HEADER ---------------- */}
-      {/* <header className="sticky top-0 z-50 py-3 max-w-lg mx-auto bg-white border-b border-gray-100 text-center shadow-sm">
-        <Image
-          src="/amd.png"
-          alt="Logo"
-          width={100}
-          height={32}
-          className="mx-auto"
-        />
-      </header> */}
+      <header className=" pt-10 pb-2  text-center ">
+        <h1 className="text-sm text-white font-bold">হোম</h1>
+      </header>
 
       <PopupWelcome />
       <HeroSlider />

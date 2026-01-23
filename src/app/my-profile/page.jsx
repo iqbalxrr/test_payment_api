@@ -2,9 +2,10 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Swal from "sweetalert2";
 import { useAuth } from "@/hooks/useAuth";
+import ShareModal from "@/components/ShareModal";
 
 import {
   FiCreditCard,
@@ -29,6 +30,7 @@ const Toast = Swal.mixin({
 });
 
 export default function MyProfile() {
+  const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const { user, logout, loading } = useAuth();
 
   /* ---------- Auto Redirect ---------- */
@@ -56,6 +58,11 @@ export default function MyProfile() {
     window.location.href = "/signin";
   };
 
+  // Generate referral link
+  const referralLink = user?.referralCode 
+    ? `${window.location.origin}/signup?ref=${user.referralCode}` 
+    : `${window.location.origin}/signup`;
+
   const serviceItems = [
     {
       icon: <FiDollarSign size={20} />,
@@ -71,8 +78,8 @@ export default function MyProfile() {
     },
     {
       icon: <FiShare2 size={20} />,
-      label: "শেয়ার করুন",
-      href: "/team",
+      label: "আমার শেয়ার",
+      onClick: () => setIsShareModalOpen(true),
       color: "from-blue-500 to-cyan-500",
     },
     {
@@ -175,26 +182,33 @@ export default function MyProfile() {
           <h2 className="text-sm font-black text-slate-600 mb-3">সেবা সমূহ</h2>
           
           <div className="space-y-2">
-            {serviceItems.map((item, i) => (
-              <Link
-                key={i}
-                href={item.href}
-                className="group flex items-center gap-3 p-3 bg-white/90 backdrop-blur-sm rounded-xl border border-white/50 hover:bg-white hover:shadow-lg transition-all"
-              >
-                {/* Gradient Icon */}
-                <div className={`w-11 h-11 rounded-xl bg-gradient-to-br ${item.color} flex items-center justify-center text-white shrink-0 group-hover:scale-110 transition-transform`}>
-                  {item.icon}
-                </div>
-                
-                {/* Label */}
-                <span className="font-bold text-sm text-slate-700 flex-1">
-                  {item.label}
-                </span>
-                
-                {/* Arrow */}
-                <FiArrowRight className="text-slate-300 group-hover:text-[#4A90E2] group-hover:translate-x-1 transition-all" size={18} />
-              </Link>
-            ))}
+            {serviceItems.map((item, i) => {
+              const Component = item.onClick ? 'button' : Link;
+              const props = item.onClick 
+                ? { onClick: item.onClick, type: 'button' }
+                : { href: item.href };
+              
+              return (
+                <Component
+                  key={i}
+                  {...props}
+                  className="group flex items-center gap-3 p-3 bg-white/90 backdrop-blur-sm rounded-xl border border-white/50 hover:bg-white hover:shadow-lg transition-all w-full text-left"
+                >
+                  {/* Gradient Icon */}
+                  <div className={`w-11 h-11 rounded-xl bg-gradient-to-br ${item.color} flex items-center justify-center text-white shrink-0 group-hover:scale-110 transition-transform`}>
+                    {item.icon}
+                  </div>
+                  
+                  {/* Label */}
+                  <span className="font-bold text-sm text-slate-700 flex-1">
+                    {item.label}
+                  </span>
+                  
+                  {/* Arrow */}
+                  <FiArrowRight className="text-slate-300 group-hover:text-[#4A90E2] group-hover:translate-x-1 transition-all" size={18} />
+                </Component>
+              );
+            })}
           </div>
 
           {/* Logout Button */}
@@ -207,6 +221,13 @@ export default function MyProfile() {
             </div>
             <span className="font-bold text-sm text-white flex-1">লগ আউট করুন</span>
           </button>
+
+          {/* Share Modal */}
+          <ShareModal 
+            isOpen={isShareModalOpen}
+            onClose={() => setIsShareModalOpen(false)}
+            referralLink={referralLink}
+          />
         </div>
       </div>
     </div>
