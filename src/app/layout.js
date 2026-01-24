@@ -15,8 +15,11 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
-  title: "AMD Prime",
-  description: "AMD Prime is a smart and referral platform where users can invest securely, earn daily profits, and grow income through a multi-level referral system.",
+  title: "insitu",
+  description: "insitu is a smart and referral platform where users can invest securely, earn daily profits, and grow income through a multi-level referral system.",
+  icons: {
+    icon: "/fav1.png",
+  },
 };
 
 export default function RootLayout({ children }) {

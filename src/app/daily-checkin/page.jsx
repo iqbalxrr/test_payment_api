@@ -18,13 +18,20 @@ const Toast = Swal.mixin({
  * 💰 Daily Check-in Component - Completely Redesigned
  */
 export default function DailyCheckInPage() {
-    const { user, loading } = useAuth();
-    const [lastCheckInDate, setLastCheckInDate] = useState(null);
+    const { user, loading, refreshUser } = useAuth();
     const [isProcessing, setIsProcessing] = useState(false);
 
-    // Derived state: Check if the last check-in date matches today
-    const today = new Date().toDateString();
-    const isCheckedIn = lastCheckInDate === today;
+    // Helper: Get today's date in Bangladesh Time (UTC+6)
+    // Same logic as backend to ensure consistency
+    const getBdDate = () => {
+        const now = new Date();
+        const bdTimeMs = now.getTime() + (6 * 60 * 60 * 1000);
+        const bdDate = new Date(bdTimeMs);
+        return bdDate.toISOString().split("T")[0];
+    };
+
+    const today = getBdDate();
+    const isCheckedIn = user?.lastCheckin === today;
 
     const BONUS_AMOUNT = 10; // দৈনিক বোনাসের পরিমাণ
 
@@ -33,17 +40,6 @@ export default function DailyCheckInPage() {
             window.location.href = "/signin";
         }
     }, [loading, user]);
-
-    useEffect(() => {
-        // localStorage থেকে শেষ চেক-ইন তারিখ লোড করা
-        const timer = setTimeout(() => {
-            const storedDate = localStorage.getItem('lastCheckInDate');
-            if (storedDate) {
-                setLastCheckInDate(storedDate); 
-            }
-        }, 0);
-        return () => clearTimeout(timer);
-    }, []);
 
     // 🚀 চেক-ইন হ্যান্ডলার
     const handleCheckIn = async () => {
@@ -59,8 +55,7 @@ export default function DailyCheckInPage() {
             
             if (response.data.ok) {
                 // চেক-ইন সম্পন্ন করা
-                localStorage.setItem('lastCheckInDate', today);
-                setLastCheckInDate(today);
+                refreshUser(); // Refresh user data to update lastCheckin and balance
                 
                 // Success toast
                 Toast.fire({
@@ -74,10 +69,9 @@ export default function DailyCheckInPage() {
                 });
             }
         } catch (error) {
-            // If error is "already checked in", update the state
+            // If error is "already checked in"
             if (error.response?.status === 400) {
-                localStorage.setItem('lastCheckInDate', today);
-                setLastCheckInDate(today);
+                 refreshUser(); // Sync state with server
             }
             
             Toast.fire({
@@ -188,10 +182,10 @@ export default function DailyCheckInPage() {
                                 </button>
 
                                 {/* Last Check-in Status */}
-                                {lastCheckInDate && (
+                                {user?.lastCheckin && (
                                     <div className="mt-6 text-center">
                                         <p className="text-xs font-medium text-slate-400">
-                                            শেষ চেক-ইন: <span className="font-bold text-slate-600">{lastCheckInDate}</span>
+                                            শেষ চেক-ইন: <span className="font-bold text-slate-600">{user.lastCheckin}</span>
                                         </p>
                                     </div>
                                 )}

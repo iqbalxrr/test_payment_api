@@ -80,20 +80,22 @@ const AboutSection = () => {
                     </div>
 
                     {/* Timeline Entry 2 - Image */}
-                    <div className="w-full h-48">
-                        <img 
+                    <div className="w-full h-48 relative">
+                        <Image 
                             src="https://images.unsplash.com/photo-1551434678-e076c223a692?w=800&q=80" 
                             alt="2022"
-                            className="w-full h-full object-cover"
+                            fill
+                            className="object-cover"
                         />
                     </div>
 
                     {/* Timeline Entry 3 - Image */}
-                    <div className="w-full h-48 mt-5">
-                        <img 
+                    <div className="w-full h-48 mt-5 relative">
+                        <Image 
                             src="https://images.unsplash.com/photo-1563986768609-322da13575f3?w=800&q=80" 
                             alt="2023"
-                            className="w-full h-full object-cover"
+                            fill
+                            className="object-cover"
                         />
                     </div>
 

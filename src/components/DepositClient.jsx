@@ -284,7 +284,7 @@ export default function DepositClient() {
               className="text-[10px] text-orange-500 flex items-center  bg-gray-200 px-3 py-1 rounded-full"
             >
               {showGuide ? t.detailsCollapse : t.detailsExplanation}
-              <img src="/33.png" alt="" className="ml-1 w-4" />
+              <Image src="/33.png" alt="" width={16} height={16} className="ml-1 w-4" />
             </button>
           </div>
 
@@ -298,10 +298,14 @@ export default function DepositClient() {
                   </span>
                   <p className="font-semibold">{t.guideStep1Title}</p>
                 </div>
-                <img
+                <Image
                   src="/label-1.webp"
                   alt="step1"
-                  className=" w-full border-l border-gray-300  ml-2 pl-2"
+                  width={0}
+                  height={0}
+                  sizes="100vw"
+                  style={{ width: "100%", height: "auto" }}
+                  className="border-l border-gray-300 ml-2 pl-2"
                 />
               </div>
 
@@ -313,9 +317,13 @@ export default function DepositClient() {
                   </span>
                   <p className="font-semibold">{t.guideStep2Title}</p>
                 </div>
-                <img
+                <Image
                   src="/guide-1.webp"
                   alt="step2"
+                  width={0}
+                  height={0}
+                  sizes="100vw"
+                  style={{ width: "100%", height: "auto" }}
                   className="rounded-lg w-full"
                 />
               </div>
@@ -344,7 +352,7 @@ export default function DepositClient() {
               <div className="px-0 space-y-3">
                 <div className="p-3 border border-gray-200 rounded-lg flex justify-between items-center">
                   <div className="flex gap-3 items-center">
-                    <img src="/11.png" alt="" className="w-10" />
+                    <Image src="/11.png" alt="" width={40} height={40} className="w-10" />
                     <div>
                       <p className="text-xs text-gray-400">{t.walletNo}</p>
                       <p className="text-xl font-semibold tracking-wider">
@@ -361,7 +369,7 @@ export default function DepositClient() {
                 </div>
 
                 <div className="text-center flex gap-2 bg-[#FCF2F1] p-4 rounded-lg">
-                  <img src="/sprites2.png" alt="" />
+                  <Image src="/sprites2.png" alt="" width={20} height={20} />
                   <p className="text-[#FF6771] font-semibold text-sm">
                     {t.cashOutInstruction}
                   </p>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import Swal from "sweetalert2";
 import { FiPlus, FiEdit, FiTrash2, FiSave, FiX } from "react-icons/fi";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -212,9 +213,11 @@ export default function AdminManagePackages() {
 
             <div>
                 {p.image && (
-              <img
+              <Image
                 src={p.image}
-                className="w-32 h-32 mt-2 rounded border"
+                width={128}
+                height={128}
+                className="mt-2 rounded border"
                 alt=""
               />
             )}
@@ -312,10 +315,12 @@ export default function AdminManagePackages() {
                 />
 
                 {form.image && (
-                  <img
+                  <Image
                     src={form.image}
                     alt="Preview"
-                    className="mt-3 w-32 h-32 rounded-lg border border-slate-600"
+                    width={128}
+                    height={128}
+                    className="mt-3 rounded-lg border border-slate-600"
                   />
                 )}
               </div>
