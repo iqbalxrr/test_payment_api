@@ -1,15 +1,11 @@
 "use client";
 import { useEffect, useState } from "react";
 import {
-  FiCreditCard,
-  FiList,
   FiDollarSign,
   FiAlertTriangle,
   FiCheckCircle,
   FiTrendingUp,
-  FiArrowRight,
 } from "react-icons/fi";
-import Link from "next/link";
 import { useAuth } from "@/hooks/useAuth";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "@/lib/axios";
