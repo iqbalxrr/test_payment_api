@@ -11,11 +11,14 @@ import {
   FiSettings,
   FiDollarSign,
   FiX,
+  FiLogOut,
 } from "react-icons/fi";
+import { useAuth } from "@/hooks/useAuth";
 
 export default function AdminLayout({ children }) {
   const pathname = usePathname();
   const [openSidebar, setOpenSidebar] = useState(false);
+  const { logout } = useAuth();
 
   const navItems = [
     { label: "Dashboard", href: "/admin/dashboard", icon: <FiHome size={18} /> },
@@ -81,6 +84,17 @@ export default function AdminLayout({ children }) {
               </Link>
             );
           })}
+          
+          <button
+            onClick={() => {
+                logout();
+                window.location.href = "/admin";
+            }}
+            className="w-full flex items-center gap-3 px-4 py-2 rounded-lg transition text-red-400 hover:bg-slate-700 hover:text-red-300 mt-4"
+          >
+            <FiLogOut size={18} />
+            <span>Logout</span>
+          </button>
         </nav>
       </aside>
 
