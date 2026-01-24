@@ -47,7 +47,8 @@ export default function SignUpClient() {
   const [captchaInput, setCaptchaInput] = useState("");
   const [password, setPassword] = useState("");
   const [inputReferCode, setInputReferCode] = useState("");
-  const referCode = searchParams.get("refCode") || inputReferCode;
+  const referCode = searchParams.get("ref") || searchParams.get("refCode") || inputReferCode;
+  const urlRef = searchParams.get("ref") || searchParams.get("refCode");
   const [captchaText, setCaptchaText] = useState(() => generateCaptcha());
 
   /* ---------------- CAPTCHA STYLE ---------------- */
@@ -208,7 +209,7 @@ export default function SignUpClient() {
                   <input
                     type="text"
                     value={referCode}
-                    readOnly={!!searchParams.get("refCode")}
+                    readOnly={!!urlRef}
                     onChange={(e) => setInputReferCode(e.target.value)}
                     className="flex-1 bg-transparent text-slate-800 font-medium placeholder-slate-400 focus:outline-none disabled:opacity-70"
                     placeholder="আমন্ত্রণ কোড"
