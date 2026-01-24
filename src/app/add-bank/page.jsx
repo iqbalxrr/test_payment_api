@@ -100,7 +100,7 @@ export default function BindCard() {
 
           {/* Name Input */}
           <div>
-            <label className="text-xs text-slate-500 mb-2 block font-medium px-1">
+            <label className="text-xs text-slate-800 mb-2 block font-medium px-1">
               অ্যাকাউন্ট হোল্ডারের নাম
             </label>
             <input
@@ -113,7 +113,7 @@ export default function BindCard() {
 
           {/* Bank Selection - Click to Open Modal */}
           <div>
-            <label className="text-xs text-slate-500 mb-2 block font-medium px-1">
+            <label className="text-xs text-slate-800 mb-2 block font-medium px-1">
               ব্যাংক নির্বাচন করুন
             </label>
             <button
@@ -129,7 +129,7 @@ export default function BindCard() {
 
           {/* Number Input */}
           <div>
-            <label className="text-xs text-slate-500 mb-2 block font-medium px-1">
+            <label className="text-xs text-slate-800 mb-2 block font-medium px-1">
               অ্যাকাউন্ট নম্বর
             </label>
             <input
