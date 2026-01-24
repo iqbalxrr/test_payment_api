@@ -1,14 +1,13 @@
-
-
 "use client";
 import { useState } from 'react';
-import { FaPlus, FaMinus, FaRegMoneyBillAlt, FaUsers, FaClock, FaUserPlus, FaLock, FaSignInAlt } from 'react-icons/fa';
+import { FaChevronDown, FaRegMoneyBillAlt, FaClock, FaUserPlus, FaLock, FaSignInAlt, FaQuestionCircle } from 'react-icons/fa';
 
 // FAQ ডেটা
 const faqData = [
   {
     id: 1,
     icon: FaRegMoneyBillAlt,
+    color: "from-purple-500 to-pink-500",
     question: "১. কিভাবে টাকা আয় করবেন?",
     answer: [
       {
@@ -26,6 +25,7 @@ const faqData = [
   {
     id: 2,
     icon: FaClock,
+    color: "from-blue-500 to-cyan-500",
     question: "২. পেমেন্ট ব্যালেন্সে যোগ হচ্ছে না",
     answer: [
         {
@@ -37,6 +37,7 @@ const faqData = [
   {
     id: 3,
     icon: FaClock,
+    color: "from-emerald-500 to-teal-500",
     question: "৩. প্রত্যাহার প্রক্রিয়াকরণ",
     answer: [
         {
@@ -48,6 +49,7 @@ const faqData = [
   {
     id: 4,
     icon: FaUserPlus,
+    color: "from-orange-500 to-red-500",
     question: "৪. নিবন্ধন করলে কী সুবিধা পাবেন?",
     answer: [
         {
@@ -59,6 +61,7 @@ const faqData = [
   {
     id: 5,
     icon: FaLock,
+    color: "from-violet-500 to-purple-500",
     question: "৫. পাসওয়ার্ড পরিবর্তন কিভাবে করব?",
     answer: [
         {
@@ -70,6 +73,7 @@ const faqData = [
   {
     id: 6,
     icon: FaSignInAlt,
+    color: "from-pink-500 to-rose-500",
     question: "৬. অ্যাকাউন্টে লগইন সমস্যা",
     answer: [
         {
@@ -81,6 +85,7 @@ const faqData = [
   {
     id: 7,
     icon: FaRegMoneyBillAlt,
+    color: "from-amber-500 to-yellow-500",
     question: "৭. দৈনিক পুরস্কার কী ধরনের?",
     answer: [
         {
@@ -94,47 +99,60 @@ const faqData = [
 /**
  * ❓ সিঙ্গেল FAQ আইটেম কম্পোনেন্ট
  */
-const FaqItem = ({ item, isOpen, toggleFaq }) => {
-    const Icon = item.icon; // ডাইনামিক আইকন
+const FaqItem = ({ item, isOpen, toggleFaq, index }) => {
+    const Icon = item.icon;
 
     return (
-        <div className="bg-slate-800/80 backdrop-blur-sm rounded-lg shadow-xl border border-slate-700/50 hover:border-blue-500/50 transition-all duration-300">
-            {/* Question Header */}
-            <button
-                className="flex justify-between items-center w-full p-4 text-left focus:outline-none"
-                onClick={() => toggleFaq(item.id)}
-            >
-                <div className="flex items-center space-x-3">
-                    <Icon size={20} className={isOpen ? "text-blue-400" : "text-gray-400"} />
-                    <span className={`text-lg font-semibold transition-colors duration-300 ${isOpen ? 'text-blue-300' : 'text-white'}`}>
-                        {item.question}
-                    </span>
-                </div>
-                {isOpen ? (
-                    <FaMinus size={18} className="text-blue-500 flex-shrink-0" />
-                ) : (
-                    <FaPlus size={18} className="text-gray-400 flex-shrink-0" />
-                )}
-            </button>
-
-            {/* Answer Content */}
-            <div
-                className={`transition-max-height duration-500 ease-in-out overflow-hidden ${isOpen ? 'max-h-[500px] opacity-100 p-4 pt-0' : 'max-h-0 opacity-0'}`}
-            >
-                <div className="border-t border-slate-700 pt-3">
-                    {item.answer.map((ans, index) => (
-                        <div key={index} className="mb-3 last:mb-0">
-                            {ans.title && (
-                                <p className="text-base font-bold text-blue-300 mb-1">{ans.title}</p>
-                            )}
-                            <p className="text-sm text-gray-300 leading-relaxed">{ans.text}</p>
-                            {ans.highlight && (
-                                <p className="text-xs mt-1 px-3 py-1 bg-blue-900/40 border-l-4 border-blue-500 text-blue-300 font-medium rounded-r">
-                                    {ans.highlight}
-                                </p>
-                            )}
+        <div 
+            className="relative"
+            style={{ animationDelay: `${index * 100}ms` }}
+        >
+            <div className="relative bg-white rounded-2xl shadow-lg transition-all duration-300 overflow-hidden">
+                {/* Question Header */}
+                <button
+                    className="flex justify-between items-center w-full p-5 text-left focus:outline-none"
+                    onClick={() => toggleFaq(item.id)}
+                >
+                    <div className="flex items-center gap-4 flex-1">
+                        {/* Icon with Gradient Background */}
+                        <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${item.color} flex items-center justify-center shadow-md transition-transform duration-300`}>
+                            <Icon size={22} className="text-white" />
                         </div>
-                    ))}
+                        
+                        <span className="text-base font-bold text-gray-800 transition-colors duration-300">
+                            {item.question}
+                        </span>
+                    </div>
+                    
+                    {/* Chevron Icon */}
+                    <div className={`w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center transition-all duration-300 ${isOpen ? 'rotate-180 bg-blue-100' : ''}`}>
+                        <FaChevronDown size={16} className={`${isOpen ? 'text-blue-600' : 'text-gray-500'}`} />
+                    </div>
+                </button>
+
+                {/* Answer Content */}
+                <div
+                    className={`transition-all duration-500 ease-in-out ${isOpen ? 'max-h-[600px] opacity-100' : 'max-h-0 opacity-0'}`}
+                >
+                    <div className="px-5 pb-5 pt-0">
+                        <div className="border-t border-gray-100 pt-4 space-y-3">
+                            {item.answer.map((ans, idx) => (
+                                <div key={idx} className="space-y-2">
+                                    {ans.title && (
+                                        <p className="text-sm font-bold text-blue-600">{ans.title}</p>
+                                    )}
+                                    <p className="text-sm text-gray-600 leading-relaxed">{ans.text}</p>
+                                    {ans.highlight && (
+                                        <div className={`mt-2 p-3 rounded-lg bg-gradient-to-r ${item.color} bg-opacity-10 border-l-4 border-blue-500`}>
+                                            <p className="text-xs font-semibold text-blue-700">
+                                                {ans.highlight}
+                                            </p>
+                                        </div>
+                                    )}
+                                </div>
+                            ))}
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -152,23 +170,62 @@ const FaqSection = () => {
     };
 
     return (
-        <div className="min-h-screen max-w-lg mx-auto pb-24 bg-color">
-           <header className="sticky top-0 z-50 py-4 bg-[#080a14]/80 backdrop-blur-xl border-b border-white/10 shadow-lg text-center">
-            <h1 className="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-500 to-violet-600 drop-shadow-lg tracking-wider">
-               FAQ
-            </h1>
-        </header>
+        <div className="min-h-screen max-w-lg mx-auto pb-24 bg-gradient-to-b from-[#4A90E2] via-blue-100 to-blue-50 relative overflow-hidden">
+            {/* Floating Background Elements */}
+            <div className="absolute top-20 left-10 w-32 h-32 bg-blue-300 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob"></div>
+            <div className="absolute top-40 right-10 w-32 h-32 bg-blue-400 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-2000"></div>
+            <div className="absolute -bottom-8 left-20 w-32 h-32 bg-blue-200 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-4000"></div>
 
-            <div className="max-w-3xl mx-auto p-5 space-y-4">
-                {faqData.map((item) => (
+            {/* Header */}
+            <header className="">
+                <div className="pt-10 px-5">
+                    <div className="flex items-center justify-center gap-2">
+                        <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center shadow-lg">
+                            <FaQuestionCircle size={16} className="text-white" />
+                        </div>
+                        <h1 className="text-sm font-black text-white">
+                            সাধারণ জিজ্ঞাসা
+                        </h1>
+                    </div>
+                </div>
+            </header>
+
+            {/* FAQ List */}
+            <div className="relative z-10 p-5 space-y-4">
+                {faqData.map((item, index) => (
                     <FaqItem
                         key={item.id}
                         item={item}
+                        index={index}
                         isOpen={openId === item.id}
                         toggleFaq={toggleFaq}
                     />
                 ))}
             </div>
+
+            {/* Custom Animations */}
+            <style jsx>{`
+                @keyframes blob {
+                    0%, 100% {
+                        transform: translate(0, 0) scale(1);
+                    }
+                    33% {
+                        transform: translate(30px, -50px) scale(1.1);
+                    }
+                    66% {
+                        transform: translate(-20px, 20px) scale(0.9);
+                    }
+                }
+                .animate-blob {
+                    animation: blob 7s infinite;
+                }
+                .animation-delay-2000 {
+                    animation-delay: 2s;
+                }
+                .animation-delay-4000 {
+                    animation-delay: 4s;
+                }
+            `}</style>
         </div>
     );
 };

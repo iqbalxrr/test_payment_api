@@ -116,42 +116,70 @@ export default function Withdraw() {
         </header>
 
         <div className="px-5 space-y-4">
-          {/* UNIQUE BALANCE CARD WITH GRADIENT */}
-          <div className="relative overflow-hidden rounded-3xl shadow-2xl">
-            {/* Gradient Background */}
-            <div className="absolute inset-0 bg-white "></div>
-    
-            {/* Content */}
-            <div className="relative p-3 text-center">
-              <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-white/20 backdrop-blur-sm mb-3">
-                <FiTrendingUp className="text-blue-500" size={24} />
+          {/* UNIQUE MODERN CARD DESIGN */}
+          <div className="relative bg-white rounded-2xl shadow-2xl overflow-hidden">
+            {/* Decorative Background Pattern */}
+            <div className="absolute top-0 right-0 w-24 h-24 bg-blue-500/10 rounded-full -translate-y-12 translate-x-12"></div>
+            <div className="absolute bottom-0 left-0 w-20 h-20 bg-orange-500/10 rounded-full translate-y-10 -translate-x-10"></div>
+            
+            {/* TOP SECTION - BALANCE with Gradient */}
+            <div className="relative p-5 text-center bg-gradient-to-br from-blue-500 via-blue-600 to-blue-700">
+              {/* Decorative circles */}
+              <div className="absolute top-3 left-3 w-16 h-16 bg-white/10 rounded-full blur-xl"></div>
+              <div className="absolute bottom-3 right-3 w-12 h-12 bg-white/10 rounded-full blur-xl"></div>
+              
+              <div className="relative z-10">
+                <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-white/20 backdrop-blur-md shadow-lg mb-3 border border-white/30">
+                  <FiTrendingUp className="text-white" size={22} />
+                </div>
+                <p className="text-[10px] text-white/80 font-semibold mb-1 uppercase tracking-widest">বর্তমান ব্যালেন্স</p>
+                <h2 className="text-4xl font-black text-white mb-1 tracking-tight drop-shadow-lg">
+                  ৳{user?.balance?.toLocaleString("en-IN")}
+                </h2>
+                <div className="inline-block px-3 py-0.5 bg-white/20 backdrop-blur-sm rounded-full">
+                  <p className="text-[10px] text-white/90 font-medium">উপলব্ধ টাকা</p>
+                </div>
               </div>
-              <p className="text-xs text-blue-500 font-semibold mb-2">বর্তমান ব্যালেন্স</p>
-              <h2 className="text-5xl font-black text-blue-500 mb-4 tracking-tight">
-                ৳{user?.balance?.toLocaleString("en-IN")}
-              </h2>
             </div>
-          </div>
 
-          {/* AMOUNT INPUT - MODERN DESIGN */}
-          <div className="bg-white/40 backdrop-blur-sm rounded-2xl p-5 shadow-xl">
-            <label className="text-xs font-bold text-slate-700 mb-3  flex items-center gap-2">
-              <FiDollarSign size={14} className="text-blue-600" />
-              উত্তোলনের পরিমান
-            </label>
-            <div className="relative">
-              <input
-                disabled={mutation.isPending}
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-                className="w-full px-4 py-3 rounded-xl bg-gradient-to-r from-slate-50 to-blue-50 border-2 border-slate-200 text-slate-800 font-black text-2xl placeholder-slate-400 focus:outline-none focus:border-blue-500 focus:from-white focus:to-white transition text-center"
-                placeholder={`৳ ${min} - ${max}`}
-                type="number"
-              />
-            </div>
-            <div className="flex items-center justify-between mt-3 text-xs font-semibold">
-              <span className="text-slate-500">সর্বনিম্ন: ৳{min}</span>
-              <span className="text-slate-500">সর্বোচ্চ: ৳{max.toLocaleString("en-IN")}</span>
+            {/* BOTTOM SECTION - AMOUNT INPUT with Modern Design */}
+            <div className="relative p-5 bg-gradient-to-br from-slate-50 to-white">
+              <div className="text-center mb-4">
+                <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-gradient-to-r from-orange-500 to-rose-500 rounded-full shadow-lg mb-3">
+                  <div className="w-5 h-5 rounded-full bg-white/30 flex items-center justify-center">
+                    <FiDollarSign size={12} className="text-white" />
+                  </div>
+                  <span className="text-xs font-bold text-white">উত্তোলনের পরিমান</span>
+                </div>
+              </div>
+              
+              <div className="relative">
+                <input
+                  disabled={mutation.isPending}
+                  value={amount}
+                  onChange={(e) => setAmount(e.target.value)}
+                  className="w-full px-4 py-3 rounded-xl bg-white border-2 border-slate-200 text-slate-800 font-black text-3xl placeholder-slate-300 focus:outline-none focus:border-orange-500 focus:shadow-xl transition text-center shadow-md"
+                  placeholder={`৳${min} - ৳${max} `}
+                  type="number"
+                />
+                {/* Decorative corner accents */}
+                <div className="absolute -top-1 -left-1 w-3 h-3 border-t-2 border-l-2 border-orange-500 rounded-tl-lg"></div>
+                <div className="absolute -bottom-1 -right-1 w-3 h-3 border-b-2 border-r-2 border-orange-500 rounded-br-lg"></div>
+              </div>
+              
+              {/* Min/Max Info with Icons */}
+              <div className="flex items-center justify-between mt-4 px-2">
+                <div className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-100 rounded-lg">
+                  <div className="w-1 h-1 rounded-full bg-blue-500"></div>
+                  <span className="text-[10px] font-semibold text-slate-600">সর্বনিম্ন:</span>
+                  <span className="text-xs font-bold text-blue-600">৳{min}</span>
+                </div>
+                <div className="flex items-center gap-1.5 px-3 py-1.5 bg-rose-100 rounded-lg">
+                  <div className="w-1 h-1 rounded-full bg-rose-500"></div>
+                  <span className="text-[10px] font-semibold text-slate-600">সর্বোচ্চ:</span>
+                  <span className="text-xs font-bold text-rose-600">৳{max.toLocaleString("en-IN")}</span>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -161,8 +189,8 @@ export default function Withdraw() {
             onClick={handleWithdraw}
             className={`w-full py-4 rounded-2xl font-black text-base transition-all shadow-xl active:scale-95 flex items-center justify-center gap-3 relative overflow-hidden ${
                 mutation.isPending 
-                  ? "bg-slate-300 text-slate-500 cursor-not-allowed" 
-                  : "bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white"
+                  ? "bg-slate-200 text-slate-600 cursor-not-allowed" 
+                  : " bg-blue-500 text-white"
             }`}
           >
             {!mutation.isPending && (
@@ -183,38 +211,26 @@ export default function Withdraw() {
             </div>
           </button>
 
-          {/* RULES SECTION - ACCORDION STYLE */}
-          <div className=" backdrop-blur-sm rounded-2xl shadow-xl overflow-hidden">
-            {/* Header */}
-            <div className="bg-gradient-to-r from-rose-50 to-pink-50 px-4 py-3 border-b border-rose-100">
-              <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-lg bg-rose-100 flex items-center justify-center">
-                  <FiAlertTriangle className="text-rose-600" size={16} />
-                </div>
-                <h3 className="font-black text-slate-800 text-sm">প্রত্যাহার নীতিমালা</h3>
-              </div>
+          {/* RULES SECTION - SIMPLE LIST */}
+          <div className="px-2">
+            <div className="flex items-center gap-2 mb-3">
+              <FiAlertTriangle className="text-rose-500" size={18} />
+              <h3 className="font-bold text-slate-800 text-sm">প্রত্যাহার নীতিমালা</h3>
             </div>
-            
-            {/* Rules List */}
-            <div className="p-4">
-              <ul className="space-y-2.5">
-                {[
-                  "সময়: সকাল ৮টা থেকে - রাত ৮টা পর্যন্ত",
-                  `সর্বনিম্ন উত্তোলন: ৳১২০ টাকা`,
-                  `সর্বোচ্চ উত্তোলন: ৳${max} টাকা`,
-                  "প্রত্যেক ট্রান্স্যাকশনে ফি ১০%",
-                  "দৈনিক সর্বোচ্চ ৫ বার উত্তোলন সম্ভব",
-                  "ভুল তথ্য দিলে লেনদেন বাতিল হতে পারে",
-                ].map((rule, i) => (
-                  <li key={i} className="flex items-start gap-3 text-xs text-slate-700 font-medium p-2 rounded-lg hover:bg-slate-50 transition">
-                    <div className="w-5 h-5 rounded-full bg-blue-100 flex items-center justify-center shrink-0 mt-0.5">
-                      <span className="text-blue-600 font-black text-[10px]">{i + 1}</span>
-                    </div>
-                    {rule}
-                  </li>
-                ))}
-              </ul>
-            </div>
+            <ul className="space-y-3">
+              {[
+                "দৈনিক সময়: সকাল ৮টা – রাত ৮টা",
+                "পরিমাণ সীমা: ১২০ – ২০,০০০ টাকা",
+                "দৈনিক সর্বাধিক উত্তোলন: ৫ বার",
+                "হ্যান্ডলিং ফি: ১০% ফি প্রযোজ্য, প্রক্রিয়াকে দ্রুত ও নিরাপদ রাখার জন্য",
+                "সক্রিয়করণ: যেকোনো পরিমাণের অন্তত একটি লেনদেন করলে উত্তোলনের ফাংশন চালু হবে",
+              ].map((rule, i) => (
+                <li key={i} className="flex items-start gap-2 text-xs text-slate-600">
+                  <div className="w-1.5 h-1.5 rounded-full bg-blue-500 shrink-0 mt-1.5"></div>
+                  <span>{rule}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </div>

@@ -121,14 +121,14 @@ export default function MyProfile() {
 
         {/* USER INFO CARD */}
         <div className="px-5 mb-6">
-          <div className="bg-white/90 backdrop-blur-sm rounded-3xl p-6 border border-white/50 shadow-xl">
+          <div className="bg-gradient-to-br from-white/80 to-white/70 backdrop-blur-lg rounded-3xl p-6 border border-white/60 shadow-2xl">
             {/* User ID & Balance */}
             <div className="text-center mb-6">
-              <p className="text-xs text-slate-500 font-medium mb-2">আইডি: {user?.mobile}</p>
+              <p className="text-xs text-slate-600 font-medium mb-2">আইডি: {user?.mobile}</p>
               <div className="flex items-baseline justify-center gap-2 mb-1">
-                <span className="text-sm text-slate-600 font-medium">মোট ব্যালেন্স</span>
+                <span className="text-sm text-slate-700 font-medium">মোট ব্যালেন্স</span>
               </div>
-              <h2 className="text-5xl font-black text-[#4A90E2]">
+              <h2 className="text-5xl font-black text-blue-600">
                 ৳{user?.balance?.toLocaleString("en-IN")}
               </h2>
             </div>
@@ -167,12 +167,12 @@ export default function MyProfile() {
               <Link
                 key={idx}
                 href={item.h}
-                className="group flex flex-col items-center gap-2 bg-white/80 backdrop-blur-sm rounded-2xl p-3 border border-white/50 hover:bg-white transition-all"
+                className="group flex flex-col items-center gap-2 bg-gradient-to-br from-white/70 to-white/60 backdrop-blur-lg rounded-2xl p-3 border border-white/50 hover:bg-white/80 transition-all shadow-lg"
               >
-                <div className="w-10 h-10 rounded-xl  flex items-center justify-center bg-blue-100 transition text-[#4A90E2]">
+                <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-blue-500 transition text-white">
                   {item.icon}
                 </div>
-                <span className="text-[14px] text-slate-600 font-bold text-center">
+                <span className="text-[14px] text-slate-700 font-bold text-center">
                   {item.l}
                 </span>
               </Link>
@@ -182,7 +182,7 @@ export default function MyProfile() {
 
         {/* SERVICES - Simple List */}
         <div className="px-5 space-y-3">
-          <h2 className="text-sm font-black text-slate-600 mb-3">সেবা সমূহ</h2>
+          <h2 className="text-sm font-black text-slate-700 mb-3">সেবা সমূহ</h2>
           
           <div className="space-y-2">
             {serviceItems.map((item, i) => {
@@ -195,7 +195,7 @@ export default function MyProfile() {
                 <Component
                   key={i}
                   {...props}
-                  className="group flex items-center gap-3 p-3 bg-white/90 backdrop-blur-sm rounded-xl border border-white/50 hover:bg-white hover:shadow-lg transition-all w-full text-left"
+                  className="group flex items-center gap-3 p-3 bg-gradient-to-r from-white/75 to-white/65 backdrop-blur-lg rounded-xl border border-white/50 hover:bg-white/85 hover:shadow-xl transition-all w-full text-left"
                 >
                   {/* Gradient Icon */}
                   <div className={`w-11 h-11 rounded-xl bg-gradient-to-br ${item.color} flex items-center justify-center text-white shrink-0 group-hover:scale-110 transition-transform`}>
@@ -208,7 +208,7 @@ export default function MyProfile() {
                   </span>
                   
                   {/* Arrow */}
-                  <FiArrowRight className="text-slate-300 group-hover:text-[#4A90E2] group-hover:translate-x-1 transition-all" size={18} />
+                  <FiArrowRight className="text-slate-400 group-hover:text-blue-600 group-hover:translate-x-1 transition-all" size={18} />
                 </Component>
               );
             })}

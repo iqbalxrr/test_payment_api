@@ -91,7 +91,7 @@ export default function BindCard() {
 
         {/* HEADER */}
         <header className="pt-10 pb-6 px-5">
-          <h1 className="text-base font-black text-slate-800 text-center"> 
+          <h1 className="text-sm font-black text-white text-center"> 
             ব্যাংক কার্ড বাঁধাই
           </h1>
         </header>
