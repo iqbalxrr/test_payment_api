@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import Swal from "sweetalert2";
@@ -81,9 +81,9 @@ const translations = {
 
 const Toast = Swal.mixin({
   toast: true,
-  position: "top",
+  position: "top-end",
   showConfirmButton: false,
-  timer: 3000,
+  timer: 5000,
   timerProgressBar: true,
 });
 
@@ -109,7 +109,7 @@ export default function DepositClient() {
   const packageId = search.get("packageId");
   const amount = search.get("amount");
   const [showGuide, setShowGuide] = useState(false);
-  const [paymentInfo, setPaymentInfo] = useState({});
+
   const [paymentMethod, setPaymentMethod] = useState("bKash");
   const [trxId, setTrxId] = useState("");
   const [randomNumber, setRandomNumber] = useState("");
@@ -124,13 +124,32 @@ export default function DepositClient() {
       staleTime: 5 * 60 * 1000 // 5 minutes
   });
 
+  // Derived payment info
+  const paymentInfo = useMemo(() => {
+    if (paymentMethodsData && paymentMethodsData.ok) {
+        return { 
+            bKash: {
+              name: "bKash",
+              numbers: paymentMethodsData.data?.bKash || [],
+              logo: "/bakash.webp",
+            },
+            Nagad: {
+              name: "Nagad",
+              numbers: paymentMethodsData.data?.nagad || [],
+              logo: "/nagad.webp",
+            },
+          };
+    }
+    return {};
+  }, [paymentMethodsData]);
+
   // Mutation
   const mutation = useMutation({
       mutationFn: submitDeposit,
       onSuccess: (data) => {
           if (data.ok) {
               Toast.fire({ icon: "success", title: t.toastDepositSuccess });
-              setTimeout(() => (window.location.href = "/packages"), 800);
+              setTimeout(() => (window.location.href = "/"), 800);
           } else {
              const errorMessage = data.error || t.toastError;
              Toast.fire({ icon: "error", title: errorMessage });
@@ -142,30 +161,7 @@ export default function DepositClient() {
       }
   });
 
-  // Effect to process payment methods data
-  useEffect(() => {
-    if (paymentMethodsData && paymentMethodsData.ok) {
-        setPaymentInfo({
-            bKash: {
-              name: "bKash",
-              numbers: paymentMethodsData.data?.bKash || [],
-              logo: "/bakash.webp",
-            },
-            Nagad: {
-              name: "Nagad",
-              numbers: paymentMethodsData.data?.nagad || [],
-              logo: "/nagad.webp",
-            },
-          });
-    }
-  }, [paymentMethodsData]);
 
-  // Set initial random number when paymentInfo or method changes
-  useEffect(() => {
-    if (paymentInfo[paymentMethod]?.numbers?.length > 0) {
-      setRandomNumber(getRandomNumber(paymentInfo[paymentMethod].numbers));
-    }
-  }, [paymentInfo, paymentMethod]);
 
   // Initial random number + auto change every 5 minutes
   useEffect(() => {

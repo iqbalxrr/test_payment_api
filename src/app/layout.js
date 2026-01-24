@@ -1,5 +1,6 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import "./sweetalert2-custom.css";
 import Providers from "./Providers";
 import BottomNavWrapper from "@/components/BottomNavWrapper";
 

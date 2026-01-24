@@ -24,9 +24,9 @@ import DotsLoader from "@/components/Loader";
 /* ---------- Sweet Alert Toast ---------- */
 const Toast = Swal.mixin({
   toast: true,
-  position: "top",
+  position: "top-end",
   showConfirmButton: false,
-  timer: 3000,
+  timer: 5000,
   timerProgressBar: true,
 });
 
@@ -56,7 +56,9 @@ export default function MyProfile() {
       icon: "success",
       title: `লগআউট সফল হয়েছে!`,
     });
-    window.location.href = "/signin";
+    setTimeout(() => {
+        window.location.href = "/signin";
+    }, 5000);
   };
 
   // Generate referral link

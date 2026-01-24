@@ -19,9 +19,9 @@ const fetchTeamData = async () => {
 
 const Toast = Swal.mixin({
   toast: true,
-  position: "top",
+  position: "top-end",
   showConfirmButton: false,
-  timer: 3000,
+  timer: 5000,
   timerProgressBar: true,
 });
 

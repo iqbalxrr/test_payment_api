@@ -19,9 +19,7 @@ export function useAuth() {
 
   const logout = async () => {
     await dispatch(performLogout());
-    // Redirect is handled in the component or via router if needed, 
-    // but the previous implementation did window.location.href match that if needed:
-    window.location.href = "/";
+    // Redirect is handled in the component
   };
 
   const refreshUser = () => {
