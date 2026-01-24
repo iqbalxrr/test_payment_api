@@ -189,7 +189,10 @@ export default function MyTeam() {
                     <span className="text-lg font-black text-orange-500">{user?.referCode || "..."}</span>
                 </div>
                 <button 
-                  onClick={() => copyToClipboard(teamData?.referLink, "লিঙ্ক")}
+                  onClick={() => {
+                    const link = `${window.location.origin}/signup?ref=${user?.referCode}`;
+                    copyToClipboard(link, "লিঙ্ক");
+                  }}
                   className="bg-[#4A90E2] hover:bg-[#357ABD] text-white px-8 py-2.5 rounded-lg font-bold transition-all active:scale-95 shadow-lg shadow-[#4A90E2]/20"
                 >
                     কপি
