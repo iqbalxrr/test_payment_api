@@ -18,34 +18,23 @@ const updatePaymentMethodsApi = async (data) => {
 
 
 export default function PaymentMethodsPage() {
-  const [bKashNumbers, setBkashNumbers] = useState([""]);
-  const [nagadNumbers, setNagadNumbers] = useState([""]);
-  
   const queryClient = useQueryClient();
 
   // Load Existing Numbers
-  const { data } = useQuery({
+  const { data, isLoading } = useQuery({
       queryKey: ["paymentMethods"],
       queryFn: fetchPaymentMethods
   });
 
-  useEffect(() => {
-    if (data) {
-        setBkashNumbers((data.bKash && data.bKash.length > 0) ? data.bKash : [""]);
-        setNagadNumbers((data.nagad && data.nagad.length > 0) ? data.nagad : [""]);
-    }
-  }, [data]);
-
-
   // Mutation
   const mutation = useMutation({
       mutationFn: updatePaymentMethodsApi,
-      onSuccess: (data) => {
-          if (data.ok) {
+      onSuccess: (res) => {
+          if (res.ok) {
             Swal.fire("Success", "Payment numbers saved", "success");
             queryClient.invalidateQueries(["paymentMethods"]);
           } else {
-            Swal.fire("Error", data.error || "Something went wrong", "error");
+            Swal.fire("Error", res.error || "Something went wrong", "error");
           }
       },
       onError: (error) => {
@@ -53,6 +42,28 @@ export default function PaymentMethodsPage() {
       }
   });
 
+  const handleSubmit = (formData) => {
+    mutation.mutate(formData);
+  };
+
+  if (isLoading) return <div className="text-center mt-10">Loading...</div>;
+
+  return (
+    <PaymentMethodsForm 
+      initialData={data} 
+      onSubmit={handleSubmit} 
+      loading={mutation.isPending} 
+    />
+  );
+}
+
+function PaymentMethodsForm({ initialData, onSubmit, loading }) {
+  const [bKashNumbers, setBkashNumbers] = useState(
+    (initialData && initialData.bKash && initialData.bKash.length > 0) ? initialData.bKash : [""]
+  );
+  const [nagadNumbers, setNagadNumbers] = useState(
+    (initialData && initialData.nagad && initialData.nagad.length > 0) ? initialData.nagad : [""]
+  );
 
   // Add New Input Field
   const addField = (set, list) => {
@@ -61,7 +72,7 @@ export default function PaymentMethodsPage() {
 
   // Remove Field
   const removeField = (set, list, index) => {
-    if (list.length === 1) return; // কমপক্ষে ১টা রাখবে
+    if (list.length === 1) return;
     const newList = list.filter((_, i) => i !== index);
     set(newList);
   };
@@ -73,11 +84,10 @@ export default function PaymentMethodsPage() {
     set(newList);
   };
 
-  // Submit
-  const handleSubmit = (e) => {
+  // Handle Form Submit
+  const handleFormSubmit = (e) => {
     e.preventDefault();
 
-    // Remove empty numbers
     const cleanBkash = bKashNumbers.filter((n) => n.trim() !== "");
     const cleanNagad = nagadNumbers.filter((n) => n.trim() !== "");
 
@@ -86,19 +96,17 @@ export default function PaymentMethodsPage() {
       return;
     }
 
-    mutation.mutate({
-        bKashNumbers: cleanBkash,
-        nagadNumbers: cleanNagad,
+    onSubmit({
+      bKashNumbers: cleanBkash,
+      nagadNumbers: cleanNagad,
     });
   };
-
-  const loading = mutation.isPending;
 
   return (
     <div className="max-w-2xl mx-auto mt-10 p-6 rounded-lg shadow-lg border ">
       <h2 className="text-3xl font-bold mb-6 text-center">Manage Payment Methods</h2>
 
-      <form onSubmit={handleSubmit} className="space-y-6">
+      <form onSubmit={handleFormSubmit} className="space-y-6">
 
         {/* BKASH */}
         <div>
@@ -178,3 +186,4 @@ export default function PaymentMethodsPage() {
     </div>
   );
 }
+
