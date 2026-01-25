@@ -82,24 +82,28 @@ export default function ProductsClient({ hideHeader = false }) {
 
                   {/* Stats */}
                   <div className="space-y-0 mb-2">
-                    {/* Daily Income */}
+                    {/* Return Rate */}
                     <div className="flex items-center justify-between">
                       <span className="text-[11px] text-slate-500 font-medium">রিটার্ন রেট</span>
                       <span className="text-base font-black text-pink-500">
-                        {pkg.returnRate ? `${pkg.returnRate}%` : "22%"}
+                        {pkg?.returnRate ? `${pkg.returnRate}%` : "0%"}
                       </span>
                     </div>
 
                     {/* Daily Income Amount */}
                     <div className="flex items-center justify-between">
                       <span className="text-[11px] text-slate-500 font-medium">দৈনিক লাভ</span>
-                      <span className="text-sm font-black text-slate-700">৳{pkg.dailyIncome}</span>
+                      <span className="text-sm font-black text-slate-700">
+                        ৳{pkg?.dailyIncome?.toLocaleString("en-IN") || "0"}
+                      </span>
                     </div>
 
                     {/* Total Income */}
                     <div className="flex items-center justify-between">
                       <span className="text-[11px] text-slate-500 font-medium">মোট লাভ</span>
-                      <span className="text-sm font-black text-slate-700">৳{pkg.totalIncome}</span>
+                      <span className="text-sm font-black text-slate-700">
+                        ৳{pkg?.totalIncome?.toLocaleString("en-IN") || "0"}
+                      </span>
                     </div>
                   </div>
 
