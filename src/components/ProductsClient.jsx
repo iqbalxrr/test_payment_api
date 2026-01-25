@@ -18,8 +18,9 @@ export default function ProductsClient({ hideHeader = false }) {
   const { data, isLoading } = useQuery({
     queryKey: ["packages"],
     queryFn: fetchPackages,
-    staleTime: 60 * 1000, // 1 minute stale time
-    refetchOnWindowFocus: false,
+    staleTime: 0, // Always fetch fresh data
+    refetchOnWindowFocus: true, // Refetch when window gains focus
+    refetchInterval: 30000, // Refetch every 30 seconds
   });
 
   const packages = data?.packages || [];

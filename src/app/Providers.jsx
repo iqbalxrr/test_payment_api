@@ -11,10 +11,12 @@ export default function Providers({ children }) {
     defaultOptions: {
       queries: {
         // Default options for queries
-        staleTime: 60 * 1000,
-        refetchOnWindowFocus: false, // Optional: customize per preference
+        refetchInterval: 60 * 1000,
+        refetchIntervalInBackground: true,
+        staleTime: 30 * 1000,
+        refetchOnWindowFocus: true, // Optional: customize per preference
       },
-    },
+    }
   }));
 
   return (

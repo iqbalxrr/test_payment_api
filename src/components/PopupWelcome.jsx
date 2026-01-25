@@ -68,7 +68,7 @@ const PopupWelcome = () => {
             </div>
 
             {/* Content Section */}
-            <div className="px-7 pb-8 pt-5 text-center">
+            <div className="px-7 pb-6 pt-5 text-center">
               <div className="w-12 h-1 bg-[#4A90E2] mx-auto mb-5 rounded-full" />
               
               <h2 className="text-xl font-black text-slate-800 leading-tight mb-3">
@@ -76,8 +76,7 @@ const PopupWelcome = () => {
               </h2>
 
               <p className="text-slate-600 text-xs font-semibold leading-relaxed mb-6">
-                বাংলাদেশের বিনিয়োগ দিগন্তে এক নির্ভরযোগ্য নাম। আমরা দিচ্ছি একটি স্থিতিশীল এবং উচ্চ-নিরাপত্তা সম্পন্ন ডিজিটাল আর্নিং পরিবেশ। <span className="text-orange-600 font-bold">সিস্টেম সুবিধা</span> <span className="text-orange-600 font-bold">২৪ ঘণ্টা ডিপোজিট</span>
-                <span className="text-orange-600 font-bold"> ,ওয়েলকাম বোনাস</span>  <span className="text-orange-600 font-bold">১০০৳ ক্যাশব্যাক</span>
+                বাংলাদেশের বিনিয়োগ দিগন্তে এক নির্ভরযোগ্য নাম। আমরা দিচ্ছি একটি স্থিতিশীল এবং উচ্চ-নিরাপত্তা সম্পন্ন ডিজিটাল আর্নিং পরিবেশ। <span className="text-orange-600 font-bold">সিস্টেম সুবিধা</span> <span className="text-orange-600 font-bold">২৪ ঘণ্টা ডিপোজিট। ওয়েলকাম বোনাস ১০০৳ ক্যাশব্যাক</span>
               </p>
 
               <motion.button
