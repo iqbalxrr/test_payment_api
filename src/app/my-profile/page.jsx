@@ -187,7 +187,7 @@ export default function MyProfile() {
                 <p className="text-xl font-black text-white">৳{user?.dailyCheckinIncome || 0}</p>
               </div>
               <div className="bg-gradient-to-r from-blue-500 to-cyan-500 rounded-2xl p-4 text-center">
-                <p className="text-xs text-white/80 font-medium mb-1">মোট রিচার্জ</p>
+                <p className="text-xs text-white/80 font-medium mb-1">মোট জমা</p>
                 <p className="text-xl font-black text-white">৳{user?.depositTotal || 0}</p>
               </div>
               <div className="bg-gradient-to-r from-purple-500 to-indigo-500 rounded-2xl p-4 text-center">

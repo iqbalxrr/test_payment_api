@@ -142,7 +142,7 @@ const FinanceHome = () => {
 
                        
                         <Link href="/deposit" className="flex items-center justify-center gap-2 w-full py-3.5 bg-white text-[#4A90E2] font-black rounded-xl shadow-lg active:scale-[0.98] transition-all">
-                            <span>ব্যালেন্স রিচার্জ করুন</span>
+                            <span>ব্যালেন্স জমা করুন</span>
                             <div className="w-5 h-5 bg-[#4A90E2] rounded-full flex items-center justify-center">
                                 <FiActivity size={10} className="text-white" />
                             </div>
