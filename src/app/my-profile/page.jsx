@@ -123,15 +123,61 @@ export default function MyProfile() {
         {/* USER INFO CARD */}
         <div className="px-5 mb-6">
           <div className="bg-gradient-to-br from-white/80 to-white/70 backdrop-blur-lg rounded-3xl p-6 border border-white/60 shadow-2xl">
-            {/* User ID & Balance */}
-            <div className="text-center mb-6">
-              <p className="text-xs text-slate-600 font-medium mb-2">আইডি: {user?.mobile}</p>
-              <div className="flex items-baseline justify-center gap-2 mb-1">
-                <span className="text-sm text-slate-700 font-medium">মোট ব্যালেন্স</span>
+            {/* User ID & Balance - Unified Single Card */}
+            <div className="mb-5">
+              <div className="relative overflow-hidden bg-gradient-to-br from-blue-600 via-blue-500 to-cyan-500 rounded-xl p-4 shadow-xl">
+                {/* Animated Background Pattern */}
+                <div className="absolute inset-0 opacity-10">
+                  <div className="absolute top-0 right-0 w-32 h-32 bg-white rounded-full blur-3xl animate-pulse"></div>
+                  <div className="absolute bottom-0 left-0 w-24 h-24 bg-white rounded-full blur-2xl"></div>
+                </div>
+                
+                {/* Content */}
+                <div className="relative z-10">
+                  {/* User ID Section - Top */}
+                  <div className="flex items-center justify-between mb-3 pb-3 border-b border-white/20">
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-9 h-9 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center ring-2 ring-white/30">
+                        <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                        </svg>
+                      </div>
+                      <div>
+                        <p className="text-[9px] text-white/70 font-semibold uppercase tracking-wider">ইউজার আইডি</p>
+                        <p className="text-sm font-black text-white">{user?.mobile}</p>
+                      </div>
+                    </div>
+                    
+                    {/* Status Badge */}
+                    <div className="flex items-center gap-1.5 bg-white/20 backdrop-blur-sm px-2.5 py-1 rounded-full ring-1 ring-white/30">
+                      <div className="w-1.5 h-1.5 bg-green-400 rounded-full animate-pulse shadow-lg shadow-green-400/50"></div>
+                      <span className="text-[9px] font-bold text-white uppercase">Active</span>
+                    </div>
+                  </div>
+
+                  {/* Balance Section - Bottom */}
+                  <div>
+                    <div className="flex items-center gap-2 mb-1.5">
+                      <div className="w-6 h-6 rounded-lg bg-white/20 backdrop-blur-sm flex items-center justify-center">
+                        <svg className="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                      </div>
+                      <span className="text-[10px] font-semibold text-white/80 uppercase tracking-wider">মোট ব্যালেন্স</span>
+                    </div>
+                    
+                    <div className="flex items-baseline gap-2">
+                      <span className="text-2xl font-black text-white/90">৳</span>
+                      <h2 className="text-4xl font-black text-white tracking-tight drop-shadow-lg">
+                        {user?.balance?.toLocaleString("en-IN")}
+                      </h2>
+                    </div>
+                  </div>
+                  
+                  {/* Shine Effect */}
+                  <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-white/30 to-transparent rounded-full blur-xl"></div>
+                </div>
               </div>
-              <h2 className="text-5xl font-black text-blue-600">
-                ৳{user?.balance?.toLocaleString("en-IN")}
-              </h2>
             </div>
 
             {/* Stats Grid - Horizontal Pills */}
