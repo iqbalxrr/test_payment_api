@@ -227,7 +227,7 @@ export default function PackageDetailsPage() {
               <span className="text-white/90 text-sm font-medium">নেট প্রফিট</span>
             </div>
             <span className="text-2xl font-black text-lime-300">
-              +৳{pkg?.totalIncome - pkg?.amount}
+              +৳ {pkg?.totalIncome-pkg?.amount}
             </span>
           </div>
         </div>

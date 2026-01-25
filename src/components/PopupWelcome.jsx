@@ -59,7 +59,7 @@ const PopupWelcome = () => {
             {/* Premium Image Section */}
             <div className="relative h-56 w-full">
               <Image
-                src="/hero8.jpg"
+                src="/hero3.jpg"
                 alt="Welcome to insitu"
                 fill
                 className="object-cover rounded-t-3xl"
@@ -72,11 +72,12 @@ const PopupWelcome = () => {
               <div className="w-12 h-1 bg-[#4A90E2] mx-auto mb-5 rounded-full" />
               
               <h2 className="text-xl font-black text-slate-800 leading-tight mb-3">
-                স্বাগতম insitu
+                অভিবাদন insitu পরিবারে
               </h2>
 
-              <p className="text-slate-600 text-sm font-medium leading-relaxed mb-7">
-                বিনিয়োগ বাজারে শীর্ষস্থানীয় এবং বাংলাদেশের সবচেয়ে নিরাপদ এবং স্থিতিশীল বিনিয়োগ প্ল্যাটফর্ম হিসেবে insitu উত্থান!
+              <p className="text-slate-600 text-xs font-semibold leading-relaxed mb-6">
+                বাংলাদেশের বিনিয়োগ দিগন্তে এক নির্ভরযোগ্য নাম। আমরা দিচ্ছি একটি স্থিতিশীল এবং উচ্চ-নিরাপত্তা সম্পন্ন ডিজিটাল আর্নিং পরিবেশ। <span className="text-orange-600 font-bold">সিস্টেম সুবিধা</span> <span className="text-orange-600 font-bold">২৪ ঘণ্টা ডিপোজিট</span>
+                <span className="text-orange-600 font-bold"> ,ওয়েলকাম বোনাস</span>  <span className="text-orange-600 font-bold">১০০৳ ক্যাশব্যাক</span>
               </p>
 
               <motion.button

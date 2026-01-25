@@ -59,12 +59,12 @@ const ShareModal = ({ isOpen, onClose, referralLink ,referCode }) => {
                     <div className="mb-6">
                         <h2 className="text-2xl font-black text-gray-800 mb-2">Share Rule</h2>
                         <div className="space-y-1 text-sm">
-                            <p className="text-blue-600 font-bold">প্রোমোশন কমিশন অনুপাত</p>
-                            <p className="text-blue-700 font-semibold">প্রত্যক্ষ রেফারেল (স্তর ১): 20%</p>
-                            <p className="text-blue-600 font-semibold">পরোক্ষ রেফারেল (স্তর ২): 2%</p>
-                            <p className="text-blue-600 font-semibold">পরোক্ষ রেফারেল (স্তর ৩): 1%</p>
-                            <p className="text-blue-600 font-semibold">পরোক্ষ রেফারেল (স্তর ৪): 1%</p>
-                            <p className="text-blue-600 font-semibold">পরোক্ষ রেফারেল (স্তর ৫): 1%</p>
+                            <p className="text-blue-600 font-bold">রেফারেল লভ্যাংশ হার</p>
+                            <p className="text-blue-700 font-semibold">সরাসরি আমন্ত্রণ (ধাপ ১): 20%</p>
+                            <p className="text-blue-600 font-semibold">টিম সংযুক্তি (ধাপ ২): 2%</p>
+                            <p className="text-blue-600 font-semibold">টিম সংযুক্তি (ধাপ ৩): 1%</p>
+                            <p className="text-blue-600 font-semibold">টিম সংযুক্তি (ধাপ ৪): 1%</p>
+                            <p className="text-blue-600 font-semibold">টিম সংযুক্তি (ধাপ ৫): 1%</p>
                         </div>
                     </div>
 

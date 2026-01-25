@@ -170,12 +170,12 @@ export default function MyTeam() {
 
         {/* COMMISSION INFO SECTION */}
         <div className="px-6 py-6">
-            <h3 className="text-[#4A90E2] font-bold text-lg mb-3">প্রোমেশন কমিশন অনুপাত</h3>
+            <h3 className="text-[#4A90E2] font-bold text-lg mb-3">রেফারেল লভ্যাংশ হার</h3>
             <div className="space-y-1.5">
                 {[1, 2, 3, 4, 5].map((l) => (
                     <p key={l} className="text-[#2C3E50] font-bold text-sm flex items-center gap-2">
                         <FiChevronRight className="text-[#4A90E2]" />
-                        {l === 1 ? "প্রত্যক্ষ" : "পরোক্ষ"} রেফারেল (স্তর {l}): {commissionRates[l-1]}
+                        {l === 1 ? "সরাসরি আমন্ত্রণ" : "টিম সংযুক্তি"} (ধাপ {l}): {commissionRates[l-1]}
                     </p>
                 ))}
             </div>

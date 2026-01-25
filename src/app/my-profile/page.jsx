@@ -14,8 +14,7 @@ import {
   FiMessageSquare,
   FiSend,
   FiLogOut,
-  FiDollarSign,
-  FiTrendingUp,
+  FiArrowUpCircle,
   FiArrowRight,
   FiCheck,
 } from "react-icons/fi";
@@ -70,7 +69,7 @@ export default function MyProfile() {
 
   const serviceItems = [
     {
-      icon: <FiDollarSign size={20} />,
+      icon: <FiArrowUpCircle size={20} />,
       label: "টাকা তোলা",
       href: "/withdraw",
       color: "from-orange-500 to-pink-500",
@@ -162,7 +161,7 @@ export default function MyProfile() {
           <div className="grid grid-cols-2 gap-3">
             {[
               { l: "ব্যাংক যোগ", icon: <FiCreditCard size={28} />, h: "/add-bank" },
-              { l: "প্রত্যাহার", icon: <FiDollarSign size={28} />, h: "/withdraw" },
+              { l: "প্রত্যাহার", icon: <FiArrowUpCircle size={28} />, h: "/withdraw" },
               { l: "দৈনিক বোনাস", icon: <FiCheck size={28} />, h: "/daily-checkin" },
               { l: "রেকর্ড", icon: <FiInfo size={28} />, h: "/record-history" },
             ].map((item, idx) => (
