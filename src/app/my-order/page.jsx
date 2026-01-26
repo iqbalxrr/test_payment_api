@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { FiLoader, FiPackage, FiClock, FiCalendar, FiDollarSign, FiTrendingUp } from "react-icons/fi";
+import { FiLoader, FiPackage, FiClock, FiCalendar, FiArrowUpCircle, FiTrendingUp } from "react-icons/fi";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import api from "@/lib/axios";
@@ -142,16 +142,16 @@ export default function MyPurchases() {
                     </div>
 
                     {/* Stats - Horizontal Pills */}
-                    <div className="flex flex-wrap gap-2 mb-4">
-                      <div className="flex items-center gap-2 bg-gradient-to-r from-orange-500 to-pink-500 text-white px-4 py-2 rounded-full">
-                        <FiDollarSign size={14} />
+                    <div className="flex flex-wrap gap-1 mb-4">
+                      <div className="flex items-center gap-2 bg-gradient-to-r from-orange-500 to-pink-500 text-white px-3 py-2 rounded-full">
+                        <FiArrowUpCircle size={14} />
                         <span className="text-sm font-bold">৳{o.amount.toLocaleString("en-IN")}</span>
                       </div>
-                      <div className="flex items-center gap-2 bg-gradient-to-r from-green-500 to-emerald-500 text-white px-4 py-2 rounded-full">
+                      <div className="flex items-center gap-2 bg-gradient-to-r from-green-500 to-emerald-500 text-white px-3 py-2 rounded-full">
                         <FiTrendingUp size={14} />
-                        <span className="text-sm font-bold">৳{o.dailyIncome.toLocaleString("en-IN")}/দিন</span>
+                        <span className="text-sm font-bold">দৈনিক-৳{o.dailyIncome.toLocaleString("en-IN")}</span>
                       </div>
-                      <div className="flex items-center gap-2 bg-gradient-to-r from-purple-500 to-indigo-500 text-white px-4 py-2 rounded-full">
+                      <div className="flex items-center gap-2 bg-gradient-to-r from-purple-500 to-indigo-500 text-white px-3 py-2 rounded-full">
                         <FiCalendar size={14} />
                         <span className="text-sm font-bold">{o.validDays} দিন বাকি</span>
                       </div>
