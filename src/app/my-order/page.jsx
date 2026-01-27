@@ -143,16 +143,16 @@ export default function MyPurchases() {
 
                     {/* Stats - Horizontal Pills */}
                     <div className="flex flex-wrap gap-1 mb-4">
-                      <div className="flex items-center gap-2 bg-gradient-to-r from-orange-500 to-pink-500 text-white px-3 py-2 rounded-full">
-                        <FiArrowUpCircle size={14} />
+                      <div className="flex items-center gap-2 bg-gradient-to-r from-orange-500 to-pink-500 text-white px-4 py-2 rounded-full">
+                        {/* <FiArrowUpCircle size={14} /> */}
                         <span className="text-sm font-bold">৳{o.amount.toLocaleString("en-IN")}</span>
                       </div>
-                      <div className="flex items-center gap-2 bg-gradient-to-r from-green-500 to-emerald-500 text-white px-3 py-2 rounded-full">
-                        <FiTrendingUp size={14} />
+                      <div className="flex items-center gap-2 bg-gradient-to-r from-green-500 to-emerald-500 text-white px-4 py-2 rounded-full">
+                        {/* <FiTrendingUp size={14} /> */}
                         <span className="text-sm font-bold">দৈনিক-৳{o.dailyIncome.toLocaleString("en-IN")}</span>
                       </div>
-                      <div className="flex items-center gap-2 bg-gradient-to-r from-purple-500 to-indigo-500 text-white px-3 py-2 rounded-full">
-                        <FiCalendar size={14} />
+                      <div className="flex items-center gap-2 bg-gradient-to-r from-purple-500 to-indigo-500 text-white px-5 py-2 rounded-full">
+                        {/* <FiCalendar size={14} /> */}
                         <span className="text-sm font-bold">{o.validDays} দিন বাকি</span>
                       </div>
                     </div>
