@@ -40,21 +40,21 @@ export default function RecordHistory() {
   const { data: depData, isLoading: depLoading } = useQuery({
     queryKey: ["depositHistory"],
     queryFn: fetchDepositHistory,
-    refetchInterval: 60000,
+    refetchInterval: 5000,
     refetchOnWindowFocus: true,
   });
 
   const { data: withData, isLoading: withLoading } = useQuery({
     queryKey: ["withdrawHistory"],
     queryFn: fetchWithdrawHistory,
-    refetchInterval: 60000,
+    refetchInterval: 5000,
     refetchOnWindowFocus: true,
   });
 
   const { data: otherData, isLoading: otherLoading } = useQuery({
     queryKey: ["otherHistory"],
     queryFn: fetchOtherHistory,
-    refetchInterval: 60000,
+    refetchInterval: 5000,
     refetchOnWindowFocus: true,
   });
 
