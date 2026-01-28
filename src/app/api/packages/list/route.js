@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import getDB from "@/lib/mongodb";
 
+export const dynamic = 'force-dynamic';
+
 export async function GET() {
   try {
     const { db } = await getDB();
@@ -11,8 +13,9 @@ export async function GET() {
       {
         status: 200,
         headers: {
-          // ৬০ সেকেন্ড ব্রাউজার ক্যাশ, ১ ঘন্টা (৩৬০০ সে.) সার্ভার ক্যাশ
-          'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=60',
+          'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+          'Pragma': 'no-cache',
+          'Expires': '0',
         },
       }
     );

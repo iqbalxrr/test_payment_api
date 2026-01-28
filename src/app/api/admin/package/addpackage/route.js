@@ -3,6 +3,7 @@
 
 import { NextResponse } from "next/server";
 import getDB from "@/lib/mongodb";
+import { revalidatePath } from "next/cache";
 import { verifyAdminToken } from "@/lib/auth";
 
 export async function POST(req) {
@@ -35,6 +36,7 @@ export async function POST(req) {
       createdAt: new Date(),
     });
 
+    revalidatePath("/packages");
     return NextResponse.json({ ok: true });
 
   } catch (err) {
