@@ -67,22 +67,22 @@ export async function POST(req) {
       return NextResponse.json({ error: "উত্তোলন করার জন্য প্রথমে পণ্য কেনা আবশ্যক" }, { status: 400 });
     }
 
-    // 🔥 নতুন সুরক্ষা: দৈনিক লিমিট চেক (সর্বোচ্চ ৫ বার শুধুমাত্র সফল উত্তোলন গণনা হবে)
+    // 🔥 নতুন সুরক্ষা: দৈনিক লিমিট চেক (সর্বোচ্চ ৫ বার - সফল এবং পেন্ডিং উত্তোলন গণনা হবে)
     // BD Time: UTC + 6
     const bdTimeMs = now.getTime() + (6 * 60 * 60 * 1000);
     const bdDate = new Date(bdTimeMs);
     bdDate.setUTCHours(0, 0, 0, 0); // Reset to 00:00:00 BD time
     const startOfTodayUTC = new Date(bdDate.getTime() - (6 * 60 * 60 * 1000));
 
-    const todaySuccessWithdrawCount = await withdraws.countDocuments({
+    const todayRelevantWithdrawCount = await withdraws.countDocuments({
       userId: user._id,
-      status: "approved",
+      status: { $in: ["approved", "pending"] },
       createdAt: { $gte: startOfTodayUTC }
     });
 
-    if (todaySuccessWithdrawCount >= 5) {
+    if (todayRelevantWithdrawCount >= 5) {
       return NextResponse.json(
-        { error: "দৈনিক সর্বোচ্চ ৫ বার সফল উইথড্র করা যাবে।" },
+        { error: "দৈনিক সর্বোচ্চ ৫ বার উইথড্র (পেন্ডিং ও সফল মিলিয়ে) করা যাবে।" },
         { status: 400 }
       );
     }
