@@ -68,7 +68,7 @@ export async function POST(req) {
     }
 
     // 🔥 নতুন সুরক্ষা: দৈনিক লিমিট চেক (সর্বোচ্চ ৫ বার - সফল এবং পেন্ডিং উত্তোলন গণনা হবে)
-    // BD Time: UTC + 6
+    // BD Time: UTC + 6 //
     const bdTimeMs = now.getTime() + (6 * 60 * 60 * 1000);
     const bdDate = new Date(bdTimeMs);
     bdDate.setUTCHours(0, 0, 0, 0); // Reset to 00:00:00 BD time
