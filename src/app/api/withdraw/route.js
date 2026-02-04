@@ -82,7 +82,7 @@ export async function POST(req) {
 
     if (todayRelevantWithdrawCount >= 5) {
       return NextResponse.json(
-        { error: "দৈনিক সর্বোচ্চ ৫ বার উইথড্র (পেন্ডিং ও সফল মিলিয়ে) করা যাবে।" },
+        { error: "দৈনিক সর্বোচ্চ ৫ বার উত্তোলন করা যাবে" },
         { status: 400 }
       );
     }

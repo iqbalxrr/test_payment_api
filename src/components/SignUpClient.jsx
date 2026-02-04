@@ -153,27 +153,27 @@ export default function SignUpClient() {
             {/* Captcha Field */}
             <div className="group">
               <div className="bg-white/95 backdrop-blur-sm rounded-2xl p-1 shadow-lg transition-all group-focus-within:shadow-xl">
-                <div className="flex items-center gap-3 px-4 py-3">
+                <div className=" flex justify-between items-center gap-0 px-4 py-3">
                   <input
                     type="text"
                     value={captchaInput}
                     onChange={(e) => setCaptchaInput(e.target.value)}
-                    className="flex-1 bg-transparent text-slate-800 font-medium placeholder-slate-400 focus:outline-none"
+                    className="flex-1 bg-transparent text-slate-800 w-[95%] font-medium placeholder-slate-400 focus:outline-none"
                     placeholder="ক্যাপচা কোড"
                   />
-                  <div className="w-px h-6 bg-gray-200"></div>
                   <div
                     onClick={() => setCaptchaText(generateCaptcha())}
                     suppressHydrationWarning
                     className="flex items-center gap-2 cursor-pointer group/captcha"
                   >
                     {captchaText.split("").map((char, i) => (
-                      <span key={i} className="font-black text-xl" style={captchaStyles[i % captchaStyles.length]}>
+                      <span key={i} className="font-black text-base" style={captchaStyles[i % captchaStyles.length]}>
                         {char}
                       </span>
                     ))}
-                    <FiRefreshCw className="text-slate-400 group-hover/captcha:text-[#4A90E2] transition ml-1" size={16} />
+                    <FiRefreshCw className="text-slate-400 group-hover/captcha:text-[#4A90E2] transition ml-1" size={14} />
                   </div>
+
                 </div>
               </div>
             </div>

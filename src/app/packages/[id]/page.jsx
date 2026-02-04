@@ -12,6 +12,7 @@ import {
   FiCalendar,
   FiPercent,
 } from "react-icons/fi";
+import { LuBanknote, LuPercent, LuChartBar, LuWallet } from "react-icons/lu";
 import Swal from "sweetalert2";
 import { useAuth } from "@/hooks/useAuth";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -187,7 +188,7 @@ export default function PackageDetailsPage() {
           <div className="flex items-center justify-between py-4 px-5 bg-gradient-to-r from-pink-500 to-rose-600 rounded-2xl shadow-lg">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
-                <FiDollarSign size={20} className="text-white" />
+                <LuBanknote size={20} className="text-white" />
               </div>
               <span className="text-white/90 text-sm font-medium">দৈনিক আয়</span>
             </div>
@@ -198,7 +199,7 @@ export default function PackageDetailsPage() {
           <div className="flex items-center justify-between py-4 px-5 bg-gradient-to-r from-purple-500 to-indigo-600 rounded-2xl shadow-lg">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
-                <FiPercent size={20} className="text-white" />
+                <LuPercent size={20} className="text-white" />
               </div>
               <span className="text-white/90 text-sm font-medium">রিটার্ন রেট</span>
             </div>
@@ -211,7 +212,7 @@ export default function PackageDetailsPage() {
           <div className="flex items-center justify-between py-4 px-5 bg-gradient-to-r from-blue-500 to-cyan-600 rounded-2xl shadow-lg">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
-                <FiTrendingUp size={20} className="text-white" />
+                <LuChartBar size={20} className="text-white" />
               </div>
               <span className="text-white/90 text-sm font-medium">মোট লাভ</span>
             </div>
@@ -222,7 +223,7 @@ export default function PackageDetailsPage() {
           <div className="flex items-center justify-between py-4 px-5 bg-gradient-to-r from-green-500 to-emerald-600 rounded-2xl shadow-lg">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
-                <FiTrendingUp size={20} className="text-white" />
+                <LuWallet size={20} className="text-white" />
               </div>
               <span className="text-white/90 text-sm font-medium">নেট প্রফিট</span>
             </div>
@@ -236,7 +237,7 @@ export default function PackageDetailsPage() {
         <div className="bg-white/60 backdrop-blur-sm rounded-2xl p-5 border border-white/50">
           <div className="flex gap-3">
             <p className="text-sm text-slate-700 leading-relaxed">
-              <span className="text-pink-500 font-black"> এই প্যাকেজটি আপনি একাধিকবার কিনতে পারবেন।</span>
+              <span className="text-pink-500 font-black"> এই প্যাকেজটি আপনি একাধিকবার কিনতে পারবেন। </span>
                প্রতিটি প্যাকেজ আলাদা হিসেবে গণ্য হবে এবং ইনকাম প্রদান করবে। ইনকাম অটোমেটিক আপনার ওয়ালেটে জমা হবে।
             </p>
           </div>

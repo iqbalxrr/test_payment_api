@@ -1,11 +1,10 @@
 "use client";
 import { useEffect, useState } from "react";
 import {
-  FiDollarSign,
   FiAlertTriangle,
   FiCheckCircle,
-  FiTrendingUp,
 } from "react-icons/fi";
+import { LuWallet, LuBanknote } from "react-icons/lu";
 import { useAuth } from "@/hooks/useAuth";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "@/lib/axios";
@@ -126,7 +125,7 @@ export default function Withdraw() {
               
               <div className="relative z-10">
                 <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-white/20 backdrop-blur-md shadow-lg mb-3 border border-white/30">
-                  <FiTrendingUp className="text-white" size={22} />
+                  <LuWallet className="text-white" size={22} />
                 </div>
                 <p className="text-[10px] text-white/80 font-semibold mb-1 uppercase tracking-widest">বর্তমান ব্যালেন্স</p>
                 <h2 className="text-4xl font-black text-white mb-1 tracking-tight drop-shadow-lg">
@@ -143,7 +142,7 @@ export default function Withdraw() {
               <div className="text-center mb-4">
                 <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-gradient-to-r from-orange-500 to-rose-500 rounded-full shadow-lg mb-3">
                   <div className="w-5 h-5 rounded-full bg-white/30 flex items-center justify-center">
-                    <FiDollarSign size={12} className="text-white" />
+                    <LuBanknote size={12} className="text-white" />
                   </div>
                   <span className="text-xs font-bold text-white">উত্তোলনের পরিমান</span>
                 </div>
@@ -217,7 +216,7 @@ export default function Withdraw() {
               {[
                 "দৈনিক সময়: সকাল ৮টা – রাত ৮টা",
                 "পরিমাণ সীমা: ১২০ – ২০,০০০ টাকা",
-                "দৈনিক সর্বাধিক উত্তোলন: ৫ বার",
+                "দৈনিক সর্বোচ্চ ৫ বার উত্তোলন করা যাবে",
                 "হ্যান্ডলিং ফি: ১০% ফি প্রযোজ্য, প্রক্রিয়াকে দ্রুত ও নিরাপদ রাখার জন্য",
                 "সক্রিয়করণ: যেকোনো পরিমাণের অন্তত একটি লেনদেন করলে উত্তোলনের ফাংশন চালু হবে",
               ].map((rule, i) => (

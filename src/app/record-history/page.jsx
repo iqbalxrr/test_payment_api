@@ -95,7 +95,14 @@ export default function RecordHistory() {
     );
   };
 
-  const renderList = (list, type) => {
+  const renderList = (inputList, type) => {
+    let list = inputList;
+
+    // Filter out admin adjustments (both add and reduce) from UI
+    if (type === "other") {
+      list = list.filter((item) => item.admin_adjustment === undefined);
+    }
+
     if (list.length === 0)
       return (
         <div className="flex flex-col items-center justify-center py-16 text-white/70">
@@ -133,7 +140,8 @@ export default function RecordHistory() {
           amountValue = item.daily_income;
           iconStyles = "bg-gradient-to-br from-emerald-400 to-teal-600";
           iconComponent = <FiArrowDownLeft size={18} />;
-        } else if (item.admin_adjustment !== undefined) {
+        }
+        else if (item.admin_adjustment !== undefined) {
           amountValue = item.admin_adjustment;
           if (amountValue > 0) {
             transactionName = "অ্যাডমিন কর্তৃক যোগ";
