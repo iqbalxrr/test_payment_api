@@ -34,7 +34,7 @@ export async function GET() {
           status: 1,
           userId: 1,
           createdAt: 1,
-          mobile: { $ifNull: ["$mobile", "$userDetails.mobile"] } // Add mobile from userDetails
+          mobile: { $ifNull: ["$userDetails.mobile", "$mobile"] }
         }
       }
     ]).toArray();

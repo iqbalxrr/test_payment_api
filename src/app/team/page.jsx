@@ -22,7 +22,7 @@ const Toast = Swal.mixin({
   position: "top-end",
   showConfirmButton: false,
   timer: 5000,
-  timerProgressBar: true,
+  timerProgressBar: false,
 });
 
 const LevelBadge = ({ level, active, onClick }) => {
@@ -141,13 +141,7 @@ export default function MyTeam() {
                 <div className="flex justify-between items-center text-sm font-medium border-b border-gray-100 pb-3">
                     <span className="text-slate-500">রেফারেল নম্বর</span>
                     <span className="text-slate-800 font-bold">
-                        {teamData?.counts[`level${activeTab}`] || 0} / {
-                             (teamData?.counts?.level1 || 0) + 
-                             (teamData?.counts?.level2 || 0) + 
-                             (teamData?.counts?.level3 || 0) +
-                             (teamData?.counts?.level4 || 0) + 
-                             (teamData?.counts?.level5 || 0)
-                        }
+                        {teamData?.counts?.deposited?.[`level${activeTab}`] || 0} / {teamData?.counts?.[`level${activeTab}`] || 0}
                     </span>
                 </div>
                 <div className="flex justify-between items-center text-sm font-medium border-b border-gray-100 pb-3">

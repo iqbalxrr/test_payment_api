@@ -297,6 +297,8 @@ export default function AdminManageUsersPage() {
     }
   };
 
+ 
+
   return (
     <div className="min-h-screen bg-slate-900 text-gray-100 p-3 sm:p-4 lg:p-4">
       <div className="">
@@ -394,7 +396,7 @@ export default function AdminManageUsersPage() {
                           />
                           <CompactDetailItem 
                               label="Earnings Total" 
-                              value={`${user.earningsTotal || 0} ৳`} 
+                              value={`${user.earnedIncome || 0} ৳`} 
                               icon={FiTrendingUp} 
                           />
                           <CompactDetailItem 

@@ -17,11 +17,10 @@ export async function POST(req) {
     if (
       !Array.isArray(bKashNumbers) ||
       !Array.isArray(nagadNumbers) ||
-      bKashNumbers.length === 0 ||
-      nagadNumbers.length === 0
+      (bKashNumbers.length === 0 && nagadNumbers.length === 0)
     ) {
       return NextResponse.json(
-        { error: "Both bKash and nagad numbers required" },
+        { error: "At least one payment method required" },
         { status: 400 }
       );
     }

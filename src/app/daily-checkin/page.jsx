@@ -11,7 +11,7 @@ const Toast = Swal.mixin({
     position: "top-end",
     showConfirmButton: false,
     timer: 5000,
-    timerProgressBar: true,
+    timerProgressBar: false,
 });
 
 /**

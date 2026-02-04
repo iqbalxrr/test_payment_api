@@ -91,8 +91,8 @@ function PaymentMethodsForm({ initialData, onSubmit, loading }) {
     const cleanBkash = bKashNumbers.filter((n) => n.trim() !== "");
     const cleanNagad = nagadNumbers.filter((n) => n.trim() !== "");
 
-    if (cleanBkash.length === 0 || cleanNagad.length === 0) {
-      Swal.fire("Error", "প্রতিটি তালিকায় কমপক্ষে ১টি নম্বর লাগবে!", "error");
+    if (cleanBkash.length === 0 && cleanNagad.length === 0) {
+      Swal.fire("Error", "অন্তত একটি পেমেন্ট মেথড যোগ করুন!", "error");
       return;
     }
 

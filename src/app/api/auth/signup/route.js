@@ -61,19 +61,44 @@ export async function POST(req) {
         );
 
         if (level1.referBy) {
-          referBy2 = level1.referBy; // Level 2 
+          referBy2 = level1.referBy; // Level 2
 
           const level2 = await users.findOne({ _id: level1.referBy });
-          if (level2 && level2.referBy) {
-            referBy3 = level2.referBy; // Level 3
+          if (level2) {
+            await users.updateOne(
+              { _id: level2._id },
+              { $inc: { totalRefers: 1 } }
+            );
 
-            const level3 = await users.findOne({ _id: level2.referBy });
-            if (level3 && level3.referBy) {
-              referBy4 = level3.referBy; // Level 4
+            if (level2.referBy) {
+              referBy3 = level2.referBy; // Level 3
 
-              const level4 = await users.findOne({ _id: level3.referBy });
-              if (level4 && level4.referBy) {
-                referBy5 = level4.referBy; // Level 5
+              const level3 = await users.findOne({ _id: level2.referBy });
+              if (level3) {
+                await users.updateOne(
+                  { _id: level3._id },
+                  { $inc: { totalRefers: 1 } }
+                );
+
+                if (level3.referBy) {
+                  referBy4 = level3.referBy; // Level 4
+
+                  const level4 = await users.findOne({ _id: level3.referBy });
+                  if (level4) {
+                    await users.updateOne(
+                      { _id: level4._id },
+                      { $inc: { totalRefers: 1 } }
+                    );
+
+                    if (level4.referBy) {
+                      referBy5 = level4.referBy; // Level 5
+                      await users.updateOne(
+                        { _id: level4.referBy },
+                        { $inc: { totalRefers: 1 } }
+                      );
+                    }
+                  }
+                }
               }
             }
           }

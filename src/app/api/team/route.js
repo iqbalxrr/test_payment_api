@@ -16,8 +16,14 @@ export async function GET(req) {
     const users = db.collection("users");
     const history = db.collection("referralHistory");
 
-    const startOfToday = new Date();
-    startOfToday.setHours(0, 0, 0, 0);
+    // Calculate Start of Today in Bangladesh Time (UTC+6)
+    const nowMs = Date.now();
+    const bdOffsetMs = 6 * 60 * 60 * 1000; // 6 hours in ms
+    const oneDayMs = 24 * 60 * 60 * 1000;
+    
+    // Logic: (CurrentUTC + Offset) -> Floor to Day -> Subtract Offset -> Return to UTC
+    const startOfTodayMs = Math.floor((nowMs + bdOffsetMs) / oneDayMs) * oneDayMs - bdOffsetMs;
+    const startOfToday = new Date(startOfTodayMs);
 
     const [
       level1,

@@ -68,6 +68,67 @@ const fetchHistory = async ({ queryKey }) => {
     return response.data;
 };
 
+/* ------------------------------------------------------
+   TAB BUTTON COMPONENT (Outside main component)
+------------------------------------------------------ */
+const TabButton = ({ id, label, icon: Icon, colorClass, activeTab, onClick, count }) => (
+  <button
+    onClick={() => onClick(id)}
+    className={`flex items-center justify-center gap-2 px-4 py-2 text-sm rounded-xl transition-all shadow-sm
+      ${activeTab === id
+        ? `${colorClass} text-white ring-2 ring-offset-2 ring-gray-900`
+        : "bg-slate-800 hover:bg-slate-700 text-gray-300"
+      }`}
+  >
+    <Icon className="w-4 h-4" />
+    {label}
+    <span className="ml-1 text-[10px] px-2 py-0.5 bg-black/30 rounded-full">
+      {count}
+    </span>
+  </button>
+);
+
+/* ------------------------------------------------------
+   PAGINATION COMPONENT (Outside main component)
+------------------------------------------------------ */
+const Pagination = ({ currentPage, totalPages, onPageChange }) => {
+  if (totalPages <= 1) return null;
+  
+  return (
+    <div className="flex justify-center items-center gap-2 mt-6">
+      <button
+        onClick={() => onPageChange(Math.max(1, currentPage - 1))}
+        disabled={currentPage === 1}
+        className="p-2 rounded-full bg-slate-700 hover:bg-slate-600 disabled:opacity-40"
+      >
+        <FiChevronLeft />
+      </button>
+
+      {[...Array(totalPages)].map((_, i) => (
+        <button
+          key={i}
+          onClick={() => onPageChange(i + 1)}
+          className={`w-9 h-9 rounded-full text-sm font-medium transition 
+          ${currentPage === i + 1
+            ? "bg-blue-600 text-white shadow-md"
+            : "bg-slate-800 text-gray-400 hover:bg-slate-700 hover:text-white"
+          }`}
+        >
+          {i + 1}
+        </button>
+      ))}
+
+      <button
+        onClick={() => onPageChange(Math.min(totalPages, currentPage + 1))}
+        disabled={currentPage === totalPages}
+        className="p-2 rounded-full bg-slate-700 hover:bg-slate-600 disabled:opacity-40"
+      >
+        <FiChevronRight />
+      </button>
+    </div>
+  );
+};
+
 
 /* ------------------------------------------------------
    MAIN COMPONENT
@@ -80,18 +141,17 @@ export default function AdminHistoryPage() {
   const [activeTab, setActiveTab] = useState("deposit");
   const [currentPage, setCurrentPage] = useState(1);
 
-  // Debounce logic
+  // Debounce logic - reset page when search changes
   useEffect(() => {
     const handler = setTimeout(() => {
         setDebouncedMobile(mobile);
+        setCurrentPage(1); // Reset page when search changes
     }, 400);
 
     return () => {
         clearTimeout(handler);
     };
   }, [mobile]);
-
-  useEffect(() => setCurrentPage(1), [activeTab, debouncedMobile]);
 
   // Use Query
   const { data, isLoading: loading } = useQuery({
@@ -105,80 +165,39 @@ export default function AdminHistoryPage() {
   const withdraws = data?.ok ? (data.withdraws || []) : [];
   const others = data?.ok ? (data.others || []) : [];
 
-
-  const TabButton = ({ id, label, icon: Icon, colorClass }) => (
-    <button
-      onClick={() => setActiveTab(id)}
-      className={`flex items-center justify-center gap-2 px-4 py-2 text-sm rounded-xl transition-all shadow-sm
-        ${activeTab === id
-          ? `${colorClass} text-white ring-2 ring-offset-2 ring-gray-900`
-          : "bg-slate-800 hover:bg-slate-700 text-gray-300"
-        }`}
-    >
-      <Icon className="w-4 h-4" />
-      {label}
-      <span className="ml-1 text-[10px] px-2 py-0.5 bg-black/30 rounded-full">
-        {id === "deposit"
-          ? deposits.length
-          : id === "withdraw"
-          ? withdraws.length
-          : others.length}
-      </span>
-    </button>
+  // Filter to show only approved deposits and withdrawals
+  const approvedDeposits = deposits.filter(item => 
+    item.status?.toLowerCase() === "approved"
+  );
+  const approvedWithdraws = withdraws.filter(item => 
+    item.status?.toLowerCase() === "approved"
   );
 
   const rawList =
     activeTab === "deposit"
-      ? deposits
+      ? approvedDeposits
       : activeTab === "withdraw"
-      ? withdraws
+      ? approvedWithdraws
       : others;
 
   const totalItems = rawList.length;
   const totalPages = Math.ceil(totalItems / ITEMS_PER_PAGE);
 
+  // Derive the current page based on filters
+  const effectiveCurrentPage = useMemo(() => {
+    return currentPage > totalPages && totalPages > 0 ? 1 : currentPage;
+  }, [currentPage, totalPages]);
+
+  // Handler for tab changes - resets page to 1
+  const handleTabChange = (newTab) => {
+    setActiveTab(newTab);
+    setCurrentPage(1);
+  };
+
   const currentList = useMemo(() => {
-    const start = (currentPage - 1) * ITEMS_PER_PAGE;
+    const start = (effectiveCurrentPage - 1) * ITEMS_PER_PAGE;
     return rawList.slice(start, start + ITEMS_PER_PAGE);
-  }, [rawList, currentPage]);
-
-  /* ------------------------------------------------------
-     PAGINATION UI
-  ------------------------------------------------------ */
-  const Pagination = () =>
-    totalPages > 1 && (
-      <div className="flex justify-center items-center gap-2 mt-6">
-        <button
-          onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-          disabled={currentPage === 1}
-          className="p-2 rounded-full bg-slate-700 hover:bg-slate-600 disabled:opacity-40"
-        >
-          <FiChevronLeft />
-        </button>
-
-        {[...Array(totalPages)].map((_, i) => (
-          <button
-            key={i}
-            onClick={() => setCurrentPage(i + 1)}
-            className={`w-9 h-9 rounded-full text-sm font-medium transition 
-            ${currentPage === i + 1
-              ? "bg-blue-600 text-white shadow-md"
-              : "bg-slate-800 text-gray-400 hover:bg-slate-700 hover:text-white"
-            }`}
-          >
-            {i + 1}
-          </button>
-        ))}
-
-        <button
-          onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-          disabled={currentPage === totalPages}
-          className="p-2 rounded-full bg-slate-700 hover:bg-slate-600 disabled:opacity-40"
-        >
-          <FiChevronRight />
-        </button>
-      </div>
-    );
+  }, [rawList, effectiveCurrentPage]);
 
   /* ------------------------------------------------------
      RENDER UI
@@ -216,9 +235,33 @@ export default function AdminHistoryPage() {
 
       {/* TABS */}
       <div className="flex flex-wrap gap-3 mb-6">
-        <TabButton id="deposit" label="Deposits" icon={FiArrowUpRight} colorClass="bg-green-600" />
-        <TabButton id="withdraw" label="Withdrawals" icon={FiArrowDownLeft} colorClass="bg-red-600" />
-        <TabButton id="other" label="Others" icon={FiActivity} colorClass="bg-purple-600" />
+        <TabButton 
+          id="deposit" 
+          label="Deposits" 
+          icon={FiArrowUpRight} 
+          colorClass="bg-green-600" 
+          activeTab={activeTab}
+          onClick={handleTabChange}
+          count={approvedDeposits.length}
+        />
+        <TabButton 
+          id="withdraw" 
+          label="Withdrawals" 
+          icon={FiArrowDownLeft} 
+          colorClass="bg-red-600" 
+          activeTab={activeTab}
+          onClick={handleTabChange}
+          count={approvedWithdraws.length}
+        />
+        <TabButton 
+          id="other" 
+          label="Others" 
+          icon={FiActivity} 
+          colorClass="bg-purple-600" 
+          activeTab={activeTab}
+          onClick={handleTabChange}
+          count={others.length}
+        />
       </div>
 
       {/* LOADING */}
@@ -273,7 +316,7 @@ export default function AdminHistoryPage() {
               return (
                 <div
                   key={index}
-                  className="bg-slate-800 rounded-xl p-4 border border-slate-700 shadow hover:shadow-blue-500/20 hover:-translate-y-1 transition"
+                  className="relative bg-slate-800 rounded-xl p-4 border border-slate-700 shadow hover:shadow-blue-500/20 hover:-translate-y-1 transition"
                 >
                   {/* Status */}
                   {activeTab !== "other" && (
@@ -310,7 +353,11 @@ export default function AdminHistoryPage() {
             })}
           </div>
 
-          <Pagination />
+          <Pagination 
+            currentPage={effectiveCurrentPage} 
+            totalPages={totalPages} 
+            onPageChange={setCurrentPage}
+          />
         </>
       )}
     </div>
