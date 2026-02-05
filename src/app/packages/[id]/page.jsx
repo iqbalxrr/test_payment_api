@@ -18,19 +18,8 @@ import { useAuth } from "@/hooks/useAuth";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "@/lib/axios";
 import DotsLoader from "@/components/Loader";
-
-// SweetAlert2 Toast Mixin
-const Toast = Swal.mixin({
-  toast: true,
-  position: "top-end",
-  showConfirmButton: false,
-  timer: 5000,
-  timerProgressBar: false,
-  didOpen: (toast) => {
-    toast.onmouseenter = Swal.stopTimer;
-    toast.onmouseleave = Swal.resumeTimer;
-  },
-});
+import { useCustomAlert } from "@/hooks/useCustomAlert";
+import AlertContainer from "@/components/AlertContainer";
 
 // Fetcher
 const fetchPackageDetails = async (id) => {
@@ -49,6 +38,7 @@ export default function PackageDetailsPage() {
   const router = useRouter();
   const { id } = useParams();
   const queryClient = useQueryClient();
+  const { alerts, removeAlert, success, error } = useCustomAlert();
 
   // Query for package details
   const {
@@ -72,11 +62,11 @@ export default function PackageDetailsPage() {
       }
 
       if (data.ok) {
-        Toast.fire({ icon: "success", title: "সফলভাবে কেনা হয়েছে!" });
+        success("সফলভাবে কেনা হয়েছে!");
         queryClient.invalidateQueries(["myOrders"]); 
         router.push("/my-order");
       } else {
-        Toast.fire({ icon: "error", title: data.error || "সমস্যা হয়েছে!" });
+        error(data.error || "সমস্যা হয়েছে!");
       }
     },
     onError: (error) => {
@@ -85,7 +75,7 @@ export default function PackageDetailsPage() {
         error.response?.data?.message ||
         error.response?.data?.error ||
         "সার্ভার কানেকশন এরর!";
-      Toast.fire({ icon: "error", title: errorMessage });
+      error(errorMessage);
     },
   });
 
@@ -273,6 +263,7 @@ export default function PackageDetailsPage() {
           </div>
         </button>
       </div>
+      <AlertContainer alerts={alerts} onRemove={removeAlert} />
     </div>
   );
 }

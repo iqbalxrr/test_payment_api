@@ -3,21 +3,12 @@ import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { FiPhone, FiLock, FiEye, FiEyeOff, FiArrowRight } from "react-icons/fi";
-import Swal from "sweetalert2";
 import { useMutation } from "@tanstack/react-query";
+import { useAuth } from "@/hooks/useAuth";
 import api from "@/lib/axios";
-
-const Toast = Swal.mixin({
-  toast: true,
-  position: "top-end",
-  showConfirmButton: false,
-  timer: 5000,
-  timerProgressBar: false,
-  didOpen: (toast) => {
-    toast.onmouseenter = Swal.stopTimer;
-    toast.onmouseleave = Swal.resumeTimer;
-  },
-});
+import Swal from "sweetalert2";
+import { useCustomAlert } from "@/hooks/useCustomAlert";
+import AlertContainer from "@/components/AlertContainer";
 
 const loginUser = async (data) => {
     const response = await api.post("/auth/signin", data);
@@ -25,27 +16,23 @@ const loginUser = async (data) => {
 };
 
 export default function LoginPage() {
+  const { login } = useAuth();
   const [showPassword, setShowPassword] = useState(false);
   const [mobile, setMobile] = useState("");
   const [password, setPassword] = useState("");
+  const { alerts, removeAlert, success, error } = useCustomAlert();
 
   const mutation = useMutation({
     mutationFn: loginUser,
     onSuccess: (data) => {
-        Toast.fire({
-            icon: "success",
-            title: "সফলভাবে লগইন হয়েছে!",
-        });
+        success("সফলভাবে লগইন হয়েছে!");
         setTimeout(() => {
             window.location.href = "/";
         }, 800);
     },
     onError: (error) => {
         const errorMessage = error.response?.data?.error || "সঠিক তথ্য দিন!";
-        Toast.fire({
-            icon: "error",
-            title: errorMessage,
-        });
+        error(errorMessage);
     }
   });
 
@@ -54,10 +41,7 @@ export default function LoginPage() {
 
    const mobileRegex = /^1[3-9][0-9]{8}$/;
     if (!mobileRegex.test(mobile)) {
-      Toast.fire({
-        icon: "error",
-        title: "সঠিক মোবাইল নম্বর দিন!",
-      });
+      error("সঠিক মোবাইল নম্বর দিন!");
       return;
     }
 
@@ -170,6 +154,7 @@ export default function LoginPage() {
           </div>
         </div>
       </div>
+      <AlertContainer alerts={alerts} onRemove={removeAlert} />
     </div>
   );
 }

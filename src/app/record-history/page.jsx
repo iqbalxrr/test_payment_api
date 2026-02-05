@@ -98,9 +98,15 @@ export default function RecordHistory() {
   const renderList = (inputList, type) => {
     let list = inputList;
 
-    // Filter out admin adjustments (both add and reduce) from UI
+    // Filter out ONLY admin deductions (allow admin add)
     if (type === "other") {
-      list = list.filter((item) => item.admin_adjustment === undefined);
+      list = list.filter((item) => {
+        // If it's an admin adjustment, only show if amount > 0 (Added by admin)
+        if (item.admin_adjustment !== undefined) {
+            return item.admin_adjustment > 0;
+        }
+        return true; 
+      });
     }
 
     if (list.length === 0)
@@ -125,9 +131,9 @@ export default function RecordHistory() {
           amountValue = item.register_bonus;
           iconStyles = "bg-gradient-to-br from-lime-400 to-green-600";
           iconComponent = <FiGift size={18} />;
-        } else if (item.checkin_bonus) {
+        } else if (item.checkin_bonus || item.type === "daily_checkin") {
           transactionName = "দৈনিক চেক-ইন বোনাস";
-          amountValue = item.checkin_bonus;
+          amountValue = item.checkin_bonus || item.amount;
           iconStyles = "bg-gradient-to-br from-pink-400 to-rose-600";
           iconComponent = <FiCheckCircle size={18} />;
         } else if (item.level1_milestone_bonus) {

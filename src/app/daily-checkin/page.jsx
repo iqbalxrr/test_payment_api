@@ -3,16 +3,9 @@ import React, { useState, useEffect } from 'react';
 import { FaCheckCircle, FaCoins, FaCalendarDay, FaGift, FaStar, FaTrophy, FaFire } from 'react-icons/fa';
 import { useAuth } from "@/hooks/useAuth";
 import api from "@/lib/axios";
-import Swal from "sweetalert2";
+import { useCustomAlert } from "@/hooks/useCustomAlert";
+import AlertContainer from "@/components/AlertContainer";
 import DotsLoader from "@/components/Loader";
-
-const Toast = Swal.mixin({
-    toast: true,
-    position: "top-end",
-    showConfirmButton: false,
-    timer: 5000,
-    timerProgressBar: false,
-});
 
 /**
  * 💰 Daily Check-in Component - Completely Redesigned
@@ -20,6 +13,7 @@ const Toast = Swal.mixin({
 export default function DailyCheckInPage() {
     const { user, loading, refreshUser } = useAuth();
     const [isProcessing, setIsProcessing] = useState(false);
+    const { alerts, removeAlert, success, error } = useCustomAlert();
 
     // Helper: Get today's date in Bangladesh Time (UTC+6)
     // Same logic as backend to ensure consistency
@@ -58,15 +52,9 @@ export default function DailyCheckInPage() {
                 refreshUser(); // Refresh user data to update lastCheckin and balance
                 
                 // Success toast
-                Toast.fire({
-                    icon: "success",
-                    title: response.data.message || `🎉 অভিনন্দন! ৳${BONUS_AMOUNT} বোনাস যোগ হয়েছে!`,
-                });
+                success(response.data.message || `🎉 অভিনন্দন! ৳${BONUS_AMOUNT} বোনাস যোগ হয়েছে!`);
             } else {
-                Toast.fire({
-                    icon: "error",
-                    title: response.data.error || "চেক-ইন ব্যর্থ হয়েছে!",
-                });
+                error(response.data.error || "চেক-ইন ব্যর্থ হয়েছে!");
             }
         } catch (error) {
             // If error is "already checked in"
@@ -74,10 +62,7 @@ export default function DailyCheckInPage() {
                  refreshUser(); // Sync state with server
             }
             
-            Toast.fire({
-                icon: "error",
-                title: error.response?.data?.error || "কিছু ভুল হয়েছে!",
-            });
+            error(error.response?.data?.error || "কিছু ভুল হয়েছে!");
         } finally {
             setIsProcessing(false);
         }
@@ -85,7 +70,7 @@ export default function DailyCheckInPage() {
 
     if (loading) {
         return (
-            <div className="min-h-screen max-w-lg mx-auto flex items-center justify-center bg-gradient-to-b from-[#4A90E2] via-blue-100 to-blue-50">
+            <div className="min-h-screen max-w-lg mx-auto flex items-center justify-center bg-linear-to-b from-[#4A90E2] via-blue-100 to-blue-50">
                 <DotsLoader />
             </div>
         );

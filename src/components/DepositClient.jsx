@@ -3,7 +3,6 @@
 import { useEffect, useState, useMemo } from "react";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
-import Swal from "sweetalert2";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import api from "@/lib/axios";
 
@@ -79,13 +78,8 @@ const translations = {
 
 // -----------------------------
 
-const Toast = Swal.mixin({
-  toast: true,
-  position: "top-end",
-  showConfirmButton: false,
-  timer: 5000,
-  timerProgressBar: true,
-});
+import { useCustomAlert } from "@/hooks/useCustomAlert";
+import AlertContainer from "@/components/AlertContainer";
 
 function getRandomNumber(arr) {
   if (!Array.isArray(arr) || arr.length === 0) return "";
@@ -94,10 +88,9 @@ function getRandomNumber(arr) {
 
 // Fetch payment methods
 const fetchPaymentMethods = async () => {
-    const response = await api.get("/admin/payment-methods");
+    const response = await api.get("/payment-methods");
     return response.data;
 };
-
 // Deposit Mutation
 const submitDeposit = async (data) => {
     const response = await api.post("/deposit/request", data);
@@ -114,6 +107,7 @@ export default function DepositClient() {
   const [trxId, setTrxId] = useState("");
   const [randomNumber, setRandomNumber] = useState("");
   const [language, setLanguage] = useState("bn"); // 'bn' for Bangla, 'en' for English
+  const { alerts, removeAlert, success, error } = useCustomAlert();
 
   const t = translations[language];
 
@@ -148,16 +142,16 @@ export default function DepositClient() {
       mutationFn: submitDeposit,
       onSuccess: (data) => {
           if (data.ok) {
-              Toast.fire({ icon: "success", title: t.toastDepositSuccess });
+              success(t.toastDepositSuccess);
               setTimeout(() => (window.location.href = "/"), 800);
           } else {
              const errorMessage = data.error || t.toastError;
-             Toast.fire({ icon: "error", title: errorMessage });
+             error(errorMessage);
           }
       },
       onError: (error) => {
           const errorMessage = error.response?.data?.error || t.toastError;
-          Toast.fire({ icon: "error", title: errorMessage });
+          error(errorMessage);
       }
   });
 
@@ -169,6 +163,8 @@ export default function DepositClient() {
     const updateRandomNumber = () => {
       if (paymentInfo[paymentMethod]?.numbers?.length > 0) {
         setRandomNumber(getRandomNumber(paymentInfo[paymentMethod].numbers));
+      } else {
+        setRandomNumber("");
       }
     };
 
@@ -184,13 +180,13 @@ export default function DepositClient() {
 
   const copyToClipboard = (text) => {
     navigator.clipboard.writeText(text);
-    Toast.fire({ icon: "success", title: t.toastSuccess });
+    success(t.toastSuccess);
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!trxId) {
-      Toast.fire({ icon: "error", title: t.toastTrxIdError });
+      error(t.toastTrxIdError);
       return;
     }
 
@@ -416,6 +412,7 @@ export default function DepositClient() {
           <p className="font-semibold">{t.noteImportant}</p>
         </div>
       </main>
+      <AlertContainer alerts={alerts} onRemove={removeAlert} />
     </div>
   );
 }

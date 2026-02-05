@@ -8,20 +8,8 @@ import Swal from "sweetalert2";
 import { FiPhone, FiLock, FiEye, FiEyeOff, FiArrowRight, FiKey, FiRefreshCw } from "react-icons/fi";
 import { useMutation } from "@tanstack/react-query";
 import api from "@/lib/axios";
-
-
-/* ---------------- TOAST ---------------- */
-const Toast = Swal.mixin({
-  toast: true,
-  position: "top-end",
-  showConfirmButton: false,
-  timer: 5000,
-  timerProgressBar: true,
-  didOpen: (toast) => {
-    toast.onmouseenter = Swal.stopTimer;
-    toast.onmouseleave = Swal.resumeTimer;
-  },
-});
+import { useCustomAlert } from "@/hooks/useCustomAlert";
+import AlertContainer from "@/components/AlertContainer";
 
 /* ---------------- CAPTCHA ---------------- */
 const generateCaptcha = () => {
@@ -50,6 +38,7 @@ export default function SignUpClient() {
   const referCode = searchParams.get("ref") || searchParams.get("refCode") || inputReferCode;
   const urlRef = searchParams.get("ref") || searchParams.get("refCode");
   const [captchaText, setCaptchaText] = useState(() => generateCaptcha());
+  const { alerts, removeAlert, success, error } = useCustomAlert();
 
   /* ---------------- CAPTCHA STYLE ---------------- */
   const captchaStyles = [
@@ -63,12 +52,12 @@ export default function SignUpClient() {
   const mutation = useMutation({
     mutationFn: signupUser,
     onSuccess: () => {
-        Toast.fire({ icon: "success", title: "সাইন আপ সম্পূর্ণ!" });
+        success("সাইন আপ সম্পূর্ণ!");
         setTimeout(() => (window.location.href = "/"), 800);
     },
     onError: (error) => {
         const errorMessage = error.response?.data?.error || "সাইন আপ ব্যর্থ!";
-        Toast.fire({ icon: "error", title: errorMessage });
+        error(errorMessage);
     }
   });
 
@@ -78,23 +67,20 @@ export default function SignUpClient() {
     e.preventDefault();
 
     if (!mobile || !password) {
-      Toast.fire({ icon: "error", title: "মোবাইল এবং পাসওয়ার্ড প্রয়োজন!" });
-      return;
+      return error("মোবাইল এবং পাসওয়ার্ড প্রয়োজন!");
     }
 
     if (!referCode) {
-      Toast.fire({ icon: "error", title: "আমন্ত্রণ কোড প্রয়োজন!" });
-      return;
+      return error("আমন্ত্রণ কোড প্রয়োজন!");
     }
 
     const mobileRegex = /^1[3-9][0-9]{8}$/;
     if (!mobileRegex.test(mobile)) {
-      Toast.fire({ icon: "error", title: "সঠিক মোবাইল নম্বর দিন!" });
-      return;
+      return error("সঠিক মোবাইল নম্বর দিন!");
     }
 
     if (captchaInput.toLowerCase() !== captchaText.toLowerCase()) {
-      Toast.fire({ icon: "error", title: "ভুল ক্যাপচা কোড!" });
+      error("ভুল ক্যাপচা কোড!");
       setCaptchaText(generateCaptcha());
       setCaptchaInput("");
       return;
@@ -254,6 +240,7 @@ export default function SignUpClient() {
           </div>
         </div>
       </div>
+      <AlertContainer alerts={alerts} onRemove={removeAlert} />
     </div>
   );
 }

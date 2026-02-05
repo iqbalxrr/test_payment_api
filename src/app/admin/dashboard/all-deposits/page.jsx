@@ -7,16 +7,8 @@ import { format } from 'date-fns';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "@/lib/axios";
 
-const Toast = Swal.mixin({
-  toast: true,
-  position: "top-end",
-  showConfirmButton: false,
-  timer: 3000,
-  timerProgressBar: true,
-  customClass: {
-    popup: 'bg-slate-700 text-white'
-  }
-});
+import { useCustomAlert } from "@/hooks/useCustomAlert";
+import AlertContainer from "@/components/AlertContainer";
 
 // --- Status Badge Component (Unchanged) ---
 const StatusBadge = ({ status }) => {
@@ -83,6 +75,7 @@ const rejectDepositApi = async (id) => {
 
 
 export default function AdminDepositsPage() {
+  const { alerts, removeAlert, success, error } = useCustomAlert();
   const queryClient = useQueryClient();
   const [selectedStatus, setSelectedStatus] = useState('all');
   const [searchMobile, setSearchMobile] = useState(''); // Search state
@@ -105,14 +98,14 @@ export default function AdminDepositsPage() {
       mutationFn: approveDepositApi,
       onSuccess: (data) => {
           if (data.ok) {
-            Toast.fire({ icon: "success", title: "Deposit Approved" });
+            success("Deposit Approved");
             queryClient.invalidateQueries(["adminDeposits"]);
           } else {
-            Toast.fire({ icon: "error", title: data.error || "Failed to Approve" });
+            error(data.error || "Failed to Approve");
           }
       },
       onError: (error) => {
-           Toast.fire({ icon: "error", title: error.response?.data?.error || "Server Error during approval" });
+           error(error.response?.data?.error || "Server Error during approval");
       }
   });
 
@@ -121,14 +114,14 @@ export default function AdminDepositsPage() {
       mutationFn: rejectDepositApi,
       onSuccess: (data) => {
           if (data.ok) {
-            Toast.fire({ icon: "success", title: "Deposit Rejected" });
+            success("Deposit Rejected");
             queryClient.invalidateQueries(["adminDeposits"]);
           } else {
-            Toast.fire({ icon: "error", title: data.error || "Failed to Reject" });
+            error(data.error || "Failed to Reject");
           }
       },
       onError: (error) => {
-          Toast.fire({ icon: "error", title: error.response?.data?.error || "Server Error during rejection" });
+          error(error.response?.data?.error || "Server Error during rejection");
       }
   });
 
@@ -340,6 +333,7 @@ export default function AdminDepositsPage() {
           </div>
         )}
       </div>
+      <AlertContainer alerts={alerts} onRemove={removeAlert} />
     </div>
   );
 }

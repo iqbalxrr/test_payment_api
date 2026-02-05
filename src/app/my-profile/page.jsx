@@ -19,19 +19,13 @@ import {
   FiCheck,
 } from "react-icons/fi";
 import DotsLoader from "@/components/Loader";
-
-/* ---------- Sweet Alert Toast ---------- */
-const Toast = Swal.mixin({
-  toast: true,
-  position: "top-end",
-  showConfirmButton: false,
-  timer: 5000,
-  timerProgressBar: false,
-});
+import { useCustomAlert } from "@/hooks/useCustomAlert";
+import AlertContainer from "@/components/AlertContainer";
 
 export default function MyProfile() {
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const { user, logout, loading } = useAuth();
+  const { alerts, removeAlert, success } = useCustomAlert();
 
   /* ---------- Auto Redirect ---------- */
   useEffect(() => {
@@ -51,10 +45,7 @@ export default function MyProfile() {
   /* ---------- Logout ---------- */
   const handleLogout = () => {
     logout();
-    Toast.fire({
-      icon: "success",
-      title: `লগআউট সফল হয়েছে!`,
-    });
+    success(`লগআউট সফল হয়েছে!`);
     setTimeout(() => {
         window.location.href = "/signin";
     }, 5000);
@@ -281,6 +272,7 @@ export default function MyProfile() {
           />
         </div>
       </div>
+      <AlertContainer alerts={alerts} onRemove={removeAlert} />
     </div>
   );
 }

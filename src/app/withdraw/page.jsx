@@ -9,19 +9,8 @@ import { useAuth } from "@/hooks/useAuth";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "@/lib/axios";
 
-import Swal from "sweetalert2";
-
-const Toast = Swal.mixin({
-  toast: true,
-  position: "top-end",
-  showConfirmButton: false,
-  timer: 5000,
-  timerProgressBar: false,
-  didOpen: (toast) => {
-    toast.onmouseenter = Swal.stopTimer;
-    toast.onmouseleave = Swal.resumeTimer;
-  },
-});
+import { useCustomAlert } from "@/hooks/useCustomAlert";
+import AlertContainer from "@/components/AlertContainer";
 
 const submitWithdraw = async (data) => {
   const response = await api.post("/withdraw", data);
@@ -32,25 +21,45 @@ export default function Withdraw() {
   const { user, refreshUser, loading: authLoading } = useAuth();
   const [amount, setAmount] = useState("");
   const queryClient = useQueryClient();
+  const { alerts, removeAlert, success, error } = useCustomAlert();
+
+  /* ---------- Idempotency (Unique ID per request) ---------- */
+  const [transactionId, setTransactionId] = useState("");
+
+  useEffect(() => {
+    // Generate ID on mount (client-side only)
+    const generateId = () => {
+      if (typeof crypto !== "undefined" && crypto.randomUUID) {
+        return crypto.randomUUID();
+      }
+      return Date.now().toString(36) + Math.random().toString(36).substring(2);
+    };
+    // Use setTimeout to avoid "setting state synchronously in effect" warning
+    const timer = setTimeout(() => {
+      setTransactionId(generateId());
+    }, 0);
+    return () => clearTimeout(timer);
+  }, []);
 
   // React Query Mutation
   const mutation = useMutation({
     mutationFn: submitWithdraw,
     onSuccess: async (data) => {
-      Toast.fire({
-        icon: "success",
-        title: "উত্তোলনের আবেদন সফলভাবে জমা হয়েছে!",
-      });
+      success("উত্তোলনের আবেদন সফলভাবে জমা হয়েছে!");
       setAmount("");
+      
+      // Regenerate ID for next request
+      const newId = typeof crypto !== "undefined" && crypto.randomUUID 
+        ? crypto.randomUUID() 
+        : Date.now().toString(36) + Math.random().toString(36).substring(2);
+        
+      setTransactionId(newId);
       await refreshUser();
       queryClient.invalidateQueries(["user"]);
     },
-    onError: (error) => {
-      const errorMessage = error.response?.data?.error || "Failed";
-      Toast.fire({
-        icon: "error",
-        title: errorMessage,
-      });
+    onError: (err) => {
+      const errorMessage = err.response?.data?.error || "Failed";
+      error(errorMessage);
     },
   });
 
@@ -77,26 +86,24 @@ export default function Withdraw() {
     const amt = Number(amount);
 
     if (mutation.isPending) return; 
-    if (!amt) return Toast.fire({ icon: "error", title: "পরিমান লিখুন!" });
+    if (!amt) return error("পরিমান লিখুন!");
     if (!isCardSet)
-      return Toast.fire({
-        icon: "error",
-        title: "আগে ব্যাংক কার্ড যুক্ত করুন!",
-      });
+      return error("আগে ব্যাংক কার্ড যুক্ত করুন!");
 
     if (amt > user?.balance)
-      return Toast.fire({ icon: "error", title: `পর্যাপ্ত ব্যালেন্স নেই` });
+      return error(`পর্যাপ্ত ব্যালেন্স নেই`);
 
     if (amt < min)
-      return Toast.fire({ icon: "error", title: `সর্বনিম্ন ${min} টাকা` });
+      return error(`সর্বনিম্ন ${min} টাকা`);
 
     if (amt > max)
-      return Toast.fire({ icon: "error", title: `সর্বোচ্চ ${max} টাকা` });
+      return error(`সর্বোচ্চ ${max} টাকা`);
 
     mutation.mutate({
       amount: amt,
       method: bankName,
       account: bankNumber,
+      transactionId, // Send Unique ID
     });
   };
 
@@ -229,6 +236,7 @@ export default function Withdraw() {
           </div>
         </div>
       </div>
+      <AlertContainer alerts={alerts} onRemove={removeAlert} />
     </div>
   );
 }

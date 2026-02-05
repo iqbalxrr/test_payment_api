@@ -18,16 +18,8 @@ import { format } from 'date-fns';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "@/lib/axios";
 
-const Toast = Swal.mixin({
-  toast: true,
-  position: "top-end",
-  showConfirmButton: false,
-  timer: 3000,
-  timerProgressBar: true,
-  customClass: {
-    popup: 'bg-slate-700 text-white'
-  }
-});
+import { useCustomAlert } from "@/hooks/useCustomAlert";
+import AlertContainer from "@/components/AlertContainer";
 
 // --- Status Badge Component (Reused from Deposit Page) ---
 const StatusBadge = ({ status }) => {
@@ -99,6 +91,7 @@ const cancelWithdrawApi = async (id) => {
 };
 
 export default function AdminWithdrawsPage() {
+  const { alerts, removeAlert, success, error } = useCustomAlert();
   const queryClient = useQueryClient();
   const [selectedStatus, setSelectedStatus] = useState('all');
   const [searchMobile, setSearchMobile] = useState(''); // Search State
@@ -121,14 +114,14 @@ export default function AdminWithdrawsPage() {
       mutationFn: approveWithdrawApi,
       onSuccess: (data) => {
           if ((data && data.ok) || (data && data.success) || (data && !data.error)) { // Check for various success indicators
-            Toast.fire({ icon: "success", title: "Withdraw Approved" });
+            success("Withdraw Approved");
             queryClient.invalidateQueries(["adminWithdraws"]);
           } else {
-             Toast.fire({ icon: "error", title: data.error || "Failed to Approve" });
+             error(data.error || "Failed to Approve");
           }
       },
       onError: (error) => {
-           Toast.fire({ icon: "error", title: error.response?.data?.error || "Server Error during approval" });
+           error(error.response?.data?.error || "Server Error during approval");
       }
   });
 
@@ -137,14 +130,14 @@ export default function AdminWithdrawsPage() {
       mutationFn: cancelWithdrawApi,
       onSuccess: (data) => {
           if (data.ok) {
-            Toast.fire({ icon: "success", title: "Withdraw Cancelled & Refunded" });
+            success("Withdraw Cancelled & Refunded");
             queryClient.invalidateQueries(["adminWithdraws"]);
           } else {
-             Toast.fire({ icon: "error", title: data.error || "Failed to Cancel/Refund" });
+             error(data.error || "Failed to Cancel/Refund");
           }
       },
       onError: (error) => {
-           Toast.fire({ icon: "error", title: error.response?.data?.error || "Server Error during cancellation" });
+           error(error.response?.data?.error || "Server Error during cancellation");
       }
   });
 
@@ -353,6 +346,7 @@ export default function AdminWithdrawsPage() {
           </div>
         )}
       </div>
+      <AlertContainer alerts={alerts} onRemove={removeAlert} />
     </div>
   );
 }

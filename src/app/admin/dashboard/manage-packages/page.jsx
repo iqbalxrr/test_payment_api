@@ -8,12 +8,8 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "@/lib/axios";
 import axios from "axios"; // For external ImgBB upload
 
-const Toast = Swal.mixin({
-  toast: true,
-  position: "top-end",
-  timer: 2500,
-  showConfirmButton: false,
-});
+import { useCustomAlert } from "@/hooks/useCustomAlert";
+import AlertContainer from "@/components/AlertContainer";
 
 // API Functions
 const fetchPackages = async () => {
@@ -38,6 +34,7 @@ const deletePackageApi = async (id) => {
 };
 
 export default function AdminManagePackages() {
+  const { alerts, removeAlert, success, error } = useCustomAlert();
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({
     id: null,
@@ -67,15 +64,15 @@ export default function AdminManagePackages() {
       mutationFn: savePackageApi,
       onSuccess: (data) => {
           if (data.ok) {
-            Toast.fire({ icon: "success", title: "Saved!" });
+            success("Saved!");
             setOpen(false);
             queryClient.invalidateQueries(["adminPackages"]);
           } else {
-             Toast.fire({ icon: "error", title: data.error || "Failed to save" });
+             error(data.error || "Failed to save");
           }
       },
       onError: (error) => {
-           Toast.fire({ icon: "error", title: error.response?.data?.error || "Error saving" });
+           error(error.response?.data?.error || "Error saving");
       }
   });
 
@@ -84,12 +81,12 @@ export default function AdminManagePackages() {
       mutationFn: deletePackageApi,
       onSuccess: (data) => {
            if (data.ok) {
-              Toast.fire({ icon: "success", title: "Deleted!" });
+              success("Deleted!");
               queryClient.invalidateQueries(["adminPackages"]);
             }
       },
        onError: (error) => {
-           Toast.fire({ icon: "error", title: "Error deleting" });
+           error("Error deleting");
       }
   });
 
@@ -112,12 +109,12 @@ export default function AdminManagePackages() {
       if (data.success) {
         return data.data.url;
       } else {
-        Toast.fire({ icon: "error", title: "Image upload failed!" });
+        error("Image upload failed!");
         return "";
       }
     } catch (err) {
       console.error(err);
-      Toast.fire({ icon: "error", title: "Error uploading image." });
+      error("Error uploading image.");
       return "";
     }
   };
@@ -160,10 +157,10 @@ export default function AdminManagePackages() {
   // ===============================
   const savePackage = () => {
     if (!form.name)
-      return Toast.fire({ icon: "warning", title: "Name required" });
+      return error("Name required");
 
-    if (!form.name)
-      return Toast.fire({ icon: "warning", title: "Name required" });
+    if (!form.amount)
+      return error("Amount required");
 
     // Include derivedTotalIncome in the payload
     saveMutation.mutate({ ...form, totalIncome: derivedTotalIncome });
@@ -293,10 +290,7 @@ export default function AdminManagePackages() {
                     const file = e.target.files[0];
                     if (!file) return;
 
-                    Toast.fire({
-                      icon: "info",
-                      title: "Uploading image...",
-                    });
+                    success("Uploading image...");
 
                     const uploadedURL = await uploadImageToImgBB(file);
 
@@ -305,10 +299,7 @@ export default function AdminManagePackages() {
                         ...prev,
                         image: uploadedURL,
                       }));
-                      Toast.fire({
-                        icon: "success",
-                        title: "Image uploaded!",
-                      });
+                      success("Image uploaded!");
                     }
                   }}
                   className="w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white"
@@ -336,6 +327,7 @@ export default function AdminManagePackages() {
           </div>
         </div>
       )}
+      <AlertContainer alerts={alerts} onRemove={removeAlert} />
     </div>
   );
 }

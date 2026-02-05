@@ -25,16 +25,8 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "@/lib/axios";
 
 // --- Toast Setup ---
-const Toast = Swal.mixin({
-  toast: true,
-  position: "top-end",
-  showConfirmButton: false,
-  timer: 3000,
-  timerProgressBar: true,
-  customClass: {
-    popup: 'bg-slate-700 text-white'
-  }
-});
+import { useCustomAlert } from "@/hooks/useCustomAlert";
+import AlertContainer from "@/components/AlertContainer";
 
 // --- CompactDetailItem ---
 const CompactDetailItem = ({ label, value, icon: Icon, highlight = false }) => (
@@ -67,6 +59,7 @@ export default function AdminManageUsersPage() {
   // States for Filter and Pagination
   const [filterText, setFilterText] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
+  const { alerts, removeAlert, success, error } = useCustomAlert();
 
   // States for Balance Modal
   const [modalOpen, setModalOpen] = useState(false);
@@ -86,16 +79,16 @@ export default function AdminManageUsersPage() {
       mutationFn: updateUserBalance,
       onSuccess: (data) => {
           if (data.ok) {
-            Toast.fire({ icon: "success", title: data.message });
+            success(data.message);
             setModalOpen(false);
             queryClient.invalidateQueries(["adminUsers"]); // Refresh data
           } else {
-            Toast.fire({ icon: "error", title: data.error || "Balance update failed" });
+            error(data.error || "Balance update failed");
           }
       },
       onError: (error) => {
           const errorMessage = error.response?.data?.error || "Server Error during balance update";
-          Toast.fire({ icon: "error", title: errorMessage });
+          error(errorMessage);
       }
   });
 
@@ -149,7 +142,7 @@ export default function AdminManageUsersPage() {
 
     const numericAmount = parseFloat(amount);
     if (isNaN(numericAmount) || numericAmount <= 0) {
-        Toast.fire({ icon: "error", title: "Please enter a valid amount (> 0)" });
+        error("Please enter a valid amount (> 0)");
         return;
     }
 
@@ -187,7 +180,7 @@ export default function AdminManageUsersPage() {
         setAvailablePackages(resPkgs.data.packages || []);
         
     } catch (err) {
-        Toast.fire({ icon: "error", title: "Failed to load package info" });
+        error("Failed to load package info");
     } finally {
         setPkgLoading(false);
     }
@@ -196,7 +189,7 @@ export default function AdminManageUsersPage() {
   // ➕ Activate Package
   const handleActivatePackage = async () => {
     if (!selectedPkgId) {
-        Toast.fire({ icon: "warning", title: "Please select a package" });
+        error("Please select a package");
         return;
     }
     try {
@@ -207,14 +200,14 @@ export default function AdminManageUsersPage() {
             packageId: selectedPkgId
         });
         if (res.data.ok) {
-            Toast.fire({ icon: "success", title: res.data.message });
+            success(res.data.message);
             // Refresh Active List
             openPackageModal(selectedUser);
         } else {
-            Toast.fire({ icon: "error", title: res.data.error });
+            error(res.data.error);
         }
     } catch (err) {
-        Toast.fire({ icon: "error", title: err.response?.data?.error || "Failed to activate" });
+        error(err.response?.data?.error || "Failed to activate");
     } finally {
         setPkgLoading(false);
     }
@@ -230,14 +223,14 @@ export default function AdminManageUsersPage() {
             orderId
         });
         if (res.data.ok) {
-            Toast.fire({ icon: "success", title: res.data.message });
+            success(res.data.message);
             // Refresh Active List
             openPackageModal(selectedUser);
         } else {
-            Toast.fire({ icon: "error", title: res.data.error });
+            error(res.data.error);
         }
     } catch (err) {
-        Toast.fire({ icon: "error", title: err.response?.data?.error || "Failed to deactivate" });
+        error(err.response?.data?.error || "Failed to deactivate");
     } finally {
         setPkgLoading(false);
     }
@@ -259,7 +252,7 @@ export default function AdminManageUsersPage() {
   const handlePasswordUpdate = async (e) => {
     e.preventDefault();
     if (!newPassword || newPassword.length < 6) {
-        Toast.fire({ icon: "error", title: "Password must be at least 6 characters" });
+        error("Password must be at least 6 characters");
         return;
     }
 
@@ -285,13 +278,13 @@ export default function AdminManageUsersPage() {
         });
 
         if (res.data.ok) {
-            Toast.fire({ icon: "success", title: res.data.message });
+            success(res.data.message);
             setPasswordModalOpen(false);
         } else {
-            Toast.fire({ icon: "error", title: res.data.error });
+            error(res.data.error);
         }
     } catch (err) {
-        Toast.fire({ icon: "error", title: err.response?.data?.error || "Failed to update password" });
+        error(err.response?.data?.error || "Failed to update password");
     } finally {
         setPassLoading(false);
     }
@@ -710,6 +703,7 @@ export default function AdminManageUsersPage() {
           </div>
         </div>
       )}
+      <AlertContainer alerts={alerts} onRemove={removeAlert} />
     </div>
   );
 }

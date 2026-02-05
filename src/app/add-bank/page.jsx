@@ -10,19 +10,8 @@ import {
 import Link from "next/link";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "@/lib/axios";
-
-// Toast
-const Toast = Swal.mixin({
-  toast: true,
-  position: "top-end",
-  showConfirmButton: false,
-  timer: 5000,
-  timerProgressBar: false,
-  didOpen: (toast) => {
-    toast.onmouseenter = Swal.stopTimer;
-    toast.onmouseleave = Swal.resumeTimer;
-  },
-});
+import { useCustomAlert } from "@/hooks/useCustomAlert";
+import AlertContainer from "@/components/AlertContainer";
 
 const submitBindCard = async (data) => {
     const response = await api.post("/bindcard/edit", data);
@@ -33,6 +22,7 @@ export default function BindCard() {
   const { user, refreshUser, loading } = useAuth();
   const queryClient = useQueryClient();
   const [showBankModal, setShowBankModal] = useState(false);
+  const { alerts, removeAlert, success, error } = useCustomAlert();
 
   useEffect(() => {
     if (!loading && !user) {
@@ -51,30 +41,27 @@ export default function BindCard() {
       mutationFn: submitBindCard,
       onSuccess: async (data, variables) => {
           if (data.ok) {
-            Toast.fire({
-                icon: "success",
-                title: binded ? "সফলভাবে আপডেট হয়েছে!" : "সফলভাবে সংরক্ষণ করা হয়েছে!",
-            });
+            success(binded ? "সফলভাবে আপডেট হয়েছে!" : "সফলভাবে সংরক্ষণ করা হয়েছে!");
             await refreshUser();
             queryClient.invalidateQueries(["user"]);
           } else {
-             Toast.fire({ icon: "error", title: data.error || "ত্রুটি!" });
+             error(data.error || "ত্রুটি!");
           }
       },
       onError: (error) => {
          const errorMessage = error.response?.data?.error || "ত্রুটি!";
-          Toast.fire({ icon: "error", title: errorMessage });
+          error(errorMessage);
       }
   });
 
   // Submit
   const handleSubmit = async () => {
     if (!name || !number || !bankName) {
-      return Toast.fire({ icon: "error", title: "সব ফিল্ড পূরণ করুন!" });
+      return error("সব ফিল্ড পূরণ করুন!");
     }
 
     if (number.length < 10 || isNaN(Number(number))) {
-      return Toast.fire({ icon: "error", title: "সঠিক অ্যাকাউন্ট নাম্বার দিন!" });
+      return error("সঠিক অ্যাকাউন্ট নাম্বার দিন!");
     }
 
     mutation.mutate({ name, number, bankName });
@@ -268,6 +255,7 @@ export default function BindCard() {
           animation: slide-up 0.3s ease-out;
         }
       `}</style>
+      <AlertContainer alerts={alerts} onRemove={removeAlert} />
     </div>
   );
 }

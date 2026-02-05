@@ -1,18 +1,18 @@
 import { NextResponse } from "next/server";
 import getDB from "@/lib/mongodb";
 import { ObjectId } from "mongodb";
-import { verifyToken } from "@/lib/auth"; // Assuming you have an admin verify middleware or check
+import { verifyAdminToken } from "@/lib/auth"; // Assuming you have an admin verify middleware or check
 
 export async function POST(req) {
   try {
     // 1. Admin Auth Check
-    const token = req.cookies.get("token")?.value;
+    const token = req.cookies.get("adminToken")?.value;
     if (!token) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-    const decoded = verifyToken(token);
+    const decoded = verifyAdminToken(token);
     // In a real app, you should check if the user is an admin.
     // For now assuming the admin page is protected or we trust the route structure if middleware protects it.
-     if (!decoded) return NextResponse.json({ error: "Invalid Token" }, { status: 401 });
+     if (!decoded || decoded.role !== "admin") return NextResponse.json({ error: "Invalid Token" }, { status: 401 });
      
      // Quick admin check if possible (optional but recommended)
      // const { db } = await getDB();

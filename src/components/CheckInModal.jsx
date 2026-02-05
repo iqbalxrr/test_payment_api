@@ -7,14 +7,8 @@ import { DotLottieReact } from "@lottiefiles/dotlottie-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "@/lib/axios";
-
-const Toast = Swal.mixin({
-  toast: true,
-  position: "top-end",
-  showConfirmButton: false,
-  timer: 5000,
-  timerProgressBar: true,
-});
+import { useCustomAlert } from "@/hooks/useCustomAlert";
+import AlertContainer from "@/components/AlertContainer";
 
 const submitCheckIn = async () => {
     const response = await api.post("/checkin");
@@ -26,6 +20,7 @@ export default function CheckInModal({ closeModal }) {
   const { user } = useAuth();
   const rewardAmount = 10;
   const queryClient = useQueryClient();
+  const { alerts, removeAlert, success, error } = useCustomAlert();
 
   const mutation = useMutation({
       mutationFn: submitCheckIn,
@@ -47,10 +42,7 @@ export default function CheckInModal({ closeModal }) {
       },
       onError: (error) => {
           const errorMessage = error.response?.data?.error || "কিছু সমস্যা হয়েছে";
-          Toast.fire({
-            icon: "error",
-            title: errorMessage,
-          });
+          error(errorMessage);
       },
       onSettled: () => {
           // Additional cleanup if needed
@@ -140,6 +132,7 @@ export default function CheckInModal({ closeModal }) {
           </div>
         </div>
       </div>
+      <AlertContainer alerts={alerts} onRemove={removeAlert} />
     </>
   );
 }

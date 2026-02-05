@@ -10,20 +10,14 @@ import {
 } from "react-icons/fi";
 import Swal from "sweetalert2";
 import api from "@/lib/axios";
+import { useCustomAlert } from "@/hooks/useCustomAlert";
+import AlertContainer from "@/components/AlertContainer";
 
 // Fetcher function using Axios
 const fetchTeamData = async () => {
   const response = await api.get("/team");
   return response.data;
 };
-
-const Toast = Swal.mixin({
-  toast: true,
-  position: "top-end",
-  showConfirmButton: false,
-  timer: 5000,
-  timerProgressBar: false,
-});
 
 const LevelBadge = ({ level, active, onClick }) => {
   const colors = [
@@ -52,6 +46,7 @@ const LevelBadge = ({ level, active, onClick }) => {
 export default function MyTeam() {
   const { user, loading } = useAuth();
   const [activeTab, setActiveTab] = useState(1);
+  const { alerts, removeAlert, success } = useCustomAlert();
 
   const { data: resData, isLoading } = useQuery({
     queryKey: ["team", user?._id],
@@ -69,10 +64,7 @@ export default function MyTeam() {
   const copyToClipboard = (text, type) => {
     if (!text) return;
     navigator.clipboard.writeText(text);
-    Toast.fire({
-      icon: "success",
-      title: `${type} কপি হয়েছে!`,
-    });
+    success(`${type} কপি হয়েছে!`);
   };
 
   const maskNumber = (number) => {
@@ -229,6 +221,7 @@ export default function MyTeam() {
             </div>
         </div>
       </div>
+      <AlertContainer alerts={alerts} onRemove={removeAlert} />
     </div>
   );
 }

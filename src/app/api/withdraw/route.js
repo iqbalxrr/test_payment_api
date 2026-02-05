@@ -11,7 +11,7 @@ export async function POST(req) {
     const decoded = verifyToken(token);
     if (!decoded) return NextResponse.json({ error: "Invalid token" }, { status: 401 });
 
-    const { amount, method, account } = await req.json();
+    const { amount, method, account, transactionId } = await req.json();
     const withdrawAmount = Number(amount);
 
     // ১. সময় চেক
@@ -35,26 +35,6 @@ export async function POST(req) {
 
     const user = await users.findOne({ _id: new ObjectId(decoded.userId) });
     if (!user) return NextResponse.json({ error: "User not found" }, { status: 404 });
-
-    // 🔥 Fix: Atomic Lock for Double Request Protection (10s cooldown)
-    const lockTime = new Date(Date.now() - 10000); // 10 seconds ago
-    const lockResult = await users.updateOne(
-      { 
-        _id: user._id, 
-        $or: [
-          { lastWithdrawTry: { $exists: false } }, 
-          { lastWithdrawTry: { $lt: lockTime } }
-        ]
-      },
-      { $set: { lastWithdrawTry: new Date() } }
-    );
-
-    if (lockResult.modifiedCount === 0) {
-      return NextResponse.json(
-        { error: "অনুগ্রহ করে ১০ সেকেন্ড অপেক্ষা করুন পরবর্তী রিকোয়েস্টের জন্য।" },
-        { status: 429 }
-      );
-    }
 
     // 🔥 Check for Admin Activated Packages
     const hasAdminPackage = await db.collection("orders").countDocuments({ 
@@ -87,20 +67,27 @@ export async function POST(req) {
       );
     }
 
-    // ৩. ব্যালেন্স কাটা (Atomic Update) ///
+    // ٣. ব্যালেন্স কাটা (Atomic Update with Idempotency)
+    // We check if balance is sufficient AND if this transactionId was NOT already processed
     const updateResult = await users.updateOne(
       { 
         _id: user._id, 
-        balance: { $gte: withdrawAmount } 
+        balance: { $gte: withdrawAmount },
+        ...(transactionId ? { lastTransactionId: { $ne: transactionId } } : {})
       },
       { 
-        $inc: { balance: -withdrawAmount } 
+        $inc: { balance: -withdrawAmount },
+        ...(transactionId ? { $set: { lastTransactionId: transactionId } } : {})
       }
     );
 
     if (updateResult.modifiedCount === 0) {
+        // We can't easily distinguish between "Insufficient Balance" and "Duplicate Transaction" 
+        // without a second query, but both mean "Don't Process".
+        // Let's check balance to give better error message? No, keep it simple/safe.
+        
       return NextResponse.json(
-        { error: "পর্যাপ্ত ব্যালেন্স নেই অথবা প্রসেসটি ইতিমধ্যে সম্পন্ন হয়েছে" },
+        { error: "ব্যালেন্স অপর্যাপ্ত অথবা রিকোয়েস্টটি ইতিমধ্যে প্রসেস হয়েছে।" },
         { status: 400 }
       );
     }
