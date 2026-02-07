@@ -388,10 +388,21 @@ export default function AdminManageUsersPage() {
                               icon={FiDollarSign} 
                           />
                           <CompactDetailItem 
-                              label="Earnings Total" 
+                              label="Package Income" 
                               value={`${user.earnedIncome || 0} ৳`} 
                               icon={FiTrendingUp} 
                           />
+                          <CompactDetailItem 
+                              label="Daily Check-in" 
+                              value={`${user.dailyCheckinIncome || 0} ৳`} 
+                              icon={FiCalendar} 
+                          />
+                          <CompactDetailItem 
+                              label="Total Income" 
+                              value={`${user.earnedIncome || 0 + user.dailyCheckinIncome || 0} ৳`} 
+                              icon={FiTrendingUp} 
+                          />
+
                           <CompactDetailItem 
                               label="Total Refers" 
                               value={`${user.totalRefers || 0}`} 
@@ -402,16 +413,12 @@ export default function AdminManageUsersPage() {
                               value={`${user.totalWithdraw || 0} ৳`} 
                               icon={FiCalendar} 
                           />
-                          <CompactDetailItem 
-                              label="Daily Check-in" 
-                              value={`${user.dailyCheckinIncome || 0} ৳`} 
-                              icon={FiCalendar} 
-                          />
-                          <CompactDetailItem 
+
+                          {/* <CompactDetailItem 
                               label="Tasks Completed" 
                               value={user.tasksCompleted?.length || 0} 
                               icon={FiCheckSquare} 
-                          />
+                          /> */}
                       </div>
                       
                       {/* Bottom Section: Bind Card Info */}
