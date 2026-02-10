@@ -30,9 +30,9 @@ export default function LoginPage() {
             window.location.href = "/";
         }, 800);
     },
-    onError: (error) => {
-        const errorMessage = error.response?.data?.error || "সঠিক তথ্য দিন!";
-        error(errorMessage);
+    onError: (err) => {
+      const errorMessage = err.response?.data?.error || "সঠিক তথ্য দিন!";
+      error(errorMessage);
     }
   });
 

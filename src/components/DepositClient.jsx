@@ -157,6 +157,23 @@ export default function DepositClient() {
 
 
 
+  // Set default payment method based on availability
+  useEffect(() => {
+    if (Object.keys(paymentInfo).length === 0) return;
+
+    // Check if bKash has numbers
+    const bKashHasNumbers = paymentInfo.bKash?.numbers?.length > 0;
+    const nagadHasNumbers = paymentInfo.Nagad?.numbers?.length > 0;
+
+    if (bKashHasNumbers) {
+      setPaymentMethod("bKash");
+    } else if (nagadHasNumbers) {
+      setPaymentMethod("Nagad");
+    } else {
+      setPaymentMethod("bKash"); // Fallback to bKash if both are empty
+    }
+  }, [paymentInfo]);
+
   // Initial random number + auto change every 5 minutes
   useEffect(() => {
     // Function to set a new random number
@@ -242,13 +259,16 @@ export default function DepositClient() {
 
           {/* Payment Method */}
           <div className="flex rounded-xl">
-            {Object.keys(paymentInfo).map((key) => (
+            {Object.keys(paymentInfo).map((key) => {
+              const isDisabled = !paymentInfo[key]?.numbers || paymentInfo[key].numbers.length === 0;
+              return (
               <button
                 key={key}
-                onClick={() => setPaymentMethod(key)}
+                onClick={() => !isDisabled && setPaymentMethod(key)}
+                disabled={isDisabled}
                 className={`w-full py-4 text-sm bg-white font-semibold rounded-lg flex items-center justify-center gap-2 transition-all duration-300 ${
                   paymentMethod === key ? "border border-green-700" : ""
-                }`}
+                } ${isDisabled ? "opacity-50 cursor-not-allowed" : ""}`}
               >
                 <span
                   className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
@@ -270,7 +290,8 @@ export default function DepositClient() {
                 />
                 {paymentInfo[key].name}
               </button>
-            ))}
+            );
+            })}
           </div>
 
           <div className="flex justify-between items-start gap-2 py-3">

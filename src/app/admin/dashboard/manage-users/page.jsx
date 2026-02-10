@@ -399,7 +399,7 @@ export default function AdminManageUsersPage() {
                           />
                           <CompactDetailItem 
                               label="Total Income" 
-                              value={`${user.earnedIncome || 0 + user.dailyCheckinIncome || 0} ৳`} 
+                              value={`${((Number(user.earnedIncome) || 0) + (Number(user.dailyCheckinIncome) || 0) + (Number(user.level1Income) || 0) + (Number(user.level2Income) || 0) + (Number(user.level3Income) || 0) + (Number(user.level4Income) || 0) + (Number(user.level5Income) || 0)).toFixed(2)} ৳`} 
                               icon={FiTrendingUp} 
                           />
 
