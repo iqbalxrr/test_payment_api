@@ -26,15 +26,28 @@ export default function MyPurchases() {
   }, [loading, user]);
 
   // TanStack Query replacement for SWR
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, refetch } = useQuery({
     queryKey: ["myOrders"],
     queryFn: fetchMyOrders,
     enabled: !!user, // Only fetch if user is logged in
-    refetchInterval: 60000, 
-    refetchOnWindowFocus: true,
+    refetchInterval: 5000, // Refetch every 5 seconds for real-time updates
+    refetchOnWindowFocus: "stale", // Refetch if data is stale when window is focused
+    staleTime: 3000, // Data is considered stale after 3 seconds
   });
 
   const orders = data?.orders || [];
+  
+  // Auto-refetch when page becomes visible
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        refetch();
+      }
+    };
+    
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () => document.removeEventListener("visibilitychange", handleVisibilityChange);
+  }, [refetch]);
 
   // Countdown Logic
   const getTimeLeft = (nextPayout) => {

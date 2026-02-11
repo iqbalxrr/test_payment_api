@@ -195,7 +195,7 @@ export default function MyTeam() {
                 teamData.history
                 .filter((h) => h.level === activeTab)
                 .map((h, idx) => (
-                    <div key={idx} className="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm flex flex-col gap-3">
+                    <div key={`level-${h.level}-${h.time}-${h.mobile}`} className="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm flex flex-col gap-3">
                         <div className="flex justify-between items-center text-sm">
                             <span className="text-slate-400 font-medium">সময়</span>
                             <span className="text-slate-700 font-semibold">{new Date(h.time).toLocaleString()}</span>

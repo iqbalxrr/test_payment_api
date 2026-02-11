@@ -41,7 +41,6 @@ export async function distributeReferral(userId, amount) {
     await history.insertOne({
       referrerId: referrer._id,
       depositorId: currentUser._id,
-      mobile:currentUser.mobile,
       level,
       depositAmount: amount,
       commissionEarned: reward,

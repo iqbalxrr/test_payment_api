@@ -87,7 +87,30 @@ export async function GET(req) {
           },
         ])
         .toArray(),
-      history.find({ referrerId: userId }).sort({ createdAt: -1 }).toArray(),
+      history
+        .aggregate([
+          { $match: { referrerId: userId } },
+          { $sort: { createdAt: -1 } },
+          {
+            $lookup: {
+              from: "users",
+              localField: "depositorId",
+              foreignField: "_id",
+              as: "depositorUser"
+            }
+          },
+          { $unwind: "$depositorUser" },
+          {
+            $project: {
+              level: 1,
+              depositAmount: 1,
+              commissionEarned: 1,
+              createdAt: 1,
+              mobile: "$depositorUser.mobile"
+            }
+          }
+        ])
+        .toArray(),
     ]);
 
     // ডিপোজিট ডাটা ফরম্যাটিং
@@ -135,7 +158,7 @@ export async function GET(req) {
         },
         history: levelHistory.map((h) => ({
           level: h.level,
-          mobile: h.mobile,
+          mobile: h.mobile || "Unknown",
           deposit: h.depositAmount,
           commission: h.commissionEarned,
           time: h.createdAt,

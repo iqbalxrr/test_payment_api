@@ -126,11 +126,15 @@ export default function DepositClient() {
               name: "bKash",
               numbers: paymentMethodsData.data?.bKash || [],
               logo: "/bakash.webp",
+              labelImage: "/label-1.webp",
+              guideImage: "/guide-1.webp",
             },
             Nagad: {
               name: "Nagad",
               numbers: paymentMethodsData.data?.nagad || [],
               logo: "/nagad.webp",
+              labelImage: "/label-2.webp",
+              guideImage: "/guide-2.webp",
             },
           };
     }
@@ -316,7 +320,7 @@ export default function DepositClient() {
                   <p className="font-semibold">{t.guideStep1Title}</p>
                 </div>
                 <Image
-                  src="/label-1.webp"
+                  src={paymentInfo[paymentMethod]?.labelImage || "/label-1.webp"}
                   alt="step1"
                   width={0}
                   height={0}
@@ -335,7 +339,7 @@ export default function DepositClient() {
                   <p className="font-semibold">{t.guideStep2Title}</p>
                 </div>
                 <Image
-                  src="/guide-1.webp"
+                  src={paymentInfo[paymentMethod]?.guideImage || "/guide-1.webp"}
                   alt="step2"
                   width={0}
                   height={0}
@@ -385,9 +389,14 @@ export default function DepositClient() {
                   </button>
                 </div>
 
-                <div className="text-center flex gap-2 bg-[#FCF2F1] p-4 rounded-lg">
-                  <Image src="/sprites2.png" alt="" width={20} height={20} />
-                  <p className="text-[#FF6771] font-semibold text-sm">
+                <div className="flex items-center gap-2 bg-[#FCF2F1] p-4 rounded-lg">
+                  <Image 
+                    src={paymentMethod === "Nagad" ? "/sprites3.png" : "/sprites2.png"} 
+                    alt="" 
+                    width={40} 
+                    height={40} 
+                  />
+                  <p className="text-[#FF6771]  font-semibold text-sm">
                     {t.cashOutInstruction}
                   </p>
                 </div>
