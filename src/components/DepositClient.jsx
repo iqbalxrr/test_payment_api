@@ -16,10 +16,14 @@ const translations = {
    detailsCollapse: "সংকুচিত করুন",
 
     // SHOW GUIDE (BN)
-    guideStep1Title:
-      "অ্যাকাউন্ট নম্বর কপি করুন এবং 'ক্যাশ আউট' ব্যবহার করে বিকাশ-এ পেমেন্ট করুন।",
-    guideStep2Title:
-      "বিকাশের TrxID কপি করুন এবং এই পৃষ্ঠায় ফিরে এসে প্রবেশ করুন।",
+    guideStep1Title: (method) =>
+      `অ্যাকাউন্ট নম্বর কপি করুন এবং 'ক্যাশ আউট' ব্যবহার করে ${
+        method === "Nagad" ? "নগদ" : "বিকাশ"
+      }-এ পেমেন্ট করুন।`,
+    guideStep2Title: (method) =>
+      `${
+        method === "Nagad" ? "নগদ" : "বিকাশ"
+      }-এর TrxID কপি করুন এবং এই পৃষ্ঠায় ফিরে এসে প্রবেশ করুন।`,
     guideClose: "বন্ধ করুন",
 
     step1Title: (method) =>
@@ -50,10 +54,12 @@ const translations = {
    detailsCollapse: "Collapse",
 
     // SHOW GUIDE (EN)
-    guideStep1Title:
-      "Copy the account number and go to bKash to make the payment using 'Cash Out'.",
-    guideStep2Title:
-      "Copy the bKash TrxID and return to this page to enter it.",
+    guideStep1Title: (method) =>
+      `Copy the account number and go to ${
+        method === "Nagad" ? "Nagad" : "bKash"
+      } to make the payment using 'Cash Out'`,
+    guideStep2Title: (method) =>
+      `Copy the ${method} TrxID and return to this page to enter it`,
     guideClose: "Close",
 
     step1Title: (method) => `This ${method} number only accepts Cash Out`,
@@ -106,6 +112,7 @@ export default function DepositClient() {
   const [paymentMethod, setPaymentMethod] = useState("bKash");
   const [trxId, setTrxId] = useState("");
   const [randomNumber, setRandomNumber] = useState("");
+  const [prevPaymentInfo, setPrevPaymentInfo] = useState(null);
   const [language, setLanguage] = useState("bn"); // 'bn' for Bangla, 'en' for English
   const { alerts, removeAlert, success, error } = useCustomAlert();
 
@@ -141,6 +148,28 @@ export default function DepositClient() {
     return {};
   }, [paymentMethodsData]);
 
+  // Adjust paymentMethod when paymentInfo changes (Data Loaded/Updated)
+  if (paymentInfo !== prevPaymentInfo) {
+    setPrevPaymentInfo(paymentInfo);
+    
+    if (Object.keys(paymentInfo).length > 0) {
+        // Check availability of the currently selected method
+        const currentMethodHasNumbers = paymentInfo[paymentMethod]?.numbers?.length > 0;
+
+        // If the current method is invalid, try to find a fallback
+        if (!currentMethodHasNumbers) {
+            const bKashHasNumbers = paymentInfo.bKash?.numbers?.length > 0;
+            const nagadHasNumbers = paymentInfo.Nagad?.numbers?.length > 0;
+
+            if (bKashHasNumbers) {
+              setPaymentMethod("bKash"); 
+            } else if (nagadHasNumbers) {
+              setPaymentMethod("Nagad");
+            }
+        }
+    }
+  }
+
   // Mutation
   const mutation = useMutation({
       mutationFn: submitDeposit,
@@ -161,22 +190,7 @@ export default function DepositClient() {
 
 
 
-  // Set default payment method based on availability
-  useEffect(() => {
-    if (Object.keys(paymentInfo).length === 0) return;
 
-    // Check if bKash has numbers
-    const bKashHasNumbers = paymentInfo.bKash?.numbers?.length > 0;
-    const nagadHasNumbers = paymentInfo.Nagad?.numbers?.length > 0;
-
-    if (bKashHasNumbers) {
-      setPaymentMethod("bKash");
-    } else if (nagadHasNumbers) {
-      setPaymentMethod("Nagad");
-    } else {
-      setPaymentMethod("bKash"); // Fallback to bKash if both are empty
-    }
-  }, [paymentInfo]);
 
   // Initial random number + auto change every 5 minutes
   useEffect(() => {
@@ -317,7 +331,7 @@ export default function DepositClient() {
                   <span className="bg-green-100 border border-green-800 text-green-800 w-9 h-6 rounded-full flex items-center justify-center font-bold">
                     1
                   </span>
-                  <p className="font-semibold">{t.guideStep1Title}</p>
+                  <p className="font-semibold">{t.guideStep1Title(paymentMethod)}</p>
                 </div>
                 <Image
                   src={paymentInfo[paymentMethod]?.labelImage || "/label-1.webp"}
@@ -336,7 +350,7 @@ export default function DepositClient() {
                   <span className="bg-green-100 border border-green-800 text-green-800 w-7 h-6 rounded-full flex items-center justify-center font-bold">
                     2
                   </span>
-                  <p className="font-semibold">{t.guideStep2Title}</p>
+                  <p className="font-semibold">{t.guideStep2Title(paymentMethod)}</p>
                 </div>
                 <Image
                   src={paymentInfo[paymentMethod]?.guideImage || "/guide-1.webp"}

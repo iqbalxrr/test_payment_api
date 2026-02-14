@@ -38,23 +38,23 @@ export async function GET(req) {
     ] = await Promise.all([
       users
         .find({ referBy: userId })
-        .project({ mobile: 1, createdAt: 1 })
+        .project({ mobile: 1, createdAt: 1, depositCount: 1 })
         .toArray(),
       users
         .find({ referBy2: userId })
-        .project({ mobile: 1, createdAt: 1 })
+        .project({ mobile: 1, createdAt: 1, depositCount: 1 })
         .toArray(),
       users
         .find({ referBy3: userId })
-        .project({ mobile: 1, createdAt: 1 })
+        .project({ mobile: 1, createdAt: 1, depositCount: 1 })
         .toArray(),
       users
         .find({ referBy4: userId })
-        .project({ mobile: 1, createdAt: 1 })
+        .project({ mobile: 1, createdAt: 1, depositCount: 1 })
         .toArray(),
       users
         .find({ referBy5: userId })
-        .project({ mobile: 1, createdAt: 1 })
+        .project({ mobile: 1, createdAt: 1, depositCount: 1 })
         .toArray(),
       users.findOne(
         { _id: userId },
@@ -69,13 +69,8 @@ export async function GET(req) {
           },
         }
       ),
-      history
-        .aggregate([
-          { $match: { referrerId: userId } },
-          { $group: { _id: { depositorId: "$depositorId", level: "$level" } } },
-          { $group: { _id: "$_id.level", count: { $sum: 1 } } },
-        ])
-        .toArray(),
+      // history.aggregate(...) REMOVED - We now calculate this from users data
+      Promise.resolve([]), 
       history
         .aggregate([
           { $match: { referrerId: userId, createdAt: { $gte: startOfToday } } },
@@ -89,37 +84,37 @@ export async function GET(req) {
         .toArray(),
       history
         .aggregate([
-          { $match: { referrerId: userId } },
-          { $sort: { createdAt: -1 } },
-          {
-            $lookup: {
-              from: "users",
-              localField: "depositorId",
-              foreignField: "_id",
-              as: "depositorUser"
+            { $match: { referrerId: userId } },
+            { $sort: { createdAt: -1 } },
+            {
+              $lookup: {
+                from: "users",
+                localField: "depositorId",
+                foreignField: "_id",
+                as: "depositorUser"
+              }
+            },
+            { $unwind: { path: "$depositorUser", preserveNullAndEmptyArrays: true } }, 
+            {
+              $project: {
+                level: 1,
+                depositAmount: 1,
+                commissionEarned: 1,
+                createdAt: 1,
+                mobile: { $ifNull: ["$depositorUser.mobile", "Unknown"] }
+              }
             }
-          },
-          { $unwind: "$depositorUser" },
-          {
-            $project: {
-              level: 1,
-              depositAmount: 1,
-              commissionEarned: 1,
-              createdAt: 1,
-              mobile: "$depositorUser.mobile"
-            }
-          }
-        ])
+          ])
         .toArray(),
     ]);
 
-    // ডিপোজিট ডাটা ফরম্যাটিং
+    // ডিপোজিট ডাটা ফরম্যাটিং (Revised Logic)
     const depositedCounts = {
-      level1: depositedUsersCount.find((c) => c._id === 1)?.count || 0,
-      level2: depositedUsersCount.find((c) => c._id === 2)?.count || 0,
-      level3: depositedUsersCount.find((c) => c._id === 3)?.count || 0,
-      level4: depositedUsersCount.find((c) => c._id === 4)?.count || 0,
-      level5: depositedUsersCount.find((c) => c._id === 5)?.count || 0,
+      level1: level1.filter(u => u.depositCount > 0).length,
+      level2: level2.filter(u => u.depositCount > 0).length,
+      level3: level3.filter(u => u.depositCount > 0).length,
+      level4: level4.filter(u => u.depositCount > 0).length,
+      level5: level5.filter(u => u.depositCount > 0).length,
     };
 
     // আজকের ইনকাম ডাটা ফরম্যাটিং

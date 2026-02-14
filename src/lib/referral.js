@@ -40,7 +40,7 @@ export async function distributeReferral(userId, amount) {
     // SAVE LEVEL HISTORY
     await history.insertOne({
       referrerId: referrer._id,
-      depositorId: currentUser._id,
+      depositorId: new ObjectId(userId),
       level,
       depositAmount: amount,
       commissionEarned: reward,
