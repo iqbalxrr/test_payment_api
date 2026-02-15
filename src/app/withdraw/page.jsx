@@ -71,7 +71,7 @@ export default function Withdraw() {
   }, [authLoading, user]);
 
   // Don't render content while checking authentication
-  if (authLoading) {
+  if (authLoading && !user) {
     return null;
   }
 

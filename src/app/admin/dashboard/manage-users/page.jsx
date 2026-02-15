@@ -441,16 +441,35 @@ export default function AdminManageUsersPage() {
                           )}
                       </div>
                       
-                      {/* Action Buttons */}
-                      <div className="grid grid-cols-2 gap-2 mb-3 bg-slate-700/50 p-2 rounded">
-                    <p className="text-xs text-gray-400">Total Income: <span className="text-white font-bold">{user.level1Income + user.level2Income + user.level3Income + user.level4Income + user.level5Income || 0}</span></p>
-                    <p className="text-xs text-gray-400">L1: <span className="text-yellow-400">{user.level1Income || 0}</span></p>
-                    <p className="text-xs text-gray-400">L2: <span className="text-yellow-400">{user.level2Income || 0}</span></p>
-                    <p className="text-xs text-gray-400">L3: <span className="text-yellow-400">{user.level3Income || 0}</span></p>
-                    <p className="text-xs text-gray-400">L4: <span className="text-yellow-400">{user.level4Income || 0}</span></p>
-                    <p className="text-xs text-gray-400">L5: <span className="text-yellow-400">{user.level5Income || 0}</span></p>
-                  </div>
-                  
+                     {/* Bottom Section: Income & Deposit Details */}
+                     <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mb-3">
+                        {/* Income Column */}
+                        <div className="bg-slate-700/50 p-2 rounded">
+                            <p className="text-xs text-gray-400 border-b border-gray-600 pb-1 mb-1">Commission Income</p>
+                            <p className="text-xs text-gray-400">Total: <span className="text-white font-bold">{(user.level1Income + user.level2Income + user.level3Income + user.level4Income + user.level5Income || 0).toFixed(2)}</span></p>
+                            <div className="grid grid-cols-2 gap-x-1">
+                                <p className="text-[10px] text-gray-400">L1: <span className="text-yellow-400">{user.level1Income || 0}</span></p>
+                                <p className="text-[10px] text-gray-400">L2: <span className="text-yellow-400">{user.level2Income || 0}</span></p>
+                                <p className="text-[10px] text-gray-400">L3: <span className="text-yellow-400">{user.level3Income || 0}</span></p>
+                                <p className="text-[10px] text-gray-400">L4: <span className="text-yellow-400">{user.level4Income || 0}</span></p>
+                                <p className="text-[10px] text-gray-400">L5: <span className="text-yellow-400">{user.level5Income || 0}</span></p>
+                            </div>
+                        </div>
+
+                        {/* Deposit Column */}
+                        <div className="bg-slate-700/50 p-2 rounded">
+                            <p className="text-xs text-gray-400 border-b border-gray-600 pb-1 mb-1">Team Deposit</p>
+                            <p className="text-xs text-gray-400">Total: <span className="text-white font-bold">{user.totalTeamDeposit || 0}</span></p>
+                            <div className="grid grid-cols-2 gap-x-1">
+                                <p className="text-[10px] text-gray-400">L1: <span className="text-teal-400">{user.level1Deposit || 0}</span></p>
+                                <p className="text-[10px] text-gray-400">L2: <span className="text-teal-400">{user.level2Deposit || 0}</span></p>
+                                <p className="text-[10px] text-gray-400">L3: <span className="text-teal-400">{user.level3Deposit || 0}</span></p>
+                                <p className="text-[10px] text-gray-400">L4: <span className="text-teal-400">{user.level4Deposit || 0}</span></p>
+                                <p className="text-[10px] text-gray-400">L5: <span className="text-teal-400">{user.level5Deposit || 0}</span></p>
+                            </div>
+                        </div>
+                     </div>
+                    {/* Action Buttons */}
                   <div className="flex gap-2 mt-4">
                         <button
                             onClick={() => openBalanceModal(user)}
