@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import Image from "next/image";
 import { FiLoader, FiPackage, FiClock, FiCalendar, FiArrowUpCircle, FiTrendingUp } from "react-icons/fi";
 import Link from "next/link";
@@ -35,7 +35,7 @@ export default function MyPurchases() {
     staleTime: 3000, // Data is considered stale after 3 seconds
   });
 
-  const orders = data?.orders || [];
+  const orders = useMemo(() => data?.orders || [], [data]);
   
   // Auto-refetch when page becomes visible
   useEffect(() => {
@@ -71,6 +71,25 @@ export default function MyPurchases() {
     const i = setInterval(() => setRefresh((p) => p + 1), 1000);
     return () => clearInterval(i);
   }, []);
+
+  // Auto-refetch when countdown ends
+  useEffect(() => {
+    const checkInterval = setInterval(() => {
+      const now = new Date();
+      const needsRefetch = orders.some((o) => {
+        const payout = new Date(o.nextPayout);
+        const diff = payout - now;
+        // Trigger refetch if timer is within the window of 0 to -1 seconds indicating it just finished
+        return diff <= 0 && diff > -2000;
+      });
+
+      if (needsRefetch) {
+        refetch();
+      }
+    }, 1000);
+
+    return () => clearInterval(checkInterval);
+  }, [orders, refetch]);
 
   // Show loader while checking authentication
   if (loading) {
