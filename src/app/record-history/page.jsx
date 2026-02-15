@@ -98,12 +98,16 @@ export default function RecordHistory() {
   const renderList = (inputList, type) => {
     let list = inputList;
 
-    // Filter out ONLY admin deductions (allow admin add)
+    // Filter out ONLY admin deductions (allow admin add) & HIDE level1-milestone
     if (type === "other") {
       list = list.filter((item) => {
         // If it's an admin adjustment, only show if amount > 0 (Added by admin)
         if (item.admin_adjustment !== undefined) {
             return item.admin_adjustment > 0;
+        }
+        // HIDE level1 milestone bonus from history
+        if (item.level1_milestone_bonus) {
+          return false;
         }
         return true; 
       });

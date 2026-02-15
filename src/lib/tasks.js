@@ -13,6 +13,7 @@ export const LEVEL_1_MILESTONES = [
 ];
 
 export async function checkAndAddTaskReward(userId) {
+  /*
   const { db } = await getDB();
   const users = db.collection("users");
    const otherHistory = db.collection("otherHistory");
@@ -78,4 +79,5 @@ export async function checkAndAddTaskReward(userId) {
       });
     }
   }
+  */
 }
