@@ -86,13 +86,13 @@ export default function MyProfile() {
     {
       icon: <FiMessageSquare size={20} />,
       label: "কাস্টমার সাপোর্ট",
-      href: "https://t.me/amd_support01",
+      href: "https://t.me/InsituHelp11",
       color: "from-pink-500 to-rose-500",
     },
     {
       icon: <FiSend size={20} />,
       label: "অফিসিয়াল চ্যানেল",
-      href: "https://t.me/+-5FZSx4nBUI3NzE9",
+      href: "https://t.me/+_wMeknniyY44N2I1",
       color: "from-violet-500 to-purple-500",
     },
     {

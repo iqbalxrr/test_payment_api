@@ -86,7 +86,7 @@ const FinanceHome = () => {
     const menuItems = [
         { icon: BiShareAlt, label: "আমার শেয়ার", onClick: handleShareClick },
         { icon: BiWallet, label: "প্রত্যাহার করুন", href: "/withdraw" },
-        { icon: BiHeadphone, label: "গ্রাহক সেবা", href: "https://t.me/amd_support01"  },
+        { icon: BiHeadphone, label: "গ্রাহক সেবা", href: "https://t.me/InsituHelp11"  },
     ];
 
     return (
