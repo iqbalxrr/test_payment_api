@@ -3,10 +3,25 @@ import { NextResponse } from "next/server";
 import getDB from "@/lib/mongodb";
 import { comparePassword, signToken } from "@/lib/auth";
 
+function normalizeMobile(input) {
+  const digitsOnly = String(input || "").replace(/\D/g, "");
+  if (digitsOnly.startsWith("88") && digitsOnly.length === 13) {
+    return digitsOnly.slice(2);
+  }
+  return digitsOnly;
+}
+
 export async function POST(req) {
   try {
-    const body = await req.json();
-    const { mobile, password } = body;
+    let body;
+    try {
+      body = await req.json();
+    } catch {
+      return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
+    }
+
+    const mobile = normalizeMobile(body?.mobile);
+    const password = String(body?.password || "");
 
     if (!mobile || !password) {
       return NextResponse.json(
@@ -16,7 +31,9 @@ export async function POST(req) {
     }
 
     const { db } = await getDB();
-    const user = await db.collection("users").findOne({ mobile });
+    const user = await db
+      .collection("users")
+      .findOne({ $or: [{ mobile }, { mobile: body?.mobile }] });
     if (!user) {
       return NextResponse.json(
         { error: "ব্যবহারকারী পাওয়া যায়নি" },
@@ -24,7 +41,20 @@ export async function POST(req) {
       );
     }
 
-    const valid = await comparePassword(password, user.password);
+    if (!user.password || typeof user.password !== "string") {
+      return NextResponse.json(
+        { error: "এই অ্যাকাউন্টের পাসওয়ার্ড সেট করা নেই" },
+        { status: 401 }
+      );
+    }
+
+    let valid = false;
+    try {
+      valid = await comparePassword(password, user.password);
+    } catch {
+      valid = false;
+    }
+
     if (!valid) {
       return NextResponse.json(
         { error: "ভুল পাসওয়ার্ড" },
@@ -51,6 +81,15 @@ export async function POST(req) {
     return res;
 
   } catch (err) {
+    console.error("[Auth Signin] Error:", err);
+
+    if (err?.code === "AUTH_CONFIG_MISSING") {
+      return NextResponse.json(
+        { error: "Authentication config missing: JWT_SECRET" },
+        { status: 503 }
+      );
+    }
+
     return NextResponse.json(
       { error: "Server Error", details: err.message },
       { status: 500 }

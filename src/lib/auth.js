@@ -2,8 +2,24 @@ import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 
 const SALT_ROUNDS = parseInt(process.env.BCRYPT_SALT_ROUNDS || "12");
-const JWT_SECRET = process.env.JWT_SECRET;
-const JWT_EXPIRES = process.env.JWT_EXPIRES_IN || "7d";
+
+function normalizeEnvValue(value) {
+  return String(value || "").trim().replace(/^['"]|['"]$/g, "");
+}
+
+function getJwtSecretOrThrow() {
+  const secret = normalizeEnvValue(process.env.JWT_SECRET);
+  if (!secret) {
+    const error = new Error("JWT_SECRET is missing");
+    error.code = "AUTH_CONFIG_MISSING";
+    throw error;
+  }
+  return secret;
+}
+
+function getJwtExpires() {
+  return normalizeEnvValue(process.env.JWT_EXPIRES_IN) || "7d";
+}
 
 // Hash password
 export async function hashPassword(password) {
@@ -16,13 +32,13 @@ export async function comparePassword(password, hash) {
 
 // JWT create
 export function signToken(payload) {
-  return jwt.sign(payload, JWT_SECRET, { expiresIn: JWT_EXPIRES });
+  return jwt.sign(payload, getJwtSecretOrThrow(), { expiresIn: getJwtExpires() });
 }
 
 // JWT verify
 export function verifyToken(token) {
   try {
-    return jwt.verify(token, JWT_SECRET);
+    return jwt.verify(token, getJwtSecretOrThrow());
   } catch {
     return null;
   }
@@ -41,13 +57,13 @@ export async function compareAdminPassword(password, hash) {
 
 // Create Admin JWT
 export function signAdminToken(payload) {
-  return jwt.sign(payload, JWT_SECRET, { expiresIn: JWT_EXPIRES });
+  return jwt.sign(payload, getJwtSecretOrThrow(), { expiresIn: getJwtExpires() });
 }
 
 // Verify Admin JWT
 export function verifyAdminToken(token) {
   try {
-    return jwt.verify(token, JWT_SECRET);
+    return jwt.verify(token, getJwtSecretOrThrow());
   } catch {
     return null;
   }

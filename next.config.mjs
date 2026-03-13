@@ -1,6 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  output: 'standalone', 
+  output: 'standalone',
+  allowedDevOrigins: ['shapeable-only-winford.ngrok-free.dev'],
   images: {
     remotePatterns: [
       {

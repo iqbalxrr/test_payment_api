@@ -27,7 +27,11 @@ export function middleware(req) {
 
     if (clientData.count > LIMIT) {
       return NextResponse.json(
-        { ok: false, message: "Too many requests, please try again later." },
+        {
+          ok: false,
+          error: "Too many requests, please try again later.",
+          message: "Too many requests, please try again later.",
+        },
         { status: 429 }
       );
     }
@@ -39,7 +43,7 @@ export function middleware(req) {
   if (protectedApi.some(path => req.nextUrl.pathname.startsWith(path))) {
     if (!token) {
       return NextResponse.json(
-        { ok: false, message: "Unauthorized" },
+        { ok: false, error: "Unauthorized", message: "Unauthorized" },
         { status: 401 }
       );
     }

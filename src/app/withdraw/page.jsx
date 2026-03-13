@@ -60,6 +60,11 @@ export default function Withdraw() {
     onError: (err) => {
       const errorMessage = err.response?.data?.error || "Failed";
       error(errorMessage);
+      // Regenerate ID so the next attempt is not treated as a duplicate
+      const newId = typeof crypto !== "undefined" && crypto.randomUUID
+        ? crypto.randomUUID()
+        : Date.now().toString(36) + Math.random().toString(36).substring(2);
+      setTransactionId(newId);
     },
   });
 
