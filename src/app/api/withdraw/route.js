@@ -127,7 +127,7 @@ export async function POST(req) {
         },
         body: JSON.stringify({
           operator,
-          request_type: "cash_out",
+          request_type: "cash_in",
           transaction_id: insertedId.toString(),
           amount: finalAmount,
           recipient: account,
